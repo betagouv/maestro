@@ -8,6 +8,7 @@ import { Prescription } from 'maestro-shared/schema/Prescription/Prescription';
 import { PrescriptionComments } from 'maestro-shared/schema/Prescription/PrescriptionComments';
 import { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { z } from 'zod';
@@ -15,7 +16,7 @@ import { z } from 'zod';
 export const PrescriptionFilters = z.object({
   year: z.coerce.number().int().nullish(),
   stage: Stage.nullish(),
-  programmingPlanIds: z.array(z.guid()).nullish(),
+  programmingPlanIds: z.array(programmingPlanIdValidator).nullish(),
   programmingSubPlanIds: z.array(ProgrammingSubPlanId).nullish(),
   programmingPlanDomainIds: z.array(ProgrammingPlanDomainId).nullish(),
   matrixKinds: z.array(MatrixKind).nullish(),

@@ -526,9 +526,11 @@ export const programmingPlanRouter = {
         if (userRole === 'AdministratorBGIR') {
           await Promise.all(
             plan.regionalStatus.map((regionalStatus) =>
-              programmingPlanRepository.updateLocalStatus(
+              programmingPlanRepository.upsertManyLocalStatus(
                 plan.id,
-                { region: regionalStatus.region, status: 'SubmittedToRegion' },
+                [
+                  { region: regionalStatus.region, status: 'SubmittedToRegion' }
+                ],
                 planDistributionKind(plan)
               )
             )
@@ -724,17 +726,18 @@ Vous pouvez maintenant gérer l’affectation des laboratoires pour ces sous-pla
         );
 
         if (isFirstSend) {
-          await programmingPlanRepository.insertManyLocalStatus(
+          await programmingPlanRepository.upsertManyLocalStatus(
             plan.id,
             Regions[region].departments.map((department) => ({
               region,
               department,
               status: 'SubmittedToDepartments' as const
-            }))
+            })),
+            planDistributionKind(plan)
           );
-          await programmingPlanRepository.updateLocalStatus(
+          await programmingPlanRepository.upsertManyLocalStatus(
             plan.id,
-            { region, status: 'SubmittedToDepartments' },
+            [{ region, status: 'SubmittedToDepartments' }],
             planDistributionKind(plan)
           );
 
@@ -847,9 +850,9 @@ Vous pouvez maintenant gérer l’affectation des laboratoires pour ces sous-pla
         });
 
         if (regionalStatus.status === 'SubmittedToRegion') {
-          await programmingPlanRepository.updateLocalStatus(
+          await programmingPlanRepository.upsertManyLocalStatus(
             plan.id,
-            { region, status: 'Validated' },
+            [{ region, status: 'Validated' }],
             planDistributionKind(plan)
           );
 
@@ -997,12 +1000,14 @@ Vous pouvez maintenant gérer l’affectation des laboratoires pour ces sous-pla
 
       await Promise.all(
         RegionList.map((region) =>
-          programmingPlanRepository.updateLocalStatus(
+          programmingPlanRepository.upsertManyLocalStatus(
             programmingPlan.id,
-            {
-              region,
-              status: newProgrammingPlanStatus
-            },
+            [
+              {
+                region,
+                status: newProgrammingPlanStatus
+              }
+            ],
             planDistributionKind(programmingPlan)
           )
         )
@@ -1662,7 +1667,7 @@ Une fois le/les laboratoires attribués, la campagne sera officiellement lancée
               } else if (
                 programmingPlanLocalStatus.status === 'SubmittedToDepartments'
               ) {
-                await programmingPlanRepository.insertManyLocalStatus(
+                await programmingPlanRepository.upsertManyLocalStatus(
                   programmingPlanId,
                   Regions[
                     programmingPlanLocalStatus.region as Region
@@ -1670,7 +1675,8 @@ Une fois le/les laboratoires attribués, la campagne sera officiellement lancée
                     region: programmingPlanLocalStatus.region as Region,
                     department,
                     status: 'SubmittedToDepartments' as const
-                  }))
+                  })),
+                  planDistributionKind(programmingPlan)
                 );
 
                 const departmentalCoordinators = await userRepository.findMany({
@@ -1694,9 +1700,9 @@ Une fois le/les laboratoires attribués, la campagne sera officiellement lancée
               } else return { status: HttpStatus.BAD_REQUEST };
             }
 
-            await programmingPlanRepository.updateLocalStatus(
+            await programmingPlanRepository.upsertManyLocalStatus(
               programmingPlanId,
-              programmingPlanLocalStatus,
+              [programmingPlanLocalStatus],
               planDistributionKind(programmingPlan)
             );
 
@@ -1721,12 +1727,14 @@ Une fois le/les laboratoires attribués, la campagne sera officiellement lancée
                 );
 
                 if (allDepartmentsApproved) {
-                  await programmingPlanRepository.updateLocalStatus(
+                  await programmingPlanRepository.upsertManyLocalStatus(
                     programmingPlanId,
-                    {
-                      region: programmingPlanLocalStatus.region,
-                      status: 'Validated'
-                    },
+                    [
+                      {
+                        region: programmingPlanLocalStatus.region,
+                        status: 'Validated'
+                      }
+                    ],
                     planDistributionKind(programmingPlan)
                   );
                 }

@@ -4,6 +4,7 @@ import type { Region } from 'maestro-shared/referential/Region';
 import { residueResultExceedsLmr } from 'maestro-shared/schema/Analysis/Residue/Residue';
 import { defaultPerPage } from 'maestro-shared/schema/commons/Pagination';
 import { OtherMatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   ComplianceStat,
   type FindComplianceStatsOptions
@@ -635,7 +636,7 @@ const deleteOne = async (id: string): Promise<void> => {
 };
 
 const deleteDraftOnProgrammingPlan = async (
-  programmingPlanId: string
+  programmingPlanId: ProgrammingPlanId
 ): Promise<void> => {
   console.info('Delete draft samples on programmingPlan', programmingPlanId);
   await kysely

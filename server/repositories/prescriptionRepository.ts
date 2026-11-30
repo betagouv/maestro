@@ -7,6 +7,7 @@ import type { MatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential'
 import type { FindPrescriptionOptions } from 'maestro-shared/schema/Prescription/FindPrescriptionOptions';
 import { Prescription } from 'maestro-shared/schema/Prescription/Prescription';
 import type { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   isPPVSubPlan,
   PPVSubPlanNumberPrefix,
@@ -537,7 +538,7 @@ const findMany = async (
 };
 
 interface PrescriptionCountRow {
-  planId: string;
+  planId: ProgrammingPlanId;
   subPlanId: ProgrammingSubPlanId;
   matrixKinds: MatrixKind[];
   context: ProgrammingPlanContext | null;

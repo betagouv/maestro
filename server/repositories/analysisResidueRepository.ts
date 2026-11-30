@@ -1,5 +1,6 @@
 import { type Insertable, sql } from 'kysely';
 import { ResidueDetectionStat } from 'maestro-shared/schema/Analysis/ResidueDetectionStat';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { kysely } from './kysely';
 import type { DB, KyselyMaestro } from './kysely.type';
 
@@ -21,7 +22,7 @@ const deleteByAnalysisId = async (
 };
 
 const findTopResiduesDetected = async (
-  programmingPlanId?: string | null
+  programmingPlanId?: ProgrammingPlanId | null
 ): Promise<ResidueDetectionStat[]> => {
   let query = kysely
     .selectFrom('analysisResidues as ar')

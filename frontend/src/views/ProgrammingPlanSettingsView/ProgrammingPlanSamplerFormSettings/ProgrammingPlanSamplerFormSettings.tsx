@@ -6,6 +6,7 @@ import {
   areFieldsLocked,
   type ProgrammingPlanEditionPhase
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanEditionPhase';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingSubPlanFieldSetting } from 'maestro-shared/schema/SpecificData/FieldConfigInput';
 import { useContext } from 'react';
 import { ApiClientContext } from 'src/services/apiClient';
@@ -19,7 +20,7 @@ const addFieldModal = createModal({
 });
 
 type Props = {
-  parentPlanId: string | undefined;
+  parentPlanId: ProgrammingPlanId | undefined;
   fields: ProgrammingSubPlanFieldSetting[];
   errorMessage: string | undefined;
   editionPhase: ProgrammingPlanEditionPhase;
@@ -43,7 +44,7 @@ export const ProgrammingPlanSamplerFormSettings = ({
   const { data: allFields = [] } = apiClient.useFindAllFieldConfigsQuery();
   const { data: parentPlanSettings } =
     apiClient.useFindProgrammingPlanSettingsQuery(
-      { programmingPlanId: parentPlanId as string },
+      { programmingPlanId: parentPlanId as ProgrammingPlanId },
       { skip: !parentPlanId }
     );
 

@@ -11,6 +11,7 @@ import {
 } from 'maestro-shared/schema/Prescription/Prescription';
 import { ContextLabels } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import { planDistributionKind } from 'maestro-shared/schema/ProgrammingPlan/DistributionKind';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { hasPermission } from 'maestro-shared/schema/User/User';
@@ -314,7 +315,7 @@ export const prescriptionsRouter = {
         plans.map((plan) => [plan.id, planDistributionKind(plan)])
       );
 
-      const assignsLaboratories = (planId: string): boolean => {
+      const assignsLaboratories = (planId: ProgrammingPlanId): boolean => {
         if (!hasPermission(userRole, 'updatePrescriptionLaboratories')) {
           return false;
         }

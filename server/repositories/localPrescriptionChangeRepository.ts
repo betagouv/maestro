@@ -90,11 +90,11 @@ const insertMany = async (
   changes: LocalPrescriptionChangeInsert[],
   transaction: Knex = db
 ) => {
-  console.info('Insert multiple local prescription changes');
+  console.info('Insert multiple local prescription changes', changes.length);
   if (changes.length > 0) {
-    await LocalPrescriptionChanges(transaction).insert(
-      changes.map(formatChange)
-    );
+    const data = changes.map(formatChange);
+
+    await transaction.batchInsert(localPrescriptionChangesTable, data);
   }
 };
 

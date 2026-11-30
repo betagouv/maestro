@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { CheckFn } from 'zod/v4/core';
 import { checkSchema } from '../../utils/zod';
+import { programmingPlanIdValidator } from '../ProgrammingPlan/ProgrammingPlanId';
 import {
   DocumentKind,
   DocumentKindLabels,
@@ -34,7 +35,7 @@ export const DocumentBase = z.object({
   legend: z.string().nullish(),
   notes: z.string().nullish(),
   year: z.number().int().nullish(),
-  programmingPlanIds: z.array(z.guid()).nullish()
+  programmingPlanIds: z.array(programmingPlanIdValidator).nullish()
 });
 
 export const DocumentChecked = checkSchema(DocumentBase, documentChecks);
@@ -67,7 +68,7 @@ export const ResourceDocumentToCreate = DocumentCreateBase.extend({
   kind: ResourceDocumentKind,
   name: z.string().min(1),
   year: z.number().int().nullish(),
-  programmingPlanIds: z.array(z.guid()).nullish()
+  programmingPlanIds: z.array(programmingPlanIdValidator).nullish()
 });
 
 export const ResourceDocumentUpdate = ResourceDocumentToCreate.omit({

@@ -12,6 +12,10 @@ import type {
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { Prescription } from 'maestro-shared/schema/Prescription/Prescription';
 import { planDistributionKind } from 'maestro-shared/schema/ProgrammingPlan/DistributionKind';
+import {
+  type ProgrammingPlanId,
+  programmingPlanIdValidator
+} from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { defaultProgrammingPlanSample } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import {
   emptyProgrammingPlanSettings,
@@ -110,7 +114,7 @@ describe('ProgrammingPlan router', () => {
   const { app } = createServer();
 
   const insertPrescriptionInPlan = async (
-    programmingPlanId: string,
+    programmingPlanId: ProgrammingPlanId,
     sampleCount = 10
   ) => {
     const subPlan = genProgrammingSubPlan({ programmingPlanId });
@@ -1168,7 +1172,9 @@ describe('ProgrammingPlan router', () => {
       const region = DepartmentalCoordinator.region as Region;
       const department = DepartmentalCoordinator.department as Department;
 
-      const departmentalPlanId = crypto.randomUUID();
+      const departmentalPlanId = programmingPlanIdValidator.parse(
+        crypto.randomUUID()
+      );
       const departmentalPlan = genProgrammingPlanDB({
         id: departmentalPlanId,
         domainId: PesticideResidueDomainId,
@@ -2610,7 +2616,7 @@ describe('ProgrammingPlan router', () => {
 
   describe('POST /programming-plans', () => {
     const testRoute = '/api/programming-plans';
-    const createdPlanIds: string[] = [];
+    const createdPlanIds: ProgrammingPlanId[] = [];
 
     afterEach(async () => {
       for (const id of createdPlanIds.splice(0)) {
@@ -2682,7 +2688,7 @@ describe('ProgrammingPlan router', () => {
       `/api/programming-plans/${programmingPlanId}/sub-plans`;
 
     const genPlan = (launchedAt: Date | null, subPlanNumber = 'PPV01') => {
-      const planId = crypto.randomUUID();
+      const planId = programmingPlanIdValidator.parse(crypto.randomUUID());
       return genDeletableProgrammingPlanDB({
         id: planId,
         stagesManaged: true,
@@ -2941,7 +2947,8 @@ describe('ProgrammingPlan router', () => {
     let deletablePlan: ProgrammingPlanDBChecked;
 
     beforeEach(async () => {
-      const planId = crypto.randomUUID();
+      const planId = programmingPlanIdValidator.parse(crypto.randomUUID());
+
       deletablePlan = genDeletableProgrammingPlanDB({
         id: planId,
         subPlans: [

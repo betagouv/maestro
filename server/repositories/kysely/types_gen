@@ -335,13 +335,13 @@ export interface ProgrammingPlanFields {
 }
 
 export interface ProgrammingPlanLocalStatus {
-  department: Generated<string>;
+  department: Generated<Department | "None">;
   last_modified_at: Timestamp | null;
   last_sent_at: Timestamp | null;
-  programming_plan_id: string;
-  region: Generated<string>;
+  programming_plan_id: ProgrammingPlanId;
+  region: Generated<Region | "None">;
   sent_at: Timestamp | null;
-  status: string;
+  status: ProgrammingPlanStatus;
 }
 
 export interface ProgrammingPlanNationalCoordinators {

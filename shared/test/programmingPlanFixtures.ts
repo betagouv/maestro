@@ -9,6 +9,7 @@ import {
   type ProgrammingPlanDomain,
   ProgrammingPlanDomainId
 } from '../schema/ProgrammingPlan/ProgrammingPlanDomain';
+import { programmingPlanIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanId';
 import { defaultProgrammingPlanSample } from '../schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import { ProgrammingPlanStatusList } from '../schema/ProgrammingPlan/ProgrammingPlanStatus';
 import type { ProgrammingPlanChecked } from '../schema/ProgrammingPlan/ProgrammingPlans';
@@ -103,15 +104,30 @@ const AlanNationalCoordinators = [
   }
 ];
 
-const PPVClosedProgrammingPlanId = 'f5d510ef-ab78-449a-acd6-392895a1994f';
-const PPVValidatedProgrammingPlanId = 'd78fb3eb-1998-482b-9014-282d51ae30b8';
-const PPVValidatedDromProgrammingPlanId =
-  'c9e8a1b2-9c3d-4f0e-9c5a-1a2b3c4d5e6f';
-const PPVInProgressProgrammingPlanId = 'bac693a5-9475-4e24-a775-5532b0117e5b';
-const PPVSubmittedProgrammingPlanId = 'e7c8a1b2-9c3d-4f0e-9c5a-1a2b3c4d5e6f';
-const DAOAValidatedProgrammingPlanId = 'd2680960-a3b5-4091-a87b-e4c2467077fb';
-const DAOAInProgressProgrammingPlanId = 'fafc6f2e-aec5-4998-adeb-84090d971a90';
-const ALANProgrammingPlanId = 'a4f0c2d1-8b7e-4c3a-9d5f-6e1b2c3d4a5b';
+const PPVClosedProgrammingPlanId = programmingPlanIdValidator.parse(
+  'f5d510ef-ab78-449a-acd6-392895a1994f'
+);
+const PPVValidatedProgrammingPlanId = programmingPlanIdValidator.parse(
+  'd78fb3eb-1998-482b-9014-282d51ae30b8'
+);
+const PPVValidatedDromProgrammingPlanId = programmingPlanIdValidator.parse(
+  'c9e8a1b2-9c3d-4f0e-9c5a-1a2b3c4d5e6f'
+);
+const PPVInProgressProgrammingPlanId = programmingPlanIdValidator.parse(
+  'bac693a5-9475-4e24-a775-5532b0117e5b'
+);
+const PPVSubmittedProgrammingPlanId = programmingPlanIdValidator.parse(
+  'e7c8a1b2-9c3d-4f0e-9c5a-1a2b3c4d5e6f'
+);
+const DAOAValidatedProgrammingPlanId = programmingPlanIdValidator.parse(
+  'd2680960-a3b5-4091-a87b-e4c2467077fb'
+);
+const DAOAInProgressProgrammingPlanId = programmingPlanIdValidator.parse(
+  'fafc6f2e-aec5-4998-adeb-84090d971a90'
+);
+const ALANProgrammingPlanId = programmingPlanIdValidator.parse(
+  'a4f0c2d1-8b7e-4c3a-9d5f-6e1b2c3d4a5b'
+);
 
 export const PPVValidatedSubPlanId = ProgrammingSubPlanId.parse(
   'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1'
@@ -166,7 +182,7 @@ export const genProgrammingSubPlan = (
   data?: Partial<ProgrammingSubPlan>
 ): ProgrammingSubPlan => ({
   id: ProgrammingSubPlanId.parse(crypto.randomUUID()),
-  programmingPlanId: crypto.randomUUID(),
+  programmingPlanId: programmingPlanIdValidator.parse(crypto.randomUUID()),
   subPlanNumber: 'TEST',
   stages: [],
   stagesManaged: true,
@@ -321,7 +337,9 @@ export const ALANVolaillesSubPlanFixture = genProgrammingSubPlan({
 export const genProgrammingPlan = (
   data?: Partial<ProgrammingPlanChecked>
 ): ProgrammingPlanChecked => {
-  const planId = data?.id ?? crypto.randomUUID();
+  const planId = programmingPlanIdValidator.parse(
+    data?.id ?? crypto.randomUUID()
+  );
   return {
     id: planId,
     domainId: PesticideResidueDomainId,

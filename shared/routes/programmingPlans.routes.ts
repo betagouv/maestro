@@ -1,5 +1,6 @@
 import z from 'zod';
 import { FindProgrammingPlanQuery } from '../schema/ProgrammingPlan/FindProgrammingPlanOptions';
+import { programmingPlanIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingPlanLocalStatus } from '../schema/ProgrammingPlan/ProgrammingPlanLocalStatus';
 import {
   ProgrammingPlanSettingsForm,
@@ -74,7 +75,7 @@ export const programmingPlansRoutes = {
   },
   '/programming-plans/:programmingPlanId': {
     params: {
-      programmingPlanId: z.guid()
+      programmingPlanId: programmingPlanIdValidator
     },
     get: {
       permissions: [
@@ -100,7 +101,7 @@ export const programmingPlansRoutes = {
   },
   '/programming-plans/:programmingPlanId/duplicate': {
     params: {
-      programmingPlanId: z.guid()
+      programmingPlanId: programmingPlanIdValidator
     },
     post: {
       accountPermissions: ['manageProgrammingPlanSettings'],
@@ -109,7 +110,7 @@ export const programmingPlansRoutes = {
   },
   '/programming-plans/:programmingPlanId/sub-plans': {
     params: {
-      programmingPlanId: z.guid()
+      programmingPlanId: programmingPlanIdValidator
     },
     post: {
       accountPermissions: ['manageProgrammingPlanSettings'],
@@ -119,7 +120,7 @@ export const programmingPlansRoutes = {
   '/programming-plans/:programmingPlanId/sub-plans/:programmingSubPlanId/duplicate':
     {
       params: {
-        programmingPlanId: z.guid(),
+        programmingPlanId: programmingPlanIdValidator,
         programmingSubPlanId: ProgrammingSubPlanId
       },
       post: {
@@ -129,7 +130,7 @@ export const programmingPlansRoutes = {
     },
   '/programming-plans/:programmingPlanId/sub-plans/:programmingSubPlanId': {
     params: {
-      programmingPlanId: z.guid(),
+      programmingPlanId: programmingPlanIdValidator,
       programmingSubPlanId: ProgrammingSubPlanId
     },
     delete: {
@@ -139,7 +140,7 @@ export const programmingPlansRoutes = {
   },
   '/programming-plans/:programmingPlanId/local-status': {
     params: {
-      programmingPlanId: z.guid()
+      programmingPlanId: programmingPlanIdValidator
     },
     put: {
       permissions: [
@@ -156,7 +157,7 @@ export const programmingPlansRoutes = {
   },
   '/programming-plans/:programmingPlanId/settings': {
     params: {
-      programmingPlanId: z.guid()
+      programmingPlanId: programmingPlanIdValidator
     },
     get: {
       accountPermissions: ['manageProgrammingPlanSettings'],
@@ -171,7 +172,7 @@ export const programmingPlansRoutes = {
   '/programming-plans/:programmingPlanId/sub-plans/:programmingSubPlanId/settings':
     {
       params: {
-        programmingPlanId: z.guid(),
+        programmingPlanId: programmingPlanIdValidator,
         programmingSubPlanId: ProgrammingSubPlanId
       },
       get: {

@@ -7,6 +7,7 @@ import {
   ContextLabels,
   ContextList
 } from 'maestro-shared/schema/ProgrammingPlan/Context';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { FindSampleOptions } from 'maestro-shared/schema/Sample/FindSampleOptions';
 import {
   SampleCompliance,
@@ -22,7 +23,7 @@ import { RegionsFilter } from '../../components/RegionsFilter/RegionsFilter';
 interface Props {
   year: number;
   filters: Partial<FindSampleOptions>;
-  programmingPlanId: string | undefined;
+  programmingPlanId: ProgrammingPlanId | undefined;
   onChange: (filters: Partial<FindSampleOptions>) => void;
 }
 

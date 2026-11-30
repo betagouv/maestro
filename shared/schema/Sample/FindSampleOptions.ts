@@ -4,6 +4,7 @@ import { Region } from '../../referential/Region';
 import { Pagination } from '../commons/Pagination';
 import { Matrix, MatrixKind } from '../Matrix/MatrixReferential';
 import { Context } from '../ProgrammingPlan/Context';
+import { programmingPlanIdValidator } from '../ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingSubPlanId } from '../ProgrammingPlan/ProgrammingSubPlan';
 import {
   companiesIsRequired,
@@ -20,7 +21,7 @@ import { SampleCompliance } from './SampleCompliance';
 import { SampleStatus } from './SampleStatus';
 
 export const FindSampleOptions = z.object({
-  programmingPlanIds: z.array(z.guid()).nullish(),
+  programmingPlanIds: z.array(programmingPlanIdValidator).nullish(),
   programmingSubPlanIds: z.array(ProgrammingSubPlanId).nullish(),
   contexts: z.array(Context).nullish(),
   regions: z.array(Region).nullish(),

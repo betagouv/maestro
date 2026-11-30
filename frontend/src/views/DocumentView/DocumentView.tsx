@@ -15,6 +15,7 @@ import {
   SortedResourceDocumentKindList
 } from 'maestro-shared/schema/Document/DocumentKind';
 import { FileInput } from 'maestro-shared/schema/File/FileInput';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type React from 'react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
@@ -55,9 +56,9 @@ const DocumentView = () => {
   const [year, setYear] = useState<number | undefined>(
     document?.year ?? undefined
   );
-  const [programmingPlanIds, setProgrammingPlanIds] = useState<string[]>(
-    document?.programmingPlanIds ?? []
-  );
+  const [programmingPlanIds, setProgrammingPlanIds] = useState<
+    ProgrammingPlanId[]
+  >(document?.programmingPlanIds ?? []);
   const [hasError, setHasError] = useState<boolean>(false);
   const [fileError, setFileError] = useState<string | undefined>(undefined);
 
@@ -354,7 +355,9 @@ const DocumentView = () => {
               <div className={cx('fr-col-12', 'fr-col-md-6')}>
                 <AppMultiSelect
                   values={programmingPlanIds}
-                  onChange={(v) => setProgrammingPlanIds(v as string[])}
+                  onChange={(v) =>
+                    setProgrammingPlanIds(v as ProgrammingPlanId[])
+                  }
                   inputForm={form}
                   inputKey="programmingPlanIds"
                   items={plansForYear.map((p) => p.id as string)}

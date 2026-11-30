@@ -10,6 +10,7 @@ import type { MatrixReferential } from '../Matrix/MatrixReferential';
 import { SubstanceKindLabels } from '../Substance/SubstanceKind';
 import type { UserRole } from '../User/UserRole';
 import { ContextLabels } from './Context';
+import { programmingPlanIdValidator } from './ProgrammingPlanId';
 import { ProgrammingPlanSettings } from './ProgrammingPlanSettings';
 import { subPlanMatrixNameParts } from './SubPlanMatrices';
 
@@ -22,10 +23,9 @@ export const SachaContextSigle = z
   .nonempty()
   .brand<'SachaContextSigle'>();
 export type SachaContextSigle = z.infer<typeof SachaContextSigle>;
-
 export const ProgrammingSubPlan = z.object({
   id: ProgrammingSubPlanId,
-  programmingPlanId: z.guid(),
+  programmingPlanId: programmingPlanIdValidator,
   subPlanNumber: z.string(),
   ...ProgrammingPlanSettings.shape,
   settingsCompleted: z.boolean(),

@@ -1,5 +1,9 @@
 import type { Transaction } from 'kysely';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import {
+  type ProgrammingPlanId,
+  programmingPlanIdValidator
+} from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { executeTransaction } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.type';
@@ -71,8 +75,8 @@ const duplicateSubPlanFields = async (
 
 const duplicatePlanFields = async (
   trx: Transaction<DB>,
-  sourcePlanId: string,
-  copiedPlanId: string
+  sourcePlanId: ProgrammingPlanId,
+  copiedPlanId: ProgrammingPlanId
 ): Promise<void> => {
   const fields = await trx
     .selectFrom('programmingPlanFields')
@@ -152,7 +156,7 @@ const duplicateLaboratoryAgreements = async (
 const duplicateSubPlanWithin = async (
   trx: Transaction<DB>,
   sourceSubPlanId: ProgrammingSubPlanId,
-  targetPlanId: string,
+  targetPlanId: ProgrammingPlanId,
   subPlanNumber: string
 ): Promise<ProgrammingSubPlanId> => {
   const { id, ...sourceSubPlan } = await trx
@@ -186,8 +190,8 @@ const duplicateSubPlanWithin = async (
 
 const duplicateDocumentLinks = async (
   trx: Transaction<DB>,
-  sourcePlanId: string,
-  copiedPlanId: string
+  sourcePlanId: ProgrammingPlanId,
+  copiedPlanId: ProgrammingPlanId
 ): Promise<void> => {
   const links = await trx
     .selectFrom('documentProgrammingPlans')
@@ -210,7 +214,7 @@ const duplicateDocumentLinks = async (
 
 const duplicatePlanWithin = async (
   trx: Transaction<DB>,
-  sourcePlanId: string,
+  sourcePlanId: ProgrammingPlanId,
   target: {
     domainId: ProgrammingPlanDomainId;
     year: number;
@@ -218,14 +222,14 @@ const duplicatePlanWithin = async (
     createdBy: string;
   },
   renumberSubPlans: boolean
-): Promise<string> => {
+): Promise<ProgrammingPlanId> => {
   const { id, ...sourcePlan } = await trx
     .selectFrom('programmingPlans')
     .selectAll()
     .where('id', '=', sourcePlanId)
     .executeTakeFirstOrThrow();
 
-  const copiedPlanId = crypto.randomUUID();
+  const copiedPlanId = programmingPlanIdValidator.parse(crypto.randomUUID());
 
   await trx
     .insertInto('programmingPlans')
@@ -314,7 +318,7 @@ const duplicatePlanWithin = async (
 
 const duplicateSubPlan = async (
   programmingSubPlanId: ProgrammingSubPlanId,
-  programmingPlanId: string
+  programmingPlanId: ProgrammingPlanId
 ): Promise<ProgrammingSubPlanId> =>
   executeTransaction(async (trx) => {
     const { subPlanNumber } = await trx
@@ -341,9 +345,9 @@ const duplicateSubPlan = async (
   });
 
 const duplicatePlan = async (
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   createdBy: string
-): Promise<string> =>
+): Promise<ProgrammingPlanId> =>
   executeTransaction(async (trx) => {
     const { domainId, year, title } = await trx
       .selectFrom('programmingPlans')

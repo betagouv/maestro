@@ -1,5 +1,6 @@
 import { RegionList, Regions } from 'maestro-shared/referential/Region';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   defaultProgrammingPlanSample,
   type ProgrammingPlanSampleSetting
@@ -77,7 +78,7 @@ const expectEmptyPrescription = async (id: ProgrammingSubPlanId) => {
 };
 
 const createdSubPlanIds: ProgrammingSubPlanId[] = [];
-const createdPlanIds: string[] = [];
+const createdPlanIds: ProgrammingPlanId[] = [];
 const createdDomainIds: ProgrammingPlanDomainId[] = [];
 
 const duplicateSubPlan = async () => {
@@ -336,7 +337,7 @@ describe('duplicatePlan', () => {
   test('should copy the national coordinators', async () => {
     const copiedPlanId = await duplicatePlan();
 
-    const coordinatorsOf = (planId: string) =>
+    const coordinatorsOf = (planId: ProgrammingPlanId) =>
       kysely
         .selectFrom('programmingPlanNationalCoordinators')
         .select('userId')
@@ -376,7 +377,7 @@ describe('duplicatePlan', () => {
   test('should renumber the copied sub-plans to keep their numbers unique in the year', async () => {
     const copiedPlanId = await duplicatePlan();
 
-    const numbersOf = async (planId: string) =>
+    const numbersOf = async (planId: ProgrammingPlanId) =>
       (
         await kysely
           .selectFrom('programmingSubPlansRaw')

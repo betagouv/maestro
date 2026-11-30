@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
 import {
   genProgrammingPlan,
@@ -13,7 +14,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { getMockApi } from '../../../services/mockApiClient';
 import { ProgrammingPlanDomainView } from './ProgrammingPlanDomainView';
 
-const PPVPlanId = 'e0a9de3a-4f9a-4c0f-9a03-1f0dd4a3e6f1';
+const PPVPlanId = programmingPlanIdValidator.parse(
+  'e0a9de3a-4f9a-4c0f-9a03-1f0dd4a3e6f1'
+);
 
 const pesticide2026 = genProgrammingPlanDomain({
   label: 'Résidus de pesticides',

@@ -1,4 +1,5 @@
 import type { Transaction } from 'kysely';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import type { CommemoratifValueSigle } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
 import type {
@@ -488,7 +489,7 @@ const optionIdsOf = (
   fields.find((field) => field.fieldId === fieldId)?.optionIds ?? [];
 
 const findPlanFieldSettings = async (
-  programmingPlanId: string
+  programmingPlanId: ProgrammingPlanId
 ): Promise<ProgrammingPlanFieldSetting[]> => {
   const rows = await kysely
     .selectFrom('programmingPlanFields')
@@ -533,7 +534,7 @@ const findPlanFieldSettings = async (
 
 const findPlanFieldRows = (
   trx: Transaction<DB>,
-  programmingPlanId: string
+  programmingPlanId: ProgrammingPlanId
 ): Promise<
   {
     id: ProgrammingPlanFieldId;
@@ -549,7 +550,7 @@ const findPlanFieldRows = (
 
 const replacePlanFields = async (
   trx: Transaction<DB>,
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   fields: ProgrammingPlanFieldSetting[]
 ): Promise<void> => {
   const keptFieldIds = fields.map(({ fieldId }) => fieldId);

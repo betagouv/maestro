@@ -10,6 +10,7 @@ export const ProgrammingPlanLocalStatus = z.object({
   sentAt: z.coerce.date().nullish(),
   lastSentAt: z.coerce.date().nullish(),
   lastModifiedAt: z.coerce.date().nullish(),
+  //FIXME 26-11-30 ces 2 attributs ne sont pas en bdd et servent peut-être à rien
   hasPendingChange: z.boolean().nullish(),
   needsResend: z.boolean().nullish()
 });

@@ -4,6 +4,7 @@ import type {
   Matrix,
   MatrixKind
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { defaultProgrammingPlanSample } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type {
   ProgrammingPlanSettingsForm,
@@ -42,7 +43,9 @@ import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
 import { getMockApi, type MockApi } from '../../../services/mockApiClient';
 import { ProgrammingPlanView } from './ProgrammingPlanView';
 
-const PPVPlanId = 'e0a9de3a-4f9a-4c0f-9a03-1f0dd4a3e6f1';
+const PPVPlanId = programmingPlanIdValidator.parse(
+  'e0a9de3a-4f9a-4c0f-9a03-1f0dd4a3e6f1'
+);
 const uploadedDocumentId = '5a7c1e3b-9d2f-4b6a-8e0c-3f1d5b7a9c2e';
 const CerealesSubPlanId = ProgrammingSubPlanId.parse(
   'b5f1a0c2-2d6e-4a15-9f4c-3c2b7d1e8a90'

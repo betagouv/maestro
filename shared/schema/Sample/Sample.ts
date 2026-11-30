@@ -17,6 +17,7 @@ import {
   OutsideProgrammingPlanContext,
   ProgrammingPlanContext
 } from '../ProgrammingPlan/Context';
+import { programmingPlanIdValidator } from '../ProgrammingPlan/ProgrammingPlanId';
 import {
   analysisPermissionRoles,
   type ProgrammingSubPlan,
@@ -39,7 +40,7 @@ export const SampleContextData = z.object({
   geolocation: Geolocation.nullish(),
   department: departementValidator.nullish(),
   parcel: z.string().nullish(),
-  programmingPlanId: z.guid(),
+  programmingPlanId: programmingPlanIdValidator,
   programmingSubPlanId: ProgrammingSubPlanId,
   context: Context,
   legalContext: LegalContext.nullish(),
