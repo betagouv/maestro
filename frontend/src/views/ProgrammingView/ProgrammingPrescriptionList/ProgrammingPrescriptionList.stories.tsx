@@ -8,11 +8,15 @@ import { genLaboratory } from 'maestro-shared/test/laboratoryFixtures';
 import {
   FoieDeBovinLocalPrescriptionFixture,
   FoieDeBovinPrescriptionFixture,
+  genLocalPrescriptions,
+  genPrescription,
   VolailleLocalPrescriptionFixture,
   VolaillePrescriptionFixture
 } from 'maestro-shared/test/prescriptionFixtures';
 import {
   ALANProgrammingPlanInProgressFixture,
+  ALANRuminantsSubPlanId,
+  ALANVolaillesSubPlanId,
   DAOAInProgressProgrammingPlanFixture
 } from 'maestro-shared/test/programmingPlanFixtures';
 import {
@@ -67,11 +71,37 @@ const prescriptionsMultiSubstances = [
   VolaillePrescriptionFixture
 ];
 
+const alanRuminantsPrescriptionId = '8154e757-7393-4d98-bb43-ed3977d4f342';
+const alanVolaillesPrescriptionId = 'bc04c57a-c65e-43f6-96e3-acea3e25178c';
+const prescriptionsMonoSubstances = [
+  genPrescription({
+    id: alanRuminantsPrescriptionId,
+    programmingSubPlanId: ALANRuminantsSubPlanId,
+    sampleCount: 80
+  }),
+  genPrescription({
+    id: alanVolaillesPrescriptionId,
+    programmingSubPlanId: ALANVolaillesSubPlanId,
+    sampleCount: 80
+  })
+];
+
 const regionalPrescriptionsMultiSubstances = [
   ...FoieDeBovinLocalPrescriptionFixture,
   ...VolailleLocalPrescriptionFixture
 ];
-
+const regionalPrescriptionsMonoSubstances = [
+  ...genLocalPrescriptions(
+    alanRuminantsPrescriptionId,
+    [3, 2, 5, 8, 10, 1, 2, 10, 3, 3, 2, 9, 4, 4, 2, 1, 5, 6],
+    { withDepartment: true }
+  ),
+  ...genLocalPrescriptions(
+    alanVolaillesPrescriptionId,
+    [3, 2, 5, 8, 10, 1, 2, 10, 3, 3, 2, 9, 4, 4, 2, 1, 5, 6],
+    { withDepartment: true }
+  )
+];
 const companies = [
   SlaughterhouseCompanyFixture1,
   SlaughterhouseCompanyFixture2
@@ -141,10 +171,10 @@ export const DepartmentalCoordinatorMonoAnalyteSelectionView: Story = {
         data: [programmingPlanMonoSubstancesKind]
       },
       useFindPrescriptionsQuery: {
-        data: prescriptionsMultiSubstances
+        data: prescriptionsMonoSubstances
       },
       useFindLocalPrescriptionsQuery: {
-        data: regionalPrescriptionsMultiSubstances
+        data: regionalPrescriptionsMonoSubstances
           .filter((_) => _.department === DepartmentalCoordinator.department)
           .map((_, index) => ({ ..._, sampleCount: index + 5 }))
       },

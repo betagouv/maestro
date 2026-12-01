@@ -14,6 +14,7 @@ import {
 import type { Department } from 'maestro-shared/referential/Department';
 import type { Region } from 'maestro-shared/referential/Region';
 import type { Company } from 'maestro-shared/schema/Company/Company';
+import type { Laboratory } from 'maestro-shared/schema/Laboratory/Laboratory';
 import {
   filteredLocalPrescriptions,
   type LocalPrescription
@@ -919,12 +920,14 @@ export const ProgrammingPrescriptionList = ({
   );
 
   const bulkAssignCheck = useMemo(():
+    | { type: 'na' }
     | {
+        type: 'ok';
         commonSlots: { substanceKind: SubstanceKind; laboratoryId?: string }[];
         commonSamples: { substanceKinds: SubstanceKind[] }[];
-        blockReason?: undefined;
+        commonLaboratories: Laboratory[];
       }
-    | { commonSlots: []; commonSamples: []; blockReason: string } => {
+    | { type: 'ko'; blockReason: string } => {
     const slotsPerPrescription = selectedPrescriptions.map(laboratorySlotsFor);
     const [firstSlots, ...otherSlots] = slotsPerPrescription;
 
@@ -939,9 +942,7 @@ export const ProgrammingPrescriptionList = ({
 
     if (firstSlots === undefined) {
       return {
-        commonSlots: [],
-        commonSamples: [],
-        blockReason: 'Rien de sélectionné'
+        type: 'na'
       };
     }
 
@@ -962,6 +963,7 @@ export const ProgrammingPrescriptionList = ({
     );
     if (isMonoValuedAnalytes) {
       return {
+        type: 'ok',
         commonSlots: firstSlots.map((slot, index) => ({
           substanceKind: slot.substanceKind,
           laboratoryId: [...slotLaboratoryIds[index]][0]
@@ -971,8 +973,7 @@ export const ProgrammingPrescriptionList = ({
     } else {
       if (!sameSubstanceKinds) {
         return {
-          commonSlots: [],
-          commonSamples: [],
+          type: 'ko',
           blockReason:
             "Les sous-plans sélectionnés n'ont pas les mêmes analytes à attribuer. L'action groupée n'est pas possible."
         };
@@ -980,8 +981,7 @@ export const ProgrammingPrescriptionList = ({
 
       if (!otherSamples.every((samples) => isEqual(samples, firstSamples))) {
         return {
-          commonSlots: [],
-          commonSamples: [],
+          type: 'ko',
           blockReason:
             "Les sous-plans sélectionnés ne regroupent pas les analytes dans les mêmes échantillons. L'action groupée n'est pas possible."
         };
@@ -989,14 +989,14 @@ export const ProgrammingPrescriptionList = ({
 
       if (slotLaboratoryIds.some((laboratoryIds) => laboratoryIds.size > 1)) {
         return {
-          commonSlots: [],
-          commonSamples: [],
+          type: 'ko',
           blockReason:
             "Les sous-plans sélectionnés ont des laboratoires déjà attribués différents. L'action groupée n'est pas possible."
         };
       }
 
       return {
+        type: 'ok',
         commonSlots: firstSlots.map((slot, index) => ({
           substanceKind: slot.substanceKind,
           laboratoryId: [...slotLaboratoryIds[index]][0]
@@ -1083,14 +1083,14 @@ export const ProgrammingPrescriptionList = ({
               Aucun prélèvement programmé pour les filtres sélectionnés
             </div>
           )}
-          {canBulkAssignLaboratories && (
+          {canBulkAssignLaboratories && bulkAssignCheck.type !== 'na' && (
             <SelectionActionBar
               selectedCount={selectedPrescriptions.length}
               itemLabel="sous-plan sélectionné"
               onDeselectAll={() => setSelectedPrescriptions([])}
               onHeightChange={setBulkAssignBannerHeight}
               notice={
-                bulkAssignCheck.blockReason
+                bulkAssignCheck.type === 'ko'
                   ? { description: bulkAssignCheck.blockReason }
                   : undefined
               }
@@ -1100,7 +1100,7 @@ export const ProgrammingPrescriptionList = ({
                 size="small"
                 iconId="fr-icon-list-check"
                 data-testid="attribuer-laboratoires"
-                disabled={!!bulkAssignCheck.blockReason}
+                disabled={bulkAssignCheck.type === 'ko'}
                 onClick={() => bulkAssignLaboratoriesModal.open()}
                 className={cx('fr-ml-3w')}
               >
@@ -1145,8 +1145,9 @@ export const ProgrammingPrescriptionList = ({
           )}
         </>
       )}
-      {canBulkAssignLaboratories && (
+      {canBulkAssignLaboratories && bulkAssignCheck.type === 'ok' && (
         <BulkAssignLaboratoriesModal
+          laboratories={[]}
           programmingSubPlanIds={uniq(
             selectedPrescriptions.map((_) => _.programmingSubPlanId)
           )}

@@ -1,18 +1,24 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import { createModal } from '@codegouvfr/react-dsfr/Modal';
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
+import type { Laboratory } from 'maestro-shared/schema/Laboratory/Laboratory';
 import type { SubstanceKindLaboratory } from 'maestro-shared/schema/LocalPrescription/LocalPrescriptionSubstanceKindLaboratory';
 import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { SubstanceKindLabels } from 'maestro-shared/schema/Substance/SubstanceKind';
 import { useEffect, useState } from 'react';
-import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
+import {
+  LaboratorySelect,
+  PureLaboratorySelect
+} from 'src/components/LaboratorySelect/LaboratorySelect';
 import {
   assignSampleLaboratory,
   groupSubstanceKindsLaboratoriesBySample
 } from 'src/utils/sampleLaboratories';
+import { assert, type Equals } from 'tsafe';
 
 interface Props {
+  laboratories: Laboratory[];
   programmingSubPlanIds: ProgrammingSubPlanId[];
   commonSlots: SubstanceKindLaboratory[];
   samples: Pick<ProgrammingPlanSampleSetting, 'substanceKinds'>[];
@@ -28,8 +34,11 @@ const BulkAssignLaboratoriesModal = ({
   programmingSubPlanIds,
   commonSlots,
   samples,
-  onSubmit
+  laboratories,
+  onSubmit,
+  ..._rest
 }: Props) => {
+  assert<Equals<keyof typeof _rest, never>>();
   const isOpen = useIsModalOpen(bulkAssignLaboratoriesModal);
   const [substanceKindsLaboratories, setSubstanceKindsLaboratories] =
     useState<SubstanceKindLaboratory[]>(commonSlots);
@@ -75,10 +84,8 @@ const BulkAssignLaboratoriesModal = ({
                   .map((substanceKind) => SubstanceKindLabels[substanceKind])
                   .join(', ')}
               </div>
-              <LaboratorySelect
-                programmingPlanId={undefined}
-                programmingSubPlanIds={programmingSubPlanIds}
-                substanceKinds={sampleLaboratory.substanceKinds}
+              <PureLaboratorySelect
+                laboratories={laboratories}
                 noOptionsMessage="L’action groupée n’est pas possible sur cet échantillon car les sous-plans n’ont aucun laboratoire agréé en commun."
                 laboratoryId={sampleLaboratory.laboratoryId}
                 onSelect={(laboratoryId) =>
