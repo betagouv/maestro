@@ -8,27 +8,22 @@ import {
   userEvent,
   within
 } from 'storybook/test';
-import { getMockApi } from '../../services/mockApiClient';
-import { LaboratorySelect } from './LaboratorySelect';
+import { PureLaboratorySelect } from './LaboratorySelect';
 
 const meta = {
   title: 'Components/LaboratorySelect',
-  component: LaboratorySelect,
-  parameters: {
-    apiClient: getMockApi({
-      useFindLaboratoriesQuery: { data: LaboratoryListFixture }
-    })
+  component: PureLaboratorySelect,
+  parameters: {},
+  args: {
+    laboratories: LaboratoryListFixture,
+    onSelect: fn()
   }
-} satisfies Meta<typeof LaboratorySelect>;
+} satisfies Meta<typeof PureLaboratorySelect>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: {
-    programmingPlanId: undefined,
-    onSelect: fn()
-  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByTestId('laboratorySelect-input');
@@ -44,17 +39,13 @@ export const Default: Story = {
 
 export const Preselected: Story = {
   args: {
-    programmingPlanId: undefined,
-    laboratoryId: LaboratoryListFixture[0].id,
-    onSelect: fn()
+    laboratoryId: LaboratoryListFixture[0].id
   }
 };
 
 export const Required: Story = {
   args: {
-    programmingPlanId: undefined,
-    required: true,
-    onSelect: fn()
+    required: true
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -66,19 +57,15 @@ export const Required: Story = {
 
 export const Readonly: Story = {
   args: {
-    programmingPlanId: undefined,
     laboratoryId: LaboratoryListFixture[0].id,
-    readonly: true,
-    onSelect: fn()
+    readonly: true
   }
 };
 
 export const WithExcludedLaboratories: Story = {
   args: {
-    programmingPlanId: undefined,
     // Capinov (index 2) est exclu des choix
-    laboratoryIds: [LaboratoryListFixture[2].id],
-    onSelect: fn()
+    laboratoryIds: [LaboratoryListFixture[2].id]
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
