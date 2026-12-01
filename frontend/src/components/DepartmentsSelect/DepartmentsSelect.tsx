@@ -12,13 +12,11 @@ import { assert, type Equals } from 'tsafe';
 import { useAuthentication } from '../../hooks/useAuthentication';
 
 type Props = {
-  id: string;
   filters: Partial<FindSampleOptions>;
   onSelect: (department: Department) => void;
 };
 
 export const DepartmentsSelect: FunctionComponent<Props> = ({
-  id,
   filters,
   onSelect,
   ..._rest

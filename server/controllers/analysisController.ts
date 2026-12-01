@@ -98,17 +98,17 @@ export const analysisRouter = {
         ) =>
           residues?.map(
             ({
-              analysisId,
-              compliance,
-              resultHigherThanArfd,
-              notesOnResult,
-              substanceApproved,
-              substanceAuthorised,
-              pollutionRisk,
-              notesOnPollutionRisk,
-              otherCompliance,
-              contaminationSources,
-              notesOnContaminationSources,
+              analysisId: _analysisId,
+              compliance: _compliance,
+              resultHigherThanArfd: _resultHigherThanArfd,
+              notesOnResult: _notesOnResult,
+              substanceApproved: _substanceApproved,
+              substanceAuthorised: _substanceAuthorised,
+              pollutionRisk: _pollutionRisk,
+              notesOnPollutionRisk: _notesOnPollutionRisk,
+              otherCompliance: _otherCompliance,
+              contaminationSources: _contaminationSources,
+              notesOnContaminationSources: _notesOnContaminationSources,
               ...rest
             }) => rest
           ) ?? [];

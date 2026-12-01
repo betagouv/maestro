@@ -17,7 +17,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    id: 'id',
     filters: {}
   },
   parameters: {
@@ -28,7 +27,6 @@ export const Default: Story = {
 };
 export const National: Story = {
   args: {
-    id: 'id',
     filters: {}
   },
   parameters: {
