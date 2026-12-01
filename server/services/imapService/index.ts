@@ -255,10 +255,17 @@ const processEmailRaiAttachments = async (
     } = await analysisHandler(
       {
         ...analysis,
-        residues: residues.map(({ casNumber, codeSandre, label, ...rest }) => {
-          const unknownLabel = rest.ssd2Id === null ? label : null;
-          return { ...rest, unknownLabel };
-        })
+        residues: residues.map(
+          ({
+            casNumber: _casNumber,
+            codeSandre: _codeSandre,
+            label,
+            ...rest
+          }) => {
+            const unknownLabel = rest.ssd2Id === null ? label : null;
+            return { ...rest, unknownLabel };
+          }
+        )
       },
       receivedAt
     );

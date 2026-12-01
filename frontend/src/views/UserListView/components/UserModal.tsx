@@ -152,7 +152,7 @@ export const UserModal = ({
 
   useEffect(() => {
     if (userToUpdate) {
-      const { id, name, ...rest } = userToUpdate;
+      const { id: _id, name: _name, ...rest } = userToUpdate;
       setUser(rest);
     }
   }, [userToUpdate]);

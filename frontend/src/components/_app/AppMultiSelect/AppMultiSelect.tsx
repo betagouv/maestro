@@ -25,7 +25,7 @@ export const AppMultiSelect = <T extends ZodObject, U>({
   onChange,
   items,
   keysWithLabels,
-  placeholder,
+  placeholder: _placeholder,
   defaultLabel,
   defaultEmptyLabel,
   idKey,

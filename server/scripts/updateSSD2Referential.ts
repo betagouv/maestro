@@ -94,7 +94,7 @@ export const parseSSD2Workbook = async (
 
   const newRows = rows.reduce(
     (acc, r) => {
-      const { masterParentCode, ...rest } = r;
+      const { masterParentCode: _masterParentCode, ...rest } = r;
       acc[r.reference] = rest;
       return acc;
     },

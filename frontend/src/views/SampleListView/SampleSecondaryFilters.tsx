@@ -53,7 +53,6 @@ const SampleSecondaryFilters = ({
         <div className={cx('fr-col-12', 'fr-col-md-3')}>
           <DepartmentsSelect
             filters={filters}
-            id={'filter-departments'}
             onSelect={(d) =>
               onChange({
                 departments: [...(filters.departments ?? []), d]

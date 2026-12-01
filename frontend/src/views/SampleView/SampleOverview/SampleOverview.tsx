@@ -132,13 +132,13 @@ const SampleOverview = ({ sample }: Props) => {
       return;
     }
     const {
-      reference,
-      region,
-      createdAt,
-      lastUpdatedAt,
-      compliance,
-      notesOnCompliance,
-      sentAt,
+      reference: _reference,
+      region: _region,
+      createdAt: _createdAt,
+      lastUpdatedAt: _lastUpdatedAt,
+      compliance: _compliance,
+      notesOnCompliance: _notesOnCompliance,
+      sentAt: _sentAt,
       ...rest
     } = sample;
     const newSampleId = crypto.randomUUID();

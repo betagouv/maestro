@@ -74,7 +74,7 @@ export const UsersFilters: FunctionComponent<Props> = ({
   });
 
   const hasFilter: boolean = useMemo(() => {
-    const { label, ...rest } = filters;
+    const { label: _label, ...rest } = filters;
 
     return Object.values(rest).some(
       (value) =>
