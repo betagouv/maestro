@@ -24,11 +24,7 @@ import AppRequiredInput from '../_app/AppRequired/AppRequiredInput';
 import './LaboratorySelect.scss';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
-type Props = {
-  programmingPlanId: ProgrammingPlanId | undefined;
-  programmingSubPlanId?: ProgrammingSubPlanId;
-  programmingSubPlanIds?: ProgrammingSubPlanId[];
-  substanceKinds?: SubstanceKind[];
+type CommonProps = {
   laboratoryId?: string | null;
   laboratoryIds?: string[];
   onSelect: (laboratoryId?: string) => void;
@@ -39,6 +35,15 @@ type Props = {
   hideLabel?: boolean;
   pending?: boolean;
   noOptionsMessage?: ReactNode;
+};
+type PureProps = CommonProps & {
+  laboratories: Laboratory[];
+};
+type Props = CommonProps & {
+  programmingPlanId: ProgrammingPlanId | undefined;
+  programmingSubPlanId?: ProgrammingSubPlanId;
+  programmingSubPlanIds?: ProgrammingSubPlanId[];
+  substanceKinds?: SubstanceKind[];
 };
 
 const renderLaboratoryOption = (
@@ -82,11 +87,26 @@ const renderLaboratoryInput =
     </div>
   );
 
-const LaboratorySelect = ({
+export const LaboratorySelect = ({
   programmingPlanId,
   programmingSubPlanId,
   programmingSubPlanIds,
   substanceKinds,
+  ...rest
+}: Props) => {
+  const apiClient = useContext(ApiClientContext);
+
+  const { data: laboratories } = apiClient.useFindLaboratoriesQuery({
+    programmingPlanIds: toArray(programmingPlanId),
+    programmingSubPlanId,
+    programmingSubPlanIds,
+    substanceKinds
+  });
+  return <PureLaboratorySelect {...rest} laboratories={laboratories ?? []} />;
+};
+
+export const PureLaboratorySelect = ({
+  laboratories,
   laboratoryId,
   laboratoryIds,
   onSelect,
@@ -97,16 +117,7 @@ const LaboratorySelect = ({
   hideLabel,
   pending,
   noOptionsMessage
-}: Props) => {
-  const apiClient = useContext(ApiClientContext);
-
-  const { data: laboratories } = apiClient.useFindLaboratoriesQuery({
-    programmingPlanIds: toArray(programmingPlanId),
-    programmingSubPlanId,
-    programmingSubPlanIds,
-    substanceKinds
-  });
-
+}: PureProps) => {
   const options = sortBy(laboratories ?? [], 'name').filter(
     (lab) => !laboratoryIds?.includes(lab.id)
   );
@@ -171,5 +182,3 @@ const LaboratorySelect = ({
     </div>
   );
 };
-
-export default LaboratorySelect;

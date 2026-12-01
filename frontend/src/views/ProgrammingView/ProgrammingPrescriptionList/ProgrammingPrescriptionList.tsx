@@ -937,28 +937,17 @@ const ProgrammingPrescriptionList = ({
           slots.every((s, i) => s.substanceKind === firstSlots[i].substanceKind)
       );
 
-    if (!sameSubstanceKinds) {
+    if (firstSlots === undefined) {
       return {
         commonSlots: [],
         commonSamples: [],
-        blockReason:
-          "Les sous-plans sélectionnés n'ont pas les mêmes analytes à attribuer. L'action groupée n'est pas possible."
+        blockReason: 'Rien de sélectionné'
       };
     }
 
-    const [firstSamples, ...otherSamples] = selectedPrescriptions.map(
-      sampleSubstanceKindsFor
+    const isMonoValuedAnalytes: boolean = !slotsPerPrescription.some(
+      (slot) => slot.length > 1
     );
-
-    if (!otherSamples.every((samples) => isEqual(samples, firstSamples))) {
-      return {
-        commonSlots: [],
-        commonSamples: [],
-        blockReason:
-          "Les sous-plans sélectionnés ne regroupent pas les analytes dans les mêmes échantillons. L'action groupée n'est pas possible."
-      };
-    }
-
     const slotLaboratoryIds = firstSlots.map((_, index) => {
       const laboratoryIds = new Set(
         slotsPerPrescription
@@ -968,22 +957,53 @@ const ProgrammingPrescriptionList = ({
       return laboratoryIds;
     });
 
-    if (slotLaboratoryIds.some((laboratoryIds) => laboratoryIds.size > 1)) {
+    const [firstSamples, ...otherSamples] = selectedPrescriptions.map(
+      sampleSubstanceKindsFor
+    );
+    if (isMonoValuedAnalytes) {
       return {
-        commonSlots: [],
-        commonSamples: [],
-        blockReason:
-          "Les sous-plans sélectionnés ont des laboratoires déjà attribués différents. L'action groupée n'est pas possible."
+        commonSlots: firstSlots.map((slot, index) => ({
+          substanceKind: slot.substanceKind,
+          laboratoryId: [...slotLaboratoryIds[index]][0]
+        })),
+        commonSamples: firstSamples
+      };
+    } else {
+      if (!sameSubstanceKinds) {
+        return {
+          commonSlots: [],
+          commonSamples: [],
+          blockReason:
+            "Les sous-plans sélectionnés n'ont pas les mêmes analytes à attribuer. L'action groupée n'est pas possible."
+        };
+      }
+
+      if (!otherSamples.every((samples) => isEqual(samples, firstSamples))) {
+        return {
+          commonSlots: [],
+          commonSamples: [],
+          blockReason:
+            "Les sous-plans sélectionnés ne regroupent pas les analytes dans les mêmes échantillons. L'action groupée n'est pas possible."
+        };
+      }
+
+      if (slotLaboratoryIds.some((laboratoryIds) => laboratoryIds.size > 1)) {
+        return {
+          commonSlots: [],
+          commonSamples: [],
+          blockReason:
+            "Les sous-plans sélectionnés ont des laboratoires déjà attribués différents. L'action groupée n'est pas possible."
+        };
+      }
+
+      return {
+        commonSlots: firstSlots.map((slot, index) => ({
+          substanceKind: slot.substanceKind,
+          laboratoryId: [...slotLaboratoryIds[index]][0]
+        })),
+        commonSamples: firstSamples
       };
     }
-
-    return {
-      commonSlots: firstSlots.map((slot, index) => ({
-        substanceKind: slot.substanceKind,
-        laboratoryId: [...slotLaboratoryIds[index]][0]
-      })),
-      commonSamples: firstSamples
-    };
   }, [selectedPrescriptions, laboratorySlotsFor, sampleSubstanceKindsFor]);
 
   return (

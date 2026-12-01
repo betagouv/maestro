@@ -32,7 +32,7 @@ import { getSubPlanMatrixLabels } from 'maestro-shared/schema/ProgrammingPlan/Su
 import { SubstanceKindLabels } from 'maestro-shared/schema/Substance/SubstanceKind';
 import { memo, useContext, useState } from 'react';
 import DistributionCountCell from 'src/components/DistributionCountCell/DistributionCountCell';
-import LaboratorySelect from 'src/components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
 import PrescriptionDistributionBadge from 'src/components/Prescription/PrescriptionDistributionBadge/PrescriptionDistributionBadge';
 import SelectionCheckbox from 'src/components/SelectionCheckbox/SelectionCheckbox';
 import { useAuthentication } from 'src/hooks/useAuthentication';

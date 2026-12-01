@@ -17,7 +17,7 @@ import { useAuthentication } from 'src/hooks/useAuthentication';
 import { t } from 'src/i18n';
 import type { z } from 'zod';
 import { DepartmentsSelect } from '../../components/DepartmentsSelect/DepartmentsSelect';
-import LaboratorySelect from '../../components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from '../../components/LaboratorySelect/LaboratorySelect';
 import { RegionsFilter } from '../../components/RegionsFilter/RegionsFilter';
 
 interface Props {

@@ -1,12 +1,13 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
 import { createModal } from '@codegouvfr/react-dsfr/Modal';
 import { useIsModalOpen } from '@codegouvfr/react-dsfr/Modal/useIsModalOpen';
+import { Laboratory } from 'maestro-shared/schema/Laboratory/Laboratory';
 import type { SubstanceKindLaboratory } from 'maestro-shared/schema/LocalPrescription/LocalPrescriptionSubstanceKindLaboratory';
 import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { SubstanceKindLabels } from 'maestro-shared/schema/Substance/SubstanceKind';
 import { useEffect, useState } from 'react';
-import LaboratorySelect from 'src/components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
 import {
   assignSampleLaboratory,
   groupSubstanceKindsLaboratoriesBySample

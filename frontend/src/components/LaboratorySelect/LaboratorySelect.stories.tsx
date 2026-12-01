@@ -9,7 +9,7 @@ import {
   within
 } from 'storybook/test';
 import { getMockApi } from '../../services/mockApiClient';
-import LaboratorySelect from './LaboratorySelect';
+import { LaboratorySelect } from './LaboratorySelect';
 
 const meta = {
   title: 'Components/LaboratorySelect',

@@ -8,7 +8,7 @@ import {
   AnalysisRaiState
 } from 'maestro-shared/schema/AnalysisRai/AnalysisRai';
 import type { Laboratory } from 'maestro-shared/schema/Laboratory/Laboratory';
-import LaboratorySelect from 'src/components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
 import type { Filters } from './AnalysisRaiAdminView';
 
 const raiStateLabels: Record<AnalysisRaiState, string> = {

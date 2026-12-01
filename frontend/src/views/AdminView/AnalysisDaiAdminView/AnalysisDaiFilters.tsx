@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { AnalysisDaiState } from 'maestro-shared/schema/AnalysisDai/AnalysisDaiState';
 import type { Laboratory } from 'maestro-shared/schema/Laboratory/Laboratory';
 import { SachaCommunicationMethod } from 'maestro-shared/schema/Laboratory/SachaCommunicationMethod';
-import LaboratorySelect from 'src/components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
 import type { Filters } from './AnalysisDaiAdminView';
 
 const daiStateLabels: Record<AnalysisDaiState, string> = {

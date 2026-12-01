@@ -32,7 +32,7 @@ import AppResponsiveButton from 'src/components/_app/AppResponsiveButton/AppResp
 import AppSelect from 'src/components/_app/AppSelect/AppSelect';
 import { selectOptionsFromList } from 'src/components/_app/AppSelect/AppSelectOption';
 import AppTextInput from 'src/components/_app/AppTextInput/AppTextInput';
-import LaboratorySelect from 'src/components/LaboratorySelect/LaboratorySelect';
+import { LaboratorySelect } from 'src/components/LaboratorySelect/LaboratorySelect';
 import { type UseForm, useForm } from 'src/hooks/useForm';
 import { z } from 'zod';
 import { usePartialSample } from '../../../hooks/usePartialSample';
