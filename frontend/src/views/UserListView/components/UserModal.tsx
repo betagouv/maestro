@@ -20,7 +20,8 @@ import {
   regionIsRequired,
   stagesIsRequired,
   type UserListItem,
-  UserToCreateRefined
+  UserToCreateRefined,
+  worksInSlaughterhouse
 } from 'maestro-shared/schema/User/User';
 import { managerStages } from 'maestro-shared/schema/User/UserManagement';
 import { UserRoleLabels } from 'maestro-shared/schema/User/UserRole';
@@ -199,6 +200,12 @@ export const UserModal = ({
     findCompanies
   ]);
 
+  useEffect(() => {
+    if (!worksInSlaughterhouse(user)) {
+      setUser((u) => ({ ...u, companies: [] }));
+    }
+  }, [user.stages, user.roles]);
+
   useIsModalOpen(modal, {
     onConceal: () => {
       form.reset();
@@ -283,44 +290,6 @@ export const UserModal = ({
           }}
           required
         />
-        {!forcedRegion && regionIsRequired(user) && (
-          <AppSelect
-            onChange={(e) => {
-              const { data, success } = Region.safeParse(e.target.value);
-              if (success) {
-                setUser((u) => ({ ...u, region: data, department: null }));
-              }
-            }}
-            value={user.region ?? ''}
-            inputForm={form}
-            inputKey={'region'}
-            label="Région"
-            options={regionOptions}
-            required
-          />
-        )}
-        {!forcedDepartment &&
-          user.roles &&
-          user.region &&
-          departmentIsRequired(user) && (
-            <AppSelect
-              onChange={(e) => {
-                const { data, success } = departementValidator.safeParse(
-                  e.target.value
-                );
-                setUser((u) => ({
-                  ...u,
-                  department: success ? data : null
-                }));
-              }}
-              value={user.department ?? ''}
-              inputForm={form}
-              inputKey={'department'}
-              label="Département"
-              options={departmentOptions}
-              required
-            />
-          )}
         {showStages && (
           <AppMultiSelect
             inputForm={form}
@@ -378,6 +347,50 @@ export const UserModal = ({
             required={stagesIsRequired(user)}
           />
         )}
+        {!forcedRegion && regionIsRequired(user) && (
+          <AppSelect
+            onChange={(e) => {
+              const { data, success } = Region.safeParse(e.target.value);
+              if (success) {
+                setUser((u) => ({
+                  ...u,
+                  region: data,
+                  department: null,
+                  companies: []
+                }));
+              }
+            }}
+            value={user.region ?? ''}
+            inputForm={form}
+            inputKey={'region'}
+            label="Région"
+            options={regionOptions}
+            required
+          />
+        )}
+        {!forcedDepartment &&
+          user.roles &&
+          user.region &&
+          departmentIsRequired(user) && (
+            <AppSelect
+              onChange={(e) => {
+                const { data, success } = departementValidator.safeParse(
+                  e.target.value
+                );
+                setUser((u) => ({
+                  ...u,
+                  department: success ? data : null,
+                  companies: []
+                }));
+              }}
+              value={user.department ?? ''}
+              inputForm={form}
+              inputKey={'department'}
+              label="Département"
+              options={departmentOptions}
+              required
+            />
+          )}
 
         {companiesIsRequired({ stages: user.stages, roles: user.roles }) && (
           <CompanySearch
@@ -385,29 +398,28 @@ export const UserModal = ({
               <>
                 Abattoirs
                 <AppRequiredInput />
-                {companies.length > 0 &&
-                  companies.some(
-                    (c) => !user.companies?.some((uc) => uc.siret === c.siret)
-                  ) && (
-                    <Button
-                      priority="tertiary no outline"
-                      size="small"
-                      onClick={() =>
-                        setUser((u) => ({
-                          ...u,
-                          companies: [
-                            ...(u.companies ?? []),
-                            ...companies.filter(
-                              (c) =>
-                                !u.companies?.some((uc) => uc.siret === c.siret)
-                            )
-                          ]
-                        }))
-                      }
-                    >
-                      Tout sélectionner
-                    </Button>
-                  )}
+                {companies.some(
+                  (c) => !user.companies?.some((uc) => uc.siret === c.siret)
+                ) && (
+                  <Button
+                    priority="tertiary no outline"
+                    size="small"
+                    onClick={() =>
+                      setUser((u) => ({
+                        ...u,
+                        companies: [
+                          ...(u.companies ?? []),
+                          ...companies.filter(
+                            (c) =>
+                              !u.companies?.some((uc) => uc.siret === c.siret)
+                          )
+                        ]
+                      }))
+                    }
+                  >
+                    Tout sélectionner
+                  </Button>
+                )}
                 {(user.companies?.length ?? 0) > 0 && (
                   <Button
                     priority="tertiary no outline"

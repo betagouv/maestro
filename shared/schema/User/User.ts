@@ -214,7 +214,7 @@ export const PPVDummyLaboratoryIds = [
   SCL91Id
 ];
 
-const worksInSlaughterhouse = (
+export const worksInSlaughterhouse = (
   user: Pick<Nullable<UserRefined>, 'stages' | 'roles'>
 ): boolean =>
   (user.roles?.includes('Sampler') &&
@@ -237,7 +237,8 @@ export const departmentIsRequired = (
   user: Pick<Nullable<UserRefined>, 'stages' | 'roles'>
 ): boolean =>
   (user.roles?.some((role) => isDepartmentalRole(role)) ||
-    worksInSlaughterhouse(user)) ??
+    (user.roles?.includes('Sampler') &&
+      user.stages?.some((s) => s !== 'PRODUCTION_PRIMAIRE_VEGETALE'))) ??
   false;
 
 export const programmingSubPlansAreRestricted = (
