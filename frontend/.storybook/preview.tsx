@@ -23,7 +23,7 @@ declare module '@codegouvfr/react-dsfr/spa' {
   }
 }
 startReactDsfr({
-  defaultColorScheme: 'system',
+  defaultColorScheme: 'light',
   useLang: () => 'fr',
   Link
 });

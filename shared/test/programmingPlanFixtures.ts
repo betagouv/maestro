@@ -543,3 +543,37 @@ export const DAOAInProgressProgrammingPlanFixture = genProgrammingPlan({
   })),
   year: new Date().getFullYear() + 1
 });
+export const ALANProgrammingPlanInProgressFixture = genProgrammingPlan({
+  id: ALANProgrammingPlanId,
+  nationalCoordinators: AlanNationalCoordinators,
+  domainId: ChemicalContaminantDomainId,
+  title: 'Alimentation animale',
+  subPlans: [
+    genProgrammingSubPlan({
+      id: ALANRuminantsSubPlanId,
+      programmingPlanId: ALANProgrammingPlanId,
+      subPlanNumber: 'ALAN1',
+      stages: [{ stage: 'ALIMENTATION_ANIMALE', subStages: [] }],
+      substanceKinds: ['ANALYTE18'],
+      matrices: genSubPlanMatrices('TODO_16' as MatrixKind),
+      context: 'Surveillance'
+    }),
+    genProgrammingSubPlan({
+      id: ALANVolaillesSubPlanId,
+      programmingPlanId: ALANProgrammingPlanId,
+      subPlanNumber: 'ALAN2',
+      stages: [{ stage: 'ALIMENTATION_ANIMALE', subStages: [] }],
+      substanceKinds: ['ANALYTE19'],
+      matrices: genSubPlanMatrices('TODO_16' as MatrixKind),
+      context: 'Surveillance'
+    })
+  ],
+  createdAt: new Date(),
+  createdBy: NationalCoordinatorAlanId,
+  nationalStatus: { status: 'InProgress' },
+  regionalStatus: RegionList.map((region) => ({
+    region,
+    status: 'InProgress'
+  })),
+  year: new Date().getFullYear() + 1
+});

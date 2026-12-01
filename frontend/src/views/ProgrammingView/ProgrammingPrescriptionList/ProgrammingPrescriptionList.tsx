@@ -69,7 +69,7 @@ import BulkAssignLaboratoriesModal, {
   bulkAssignLaboratoriesModal
 } from './BulkAssignLaboratoriesModal';
 
-interface Props {
+export interface Props {
   programmingPlans: ProgrammingPlanChecked[];
   yearProgrammingPlans: ProgrammingPlanChecked[];
   region?: Region;
@@ -79,7 +79,7 @@ interface Props {
   onChangeDismissalCandidatesChange?: (prescriptionIds: string[]) => void;
 }
 
-const ProgrammingPrescriptionList = ({
+export const ProgrammingPrescriptionList = ({
   programmingPlans,
   yearProgrammingPlans,
   region,
@@ -1178,5 +1178,3 @@ const ProgrammingPrescriptionList = ({
     </>
   );
 };
-
-export default ProgrammingPrescriptionList;

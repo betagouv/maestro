@@ -48,7 +48,7 @@ import { pluralize } from '../../utils/stringUtils';
 import ProgrammingCommentList from './ProgrammingCommentList/ProgrammingCommentList';
 import ProgrammingPlanTrackingTable from './ProgrammingPlanTrackingTable/ProgrammingPlanTrackingTable';
 import { useProgrammingPlanTrackingStatus } from './ProgrammingPlanTrackingTable/useProgrammingPlanTrackingStatus';
-import ProgrammingPrescriptionList from './ProgrammingPrescriptionList/ProgrammingPrescriptionList';
+import { ProgrammingPrescriptionList } from './ProgrammingPrescriptionList/ProgrammingPrescriptionList';
 import './ProgrammingView.scss';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
