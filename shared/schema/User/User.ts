@@ -99,7 +99,7 @@ export const UserRefined = superRefineSchema(
   userChecks
 );
 
-const UserToSave = z.object(UserBase.shape).omit({
+export const UserToSave = z.object(UserBase.shape).omit({
   id: true,
   name: true,
   programmingSubPlans: true,

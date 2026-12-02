@@ -209,6 +209,16 @@ describe('UserRefined department', () => {
       })
     );
 
-    expect(result.error?.issues).toMatchInlineSnapshot();
+    expect(result.error?.issues).toMatchInlineSnapshot(`
+      [
+        {
+          "code": "custom",
+          "message": "Le département est obligatoire pour ce rôle.",
+          "path": [
+            "department",
+          ],
+        },
+      ]
+    `);
   });
 });
