@@ -17,6 +17,7 @@
     "test:unit": "vitest --project unit",
     "lint": "biome check --write",
     "lint:verify": "biome ci",
+    "migrate-latest": "node --enable-source-maps --import ./loaders/register.mjs ./database/migrate.ts",
     "seed": "node --enable-source-maps --import ./loaders/register.mjs database/seeds/dummy/index.ts",
     "seed:laboratories": "node --enable-source-maps --import ./loaders/register.mjs database/seeds/laboratories/script.ts",
     "seed:departments": "node --enable-source-maps --import ./loaders/register.mjs database/seeds/departments/script.ts",
