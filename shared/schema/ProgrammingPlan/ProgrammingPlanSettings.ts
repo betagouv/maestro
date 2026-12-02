@@ -3,7 +3,10 @@ import { z } from 'zod';
 import { SSD2Id } from '../../referential/Residue/SSD2Id';
 import { SubPlanStages } from '../../referential/Stage';
 import { refineSchema } from '../../utils/zod';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import {
+  type SubstanceKind,
+  substanceKindValidator
+} from '../Substance/SubstanceKind';
 import { ProgrammingPlanContext } from './Context';
 import {
   ProgrammingPlanSampleMaxCount,
@@ -50,7 +53,7 @@ const Substances = refineSchema(
 export const ProgrammingPlanSettings = z.object({
   stages: SubPlanStages.nullable(),
   stagesManaged: z.boolean(),
-  substanceKinds: z.array(SubstanceKind).nullable(),
+  substanceKinds: z.array(substanceKindValidator).nullable(),
   substanceKindsManaged: z.boolean(),
   samples: z
     .array(ProgrammingPlanSampleSetting)

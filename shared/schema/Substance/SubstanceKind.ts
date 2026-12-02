@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SubstanceKind = z.enum([
+export const substanceKindValidator = z.enum([
   'Mono',
   'Multi',
   'Copper',
@@ -385,8 +385,7 @@ export const SubstanceKindLabels: Record<SubstanceKind, string> = {
     'Zéaralénone, ochratoxine a, trichothécènes a et b dont don, t2-ht2, fumonisine b1 et b2'
 };
 
-export const AdditionalSubstanceKindList = SubstanceKind.options.filter(
-  (_) => !['Mono', 'Multi'].includes(_)
-);
+export const AdditionalSubstanceKindList =
+  substanceKindValidator.options.filter((_) => !['Mono', 'Multi'].includes(_));
 
-export type SubstanceKind = z.infer<typeof SubstanceKind>;
+export type SubstanceKind = z.infer<typeof substanceKindValidator>;

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { DocumentKind } from '../Document/DocumentKind';
 import { Laboratory } from '../Laboratory/Laboratory';
 import { SachaCommunicationMethod } from '../Laboratory/SachaCommunicationMethod';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import { substanceKindValidator } from '../Substance/SubstanceKind';
 import { AnalysisDaiId } from './AnalysisDai';
 
 const analysisDaiAttemptBase = {
@@ -39,7 +39,7 @@ export const AnalysisDaiAnalysisGroup = z.object({
   analysisId: z.guid(),
   sample: z.object({ id: z.guid(), reference: z.string() }),
   analysis: z.object({ itemNumber: z.number(), copyNumber: z.number() }),
-  sampleItem: z.object({ substanceKinds: z.array(SubstanceKind) }),
+  sampleItem: z.object({ substanceKinds: z.array(substanceKindValidator) }),
   laboratory: Laboratory.pick({ shortName: true, name: true }).nullable(),
   attempts: z.array(AnalysisDaiAttempt),
   latestAttemptAt: z.coerce.date()

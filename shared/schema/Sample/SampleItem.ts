@@ -9,7 +9,10 @@ import {
 } from '../Analysis/AnalysisStatus';
 import type { SubstanceKindLaboratory } from '../LocalPrescription/LocalPrescriptionSubstanceKindLaboratory';
 import type { ProgrammingPlanSampleSetting } from '../ProgrammingPlan/ProgrammingPlanSampleSetting';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import {
+  type SubstanceKind,
+  substanceKindValidator
+} from '../Substance/SubstanceKind';
 import type { SampleChecked } from './Sample';
 import { SampleItemRecipientKind } from './SampleItemRecipientKind';
 
@@ -52,7 +55,7 @@ export const SampleItem = z.object({
         "Veuillez renseigner le laboratoire destinataire de l'échantillon."
     })
     .nullish(),
-  substanceKinds: z.array(SubstanceKind).min(1),
+  substanceKinds: z.array(substanceKindValidator).min(1),
   receiptDate: maestroDateRefined.nullish(),
   notesOnAdmissibility: z.string().nullish(),
   shippingDate: maestroDateRefined.nullish(),

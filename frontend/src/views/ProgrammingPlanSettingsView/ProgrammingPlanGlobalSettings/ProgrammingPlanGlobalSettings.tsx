@@ -14,8 +14,8 @@ import type {
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSettingsForm';
 import type { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import {
-  SubstanceKind,
-  SubstanceKindLabels
+  SubstanceKindLabels,
+  substanceKindValidator
 } from 'maestro-shared/schema/Substance/SubstanceKind';
 import { useContext } from 'react';
 import { AppMultiSelect } from 'src/components/_app/AppMultiSelect/AppMultiSelect';
@@ -176,7 +176,7 @@ export const ProgrammingPlanGlobalSettings = <
           <AppMultiSelect
             inputForm={inputForm}
             inputKey={'substanceKinds'}
-            items={SubstanceKind.options}
+            items={substanceKindValidator.options}
             values={settings.substanceKinds ?? []}
             onChange={(substanceKinds) =>
               onChange({ ...settings, substanceKinds })

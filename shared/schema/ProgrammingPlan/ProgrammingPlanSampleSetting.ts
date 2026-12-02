@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { SampleItemRecipientKind } from '../Sample/SampleItemRecipientKind';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import {
+  type SubstanceKind,
+  substanceKindValidator
+} from '../Substance/SubstanceKind';
 
 export const ProgrammingPlanSampleCopySetting = z.object({
   required: z.boolean(),
@@ -13,7 +16,7 @@ export type ProgrammingPlanSampleCopySetting = z.infer<
 >;
 
 export const ProgrammingPlanSampleSetting = z.object({
-  substanceKinds: z.array(SubstanceKind),
+  substanceKinds: z.array(substanceKindValidator),
   copies: z.tuple([
     z.object({
       required: z.literal(true),

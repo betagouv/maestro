@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import { substanceKindValidator } from '../Substance/SubstanceKind';
 import { LocalPrescriptionKey } from './LocalPrescriptionKey';
 
 export const SubstanceKindLaboratory = z.object({
-  substanceKind: SubstanceKind,
+  substanceKind: substanceKindValidator,
   laboratoryId: z.guid().nullish()
 });
 
