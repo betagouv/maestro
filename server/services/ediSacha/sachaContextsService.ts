@@ -41,6 +41,9 @@ export const parseReferentielPrescripteur = (
     'ReferenceContextesIntervention.Sigle'
   )
     .filter((item) => item.ReferenceContextesIntervention.Statut !== 'G')
+    .filter((item) =>
+      item.ReferenceContextesIntervention.Sigle.startsWith('PR17')
+    )
     .map((item) => ({
       sigle: item.ReferenceContextesIntervention.Sigle,
       libelle: item.ReferenceContextesIntervention.Libelle,
