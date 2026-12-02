@@ -3,12 +3,7 @@ import {
   FindUserExportOptions,
   FindUserOptions
 } from '../schema/User/FindUserOptions';
-import {
-  UserListItem,
-  UserRefined,
-  UserToCreateRefined,
-  UserToUpdateRefined
-} from '../schema/User/User';
+import { UserListItem, UserRefined, UserToSave } from '../schema/User/User';
 import type { SubRoutes } from './routes';
 
 export const usersRoutes = {
@@ -22,7 +17,7 @@ export const usersRoutes = {
     post: {
       response: z.undefined(),
       accountPermissions: ['manageUsers'],
-      body: UserToCreateRefined
+      body: UserToSave
     }
   },
   '/users/export': {
@@ -44,7 +39,7 @@ export const usersRoutes = {
     put: {
       response: z.undefined(),
       accountPermissions: ['manageUsers'],
-      body: UserToUpdateRefined
+      body: UserToSave
     }
   },
   '/users/:userId/certification': {

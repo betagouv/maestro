@@ -185,4 +185,40 @@ describe('UserRefined department', () => {
 
     expect(result.success).toBe(true);
   });
+
+  test('should accept a department for a sampler outside PPV who does not work in a slaughterhouse', () => {
+    const result = UserRefined.safeParse(
+      genUser({
+        roles: ['Sampler'],
+        stages: ['ELEVAGE'],
+        region: Region1Fixture,
+        department: '08'
+      })
+    );
+
+    expect(result.success).toBe(true);
+  });
+
+  test('should require a department for a sampler outside PPV who does not work in a slaughterhouse', () => {
+    const result = UserRefined.safeParse(
+      genUser({
+        roles: ['Sampler'],
+        stages: ['ELEVAGE'],
+        region: Region1Fixture,
+        department: null
+      })
+    );
+
+    expect(result.error?.issues).toMatchInlineSnapshot(`
+      [
+        {
+          "code": "custom",
+          "message": "Le département est obligatoire pour ce rôle.",
+          "path": [
+            "department",
+          ],
+        },
+      ]
+    `);
+  });
 });

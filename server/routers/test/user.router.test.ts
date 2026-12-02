@@ -520,7 +520,7 @@ describe('User router', () => {
     const targetWithStageOutOfScope = genUser({
       roles: ['Sampler'],
       region: Region1Fixture,
-      department: null,
+      department: Department1,
       stages: [...PPVStages, 'ELEVAGE']
     });
     const targetOtherRegion = genUser({
