@@ -34,7 +34,12 @@ describe('getSubstancesSections', () => {
           substances: [],
           withEmptyLines: false
         },
-        { label: "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation : constituants d'origine animale (coa) par pcr (adn ruminant)", substances: [], withEmptyLines: false }
+        {
+          label:
+            "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation : constituants d'origine animale (coa) par pcr (adn ruminant)",
+          substances: [],
+          withEmptyLines: false
+        }
       ],
       substancesColClass: 'fr-col-6'
     });

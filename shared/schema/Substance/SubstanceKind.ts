@@ -85,7 +85,7 @@ export const SubstanceKindLabels: Record<SubstanceKind, string> = {
   ANALYTE71: 'HAP',
   ANALYTE79: 'Hg',
   ANALYTE80: 'Histamine',
-  ANALYTE81: 'Impuretés botaniques', 
+  ANALYTE81: 'Impuretés botaniques',
   ANALYTE82: 'Iode',
   ANALYTE83: 'Itc, vto',
   ANALYTE88: 'Mélamine',
