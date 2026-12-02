@@ -1,9 +1,12 @@
+import { promises as fs } from 'node:fs';
+import { join } from 'node:path';
 import {
   CamelCasePlugin,
   Kysely,
   PostgresDialect,
   type Transaction
 } from 'kysely';
+import { FileMigrationProvider, Migrator } from 'kysely/migration';
 import pg from 'pg';
 import config from '../utils/config';
 import type { DB, KyselyMaestro } from './kysely.type';
@@ -13,7 +16,7 @@ import type { DB as NewDB, NewKyselyMaestro } from './kysely.types2';
  */
 export let kysely: KyselyMaestro;
 export let newKysely2: NewKyselyMaestro;
-export const initKysely = (connectionString: string) => {
+export const initKysely = (connectionString: string): NewKyselyMaestro => {
   const pool = new pg.Pool({
     connectionString,
     max: config.databasePool.kyselyMax,
@@ -46,6 +49,7 @@ export const initKysely = (connectionString: string) => {
       pool: pool
     })
   });
+  return newKysely2;
 };
 
 /**
@@ -60,4 +64,35 @@ export const executeNewTransaction = <T>(
   callback: (trx: Transaction<NewDB>) => Promise<T>
 ): Promise<T> => {
   return newKysely2.transaction().execute((trx) => callback(trx));
+};
+export const migrateToLatest = async (
+  kyselyConfigured: NewKyselyMaestro
+): Promise<void> => {
+  const migrator = new Migrator({
+    db: kyselyConfigured,
+    provider: new FileMigrationProvider({
+      fs,
+      path: { join },
+      // This needs to be an absolute path.
+      migrationFolder: join(import.meta.dirname, '../database/migrations/')
+    })
+  });
+
+  console.info('db migration starting...');
+  const { error, results } = await migrator.migrateToLatest();
+
+  results?.forEach((it) => {
+    if (it.status === 'Success') {
+      console.info(`migration "${it.migrationName}" was executed successfully`);
+    } else if (it.status === 'Error') {
+      console.error(`failed to execute migration "${it.migrationName}"`);
+    }
+  });
+
+  if (error !== null && error !== undefined) {
+    console.error('failed to migrate');
+    console.error(error);
+    process.exit(1);
+  }
+  console.info('db migration finished');
 };
