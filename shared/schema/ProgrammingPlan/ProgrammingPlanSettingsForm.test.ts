@@ -294,7 +294,7 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should refuse to complete a sample with an analyte outside the level', () => {
       const result = form({
-        samples: [sample('Mono'), sample('Multi', 'Copper', 'ANALYTE1')],
+        samples: [sample('Mono'), sample('Multi', 'Copper', 'ANALYTE102')],
         settingsCompleted: true
       });
 
@@ -302,7 +302,7 @@ describe('ProgrammingPlanSettingsForm', () => {
         expect.objectContaining({
           path: ['samples', 1, 'substanceKinds'],
           message:
-            'L’analyte « Acide carminique (e120) » de l’échantillon 2 ne fait pas partie des analytes.'
+            'L’analyte « Nitrites » de l’échantillon 2 ne fait pas partie des analytes.'
         })
       ]);
     });

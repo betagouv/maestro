@@ -5,11 +5,14 @@ import {
   ProgrammingSubPlan,
   ProgrammingSubPlanId
 } from '../ProgrammingPlan/ProgrammingSubPlan';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import {
+  type SubstanceKind,
+  substanceKindValidator
+} from '../Substance/SubstanceKind';
 
 export const LaboratoryAgreementRowKey = z.object({
   programmingSubPlanId: ProgrammingSubPlanId,
-  substanceKind: SubstanceKind
+  substanceKind: substanceKindValidator
 });
 
 export const LaboratoryAgreement = z.object({

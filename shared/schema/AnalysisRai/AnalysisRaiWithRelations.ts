@@ -1,14 +1,16 @@
 import { z } from 'zod';
 import { DocumentKind } from '../Document/DocumentKind';
 import { Laboratory } from '../Laboratory/Laboratory';
-import { SubstanceKind } from '../Substance/SubstanceKind';
+import { substanceKindValidator } from '../Substance/SubstanceKind';
 import { AnalysisRai } from './AnalysisRai';
 
 export const AnalysisRaiWithRelations = z.intersection(
   AnalysisRai,
   z.object({
     sample: z.object({ id: z.guid(), reference: z.string() }).nullable(),
-    sampleItem: z.object({ substanceKinds: z.array(SubstanceKind) }).nullable(),
+    sampleItem: z
+      .object({ substanceKinds: z.array(substanceKindValidator) })
+      .nullable(),
     laboratory: Laboratory.pick({
       id: true,
       shortName: true,

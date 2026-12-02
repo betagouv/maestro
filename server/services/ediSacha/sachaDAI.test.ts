@@ -445,7 +445,7 @@ test('refuse un exemplaire dont un analyte n’a pas de plan d’analyse', () =>
       MatrixReferentialFixture,
       daiSample,
       daiSubPlan,
-      { ...daiSampleItem, substanceKinds: ['Copper', 'ANALYTE1'] },
+      { ...daiSampleItem, substanceKinds: ['Copper', 'ANALYTE102'] },
       1765876056798,
       daiFieldConfigs,
       daiCommemoratifRecord,
