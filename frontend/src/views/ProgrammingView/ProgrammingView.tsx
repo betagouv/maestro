@@ -50,6 +50,7 @@ import ProgrammingPlanTrackingTable from './ProgrammingPlanTrackingTable/Program
 import { useProgrammingPlanTrackingStatus } from './ProgrammingPlanTrackingTable/useProgrammingPlanTrackingStatus';
 import ProgrammingPrescriptionList from './ProgrammingPrescriptionList/ProgrammingPrescriptionList';
 import './ProgrammingView.scss';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
 type ProgrammingViewTab =
   | 'ProgrammationTab'
@@ -148,8 +149,9 @@ const ProgrammingView = () => {
         reduceFilters(prescriptionFilters, {
           year: resolvedYear,
           programmingPlanIds:
-            (searchParams.get('programmingPlanIds')?.split(',') as string[]) ??
-            undefined,
+            (searchParams
+              .get('programmingPlanIds')
+              ?.split(',') as ProgrammingPlanId[]) ?? undefined,
           programmingSubPlanIds:
             (searchParams
               .get('programmingSubPlanIds')

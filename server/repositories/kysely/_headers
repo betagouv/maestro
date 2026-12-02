@@ -60,6 +60,8 @@ import type {
 import type { SubstanceKind } from 'maestro-shared/schema/Substance/SubstanceKind';
 import type { UserRole } from 'maestro-shared/schema/User/UserRole';
 import type { MaestroDate } from 'maestro-shared/utils/date';
+import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type {
   ProgrammingPlanSamplesJson,
   ProgrammingPlanStagesJson

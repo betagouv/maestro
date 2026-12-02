@@ -8,6 +8,7 @@ import {
   ProgrammingPlanContextList
 } from './Context';
 import { ProgrammingPlanDomainId } from './ProgrammingPlanDomain';
+import { programmingPlanIdValidator } from './ProgrammingPlanId';
 import {
   ProgrammingPlanDepartmentalStatus,
   ProgrammingPlanNationalStatus,
@@ -17,7 +18,7 @@ import { ProgrammingPlanNationalCoordinator } from './ProgrammingPlanNationalCoo
 import { ProgrammingSubPlan } from './ProgrammingSubPlan';
 
 const ProgrammingPlanBase = z.object({
-  id: z.guid(),
+  id: programmingPlanIdValidator,
   domainId: ProgrammingPlanDomainId,
   title: z.string().min(1, 'Veuillez renseigner le titre.'),
   subPlans: z.array(ProgrammingSubPlan),

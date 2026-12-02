@@ -32,7 +32,9 @@ import type {
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
 import type {
   ProgrammingSubPlanId,
   SachaContextSigle
@@ -414,13 +416,13 @@ export interface ProgrammingPlanFields {
 }
 
 export interface ProgrammingPlanLocalStatus {
-  department: Generated<string>;
+  department: Generated<Department | 'None'>;
   last_modified_at: Timestamp | null;
   last_sent_at: Timestamp | null;
-  programming_plan_id: string;
-  region: Generated<string>;
+  programming_plan_id: ProgrammingPlanId;
+  region: Generated<Region | 'None'>;
   sent_at: Timestamp | null;
-  status: string;
+  status: ProgrammingPlanStatus;
 }
 
 export interface ProgrammingPlanNationalCoordinators {

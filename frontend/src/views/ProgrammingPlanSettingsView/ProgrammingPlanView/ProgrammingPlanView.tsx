@@ -215,7 +215,7 @@ export const ProgrammingPlanView = ({ ..._rest }: Props = {}) => {
         <div className={cx('fr-col-12', 'fr-col-lg-3', 'fr-pl-0')}>
           <ProgrammingSubPlanList
             subPlans={programmingPlan?.subPlans ?? []}
-            programmingPlanId={programmingPlanId}
+            programmingPlanId={programmingPlan.id}
             currentSubPlanId={subPlan?.id}
             canAddSubPlan={
               canUpdatePlanSettings && !isCampaignLaunched(programmingPlan)

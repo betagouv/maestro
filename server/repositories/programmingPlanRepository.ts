@@ -9,6 +9,7 @@ import type { DistributionKind } from 'maestro-shared/schema/ProgrammingPlan/Dis
 import type { FindProgrammingPlanOptions } from 'maestro-shared/schema/ProgrammingPlan/FindProgrammingPlanOptions';
 import { hasSentOnward } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDisplayStatus';
 import type { ProgrammingPlanDomain } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingPlanLocalStatus as ProgrammingPlanLocalStatusType } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanLocalStatus';
 import {
   emptyProgrammingPlanSettings,
@@ -25,7 +26,7 @@ import {
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import z from 'zod';
 import { knexInstance as db } from './db';
-import { executeTransaction, kysely } from './kysely';
+import { executeTransaction, newKysely2 } from './kysely';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
@@ -373,18 +374,17 @@ const create = async ({
     await trx
       .insertInto('programmingPlanLocalStatus')
       .values(
-        [
-          { region: 'None', department: 'None' },
-          ...RegionList.map((region) => ({ region, department: 'None' }))
-        ].map(({ region, department }) => ({
-          programmingPlanId: id,
-          region,
-          department,
-          status: 'InProgress',
-          sentAt: null,
-          lastSentAt: null,
-          lastModifiedAt: null
-        }))
+        [{ region: 'None' }, ...RegionList.map((region) => ({ region }))].map(
+          ({ region }) => ({
+            programmingPlanId: id,
+            region,
+            department: 'None',
+            status: 'InProgress',
+            sentAt: null,
+            lastSentAt: null,
+            lastModifiedAt: null
+          })
+        )
       )
       .execute();
 
@@ -419,54 +419,62 @@ const launch = async (
     .update({ launchedAt: new Date(), launchedBy });
 };
 
-const insertManyLocalStatus = async (
-  programmingPlanId: string,
-  programmingPlanLocalStatusList: ProgrammingPlanLocalStatusType[]
+const upsertManyLocalStatus = async (
+  programmingPlanId: ProgrammingPlanId,
+  programmingPlanLocalStatusList: ProgrammingPlanLocalStatusType[],
+  distributionKind: DistributionKind,
+  now: Date = new Date()
 ): Promise<void> => {
   console.info(
-    'Insert programming plan local status',
+    'Upsert programming plan local status',
     programmingPlanId,
     programmingPlanLocalStatusList
   );
-  await ProgrammingPlanLocalStatus().insert(
-    programmingPlanLocalStatusList.map((localStatus) => ({
-      ...localStatus,
-      programmingPlanId,
-      region: localStatus.region ?? 'None',
-      department: localStatus.department ?? 'None'
-    }))
-  );
+  await newKysely2
+    .insertInto('programming_plan_local_status')
+    .values(
+      programmingPlanLocalStatusList.map((localStatus) => {
+        const echelon = localStatus.department ? 'Departmental' : 'Regional';
+        const sentAt = hasSentOnward(
+          echelon,
+          distributionKind,
+          localStatus.status
+        )
+          ? now
+          : null;
+        return {
+          programming_plan_id: programmingPlanId,
+          region: localStatus.region ?? 'None',
+          department: localStatus.department ?? 'None',
+          status: localStatus.status,
+          sent_at: sentAt,
+          last_sent_at: sentAt
+        };
+      })
+    )
+    .onConflict((oc) =>
+      oc.constraint('programming_plan_local_status_pkey').doUpdateSet((eb) => ({
+        status: eb.ref('excluded.status'),
+        sent_at: eb.fn.coalesce(
+          eb.ref('programming_plan_local_status.sent_at'),
+          eb.ref('excluded.sent_at')
+        ),
+        last_sent_at: eb.fn.coalesce(
+          eb.ref('excluded.last_sent_at'),
+          eb.ref('programming_plan_local_status.last_sent_at')
+        )
+      }))
+    )
+    .execute();
 };
 
-const updateLocalStatus = async (
-  programmingPlanId: string,
-  localStatus: ProgrammingPlanLocalStatusType,
-  distributionKind: DistributionKind
-): Promise<void> => {
-  console.info(
-    'Update programming plan local status',
-    programmingPlanId,
-    localStatus
-  );
-  const echelon = localStatus.department ? 'Departmental' : 'Regional';
-  const isSend = hasSentOnward(echelon, distributionKind, localStatus.status);
-
-  await ProgrammingPlanLocalStatus()
-    .where({
-      programmingPlanId,
-      region: localStatus.region ?? 'None',
-      department: localStatus.department ?? 'None'
-    })
-    .update({
-      status: localStatus.status,
-      ...(isSend ? sendStamps(new Date()) : {})
-    });
-};
-
-const deleteOne = async (id: string): Promise<void> => {
+const deleteOne = async (id: ProgrammingPlanId): Promise<void> => {
   console.info('Delete programming plan', id);
 
-  await kysely.deleteFrom('programmingPlans').where('id', '=', id).execute();
+  await newKysely2
+    .deleteFrom('programming_plans')
+    .where('id', '=', id)
+    .execute();
 };
 
 const updateNationalStatus = async (
@@ -596,8 +604,7 @@ export default {
   create,
   update,
   launch,
-  insertManyLocalStatus,
-  updateLocalStatus,
+  upsertManyLocalStatus,
   deleteOne,
   updateNationalStatus,
   touchLocalStatuses,

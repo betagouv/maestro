@@ -1,3 +1,4 @@
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   ALANProgrammingPlanFixture,
   DAOAInProgressProgrammingPlanFixture,
@@ -47,7 +48,9 @@ export const genProgrammingPlanDB = (
 export const genDeletableProgrammingPlanDB = (
   data?: Partial<ProgrammingPlanDBChecked>
 ): ProgrammingPlanDBChecked => {
-  const planId = data?.id ?? crypto.randomUUID();
+  const planId = programmingPlanIdValidator.parse(
+    data?.id ?? crypto.randomUUID()
+  );
   return genProgrammingPlanDB({
     settingsCompleted: false,
     createdBy: NationalCoordinatorId,

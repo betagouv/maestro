@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { SlaughterhouseCompanyFixture1 } from 'maestro-shared/test/companyFixtures';
 import {
   genLocalPrescription,
@@ -160,7 +161,7 @@ export const SubmittingSuccess: Story = {
   }
 };
 
-const mixedPlanId = crypto.randomUUID();
+const mixedPlanId = programmingPlanIdValidator.parse(crypto.randomUUID());
 const slaughterhouseSubPlan = genProgrammingSubPlan({
   programmingPlanId: mixedPlanId,
   subPlanNumber: 'M01',

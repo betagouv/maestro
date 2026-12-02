@@ -44,6 +44,7 @@ import food from '../../assets/illustrations/food.svg';
 import { ApiClientContext } from '../../services/apiClient';
 import SupportDocumentDownload from '../SampleView/DraftSample/SupportDocumentDownload';
 import './SampleList.scss';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { hasNewerLaunchedCampaign } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 
 const SampleListView = () => {
@@ -105,8 +106,9 @@ const SampleListView = () => {
     dispatch(
       samplesSlice.actions.changeFindOptions({
         programmingPlanIds:
-          (searchParams.get('programmingPlanIds')?.split(',') as string[]) ??
-          undefined,
+          (searchParams
+            .get('programmingPlanIds')
+            ?.split(',') as ProgrammingPlanId[]) ?? undefined,
         programmingSubPlanIds:
           (searchParams.get('programmingSubPlanIds')?.split(',') as
             | ProgrammingSubPlanId[]
@@ -247,7 +249,7 @@ const SampleListView = () => {
                   sampler: user,
                   step: 'Draft' as const,
                   status: 'Draft' as const,
-                  programmingPlanId: programmingPlan.id as string,
+                  programmingPlanId: programmingPlan.id,
                   programmingSubPlanId: programmingPlan.subPlans[0]
                     ?.id as ProgrammingSubPlanId,
                   specificData: {}

@@ -22,9 +22,10 @@ import {
 import { ApiClientContext } from '../../services/apiClient';
 import AppRequiredInput from '../_app/AppRequired/AppRequiredInput';
 import './LaboratorySelect.scss';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
 type Props = {
-  programmingPlanId: string | undefined;
+  programmingPlanId: ProgrammingPlanId | undefined;
   programmingSubPlanId?: ProgrammingSubPlanId;
   programmingSubPlanIds?: ProgrammingSubPlanId[];
   substanceKinds?: SubstanceKind[];

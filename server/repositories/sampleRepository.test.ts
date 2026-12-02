@@ -4,6 +4,7 @@ import type {
   Matrix,
   MatrixKind
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   PartialSample,
   type SampleChecked
@@ -660,7 +661,7 @@ describe('deleteDraftOnProgrammingPlan', async () => {
     expect(before).toHaveLength(4);
 
     await sampleRepository.deleteDraftOnProgrammingPlan(
-      '00000000-0000-0000-0000-000000000000'
+      programmingPlanIdValidator.parse('00000000-0000-0000-0000-000000000000')
     );
 
     let after = await sampleRepository.findMany({

@@ -1,6 +1,7 @@
 import type { Transaction } from 'kysely';
 import { pick } from 'lodash-es';
 import type { DocumentChecked } from 'maestro-shared/schema/Document/Document';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanNationalCoordinator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanNationalCoordinator';
 import {
   managedKey,
@@ -76,7 +77,7 @@ const freezePlanFieldOnSubPlanFields = async (
 
 const releasePlanFields = async (
   trx: Transaction<DB>,
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   planFields: PlanFieldRow[]
 ): Promise<void> => {
   for (const planField of planFields) {
@@ -115,7 +116,7 @@ const releasePlanFields = async (
 
 const attachPlanFieldsToSubPlans = async (
   trx: Transaction<DB>,
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   fieldIds: SpecificDataFieldId[]
 ): Promise<void> => {
   if (fieldIds.length === 0) {
@@ -173,7 +174,7 @@ const attachPlanFieldsToSubPlans = async (
 
 const replaceNationalCoordinators = async (
   trx: Transaction<DB>,
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   nationalCoordinators: ProgrammingPlanNationalCoordinator[]
 ): Promise<void> => {
   const userIds = nationalCoordinators.map(({ id }) => id);
@@ -197,7 +198,7 @@ const replaceNationalCoordinators = async (
 
 const replaceTechnicalInstruction = async (
   trx: Transaction<DB>,
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   technicalInstruction: ProgrammingPlanTechnicalInstruction | null,
   technicalInstructionToCreate: DocumentChecked | undefined
 ): Promise<void> => {
@@ -225,7 +226,7 @@ const replaceTechnicalInstruction = async (
 };
 
 const savePlanSettings = (
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   {
     fields,
     nationalCoordinators,
@@ -334,7 +335,7 @@ const savePlanSettings = (
   });
 
 const saveSubPlanSettings = (
-  programmingPlanId: string,
+  programmingPlanId: ProgrammingPlanId,
   programmingSubPlanId: ProgrammingSubPlanId,
   { fields, ...settings }: ProgrammingSubPlanSettingsForm
 ): Promise<void> =>

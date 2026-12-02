@@ -7,6 +7,7 @@ import {
   matricesOfKind
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { Prescription } from 'maestro-shared/schema/Prescription/Prescription';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import {
   findPrescriptionSubPlan,
@@ -69,7 +70,7 @@ const SamplePrimaryFilters = ({
                   onChange({
                     programmingPlanIds: [
                       ...(filters.programmingPlanIds ?? []),
-                      e.target.value as string
+                      programmingPlanIdValidator.parse(e.target.value)
                     ]
                   })
               }}

@@ -2,6 +2,7 @@ import z from 'zod';
 import { Region } from '../../referential/Region';
 import { SSD2Id } from '../../referential/Residue/SSD2Id';
 import { Matrix } from '../Matrix/MatrixReferential';
+import { programmingPlanIdValidator } from '../ProgrammingPlan/ProgrammingPlanId';
 
 export const ResidueDetectionStat = z.object({
   residueReference: SSD2Id,
@@ -12,7 +13,7 @@ export const ResidueDetectionStat = z.object({
 });
 
 export const FindResidueStatsOptions = z.object({
-  programmingPlanId: z.guid().nullish()
+  programmingPlanId: programmingPlanIdValidator.nullish()
 });
 
 export type ResidueDetectionStat = z.infer<typeof ResidueDetectionStat>;

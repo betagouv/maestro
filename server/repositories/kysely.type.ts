@@ -37,6 +37,7 @@ import type {
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type {
   ProgrammingSubPlanId,
@@ -246,7 +247,7 @@ export interface Documents {
  */
 export interface DocumentProgrammingPlans {
   documentId: string;
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
 }
 /**
  * @deprecated use types2.ts
@@ -338,7 +339,7 @@ export interface Laboratories {
   legacyDai: boolean;
   sachaActivated: boolean;
   sachaCommunicationMethod: SachaCommunicationMethod | null;
-  programmingPlanIds: string[] | null;
+  programmingPlanIds: ProgrammingPlanId[] | null;
 }
 /**
  * @deprecated use types2.ts
@@ -435,7 +436,7 @@ export interface ProgrammingPlans extends ProgrammingPlanSettings {
   settingsCompleted: Generated<boolean>;
   createdBy: string | null;
   domainId: ProgrammingPlanDomainId;
-  id: Generated<string>;
+  id: Generated<ProgrammingPlanId>;
   year: number;
   title: string;
   closedAt: Timestamp | null;
@@ -530,7 +531,7 @@ export interface Samples {
   notesOnMatrix: string | null;
   parcel: string | null;
   prescriptionId: string | null;
-  programmingPlanId: string | null;
+  programmingPlanId: ProgrammingPlanId | null;
   programmingSubPlanId: ProgrammingSubPlanId;
   receivedAt: Timestamp | null;
   reference: string;
@@ -639,7 +640,7 @@ export interface ProgrammingPlanDomains {
 export interface ProgrammingSubPlans extends ProgrammingPlanSettings {
   id: ProgrammingSubPlanId;
   settingsCompleted: Generated<boolean>;
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
   subPlanNumber: string;
   contactListId: number | null;
   withSacha: boolean;
@@ -730,7 +731,7 @@ export interface ProgrammingSubPlanFieldOptions {
  */
 export interface ProgrammingPlanFields {
   id: Generated<ProgrammingPlanFieldId>;
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
   fieldId: SpecificDataFieldId;
   required: Generated<boolean>;
   order: number;
@@ -746,14 +747,14 @@ export interface ProgrammingPlanFieldOptions {
  * @deprecated use types2.ts
  */
 export interface ProgrammingPlanNationalCoordinators {
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
   userId: string;
 }
 /**
  * @deprecated use types2.ts
  */
 export interface ProgrammingPlanLocalStatus {
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
   region: string;
   department: string;
   status: string;

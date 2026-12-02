@@ -11,6 +11,7 @@ import {
   matricesOfKind
 } from '../schema/Matrix/MatrixReferential';
 import { ProgrammingPlanContextList } from '../schema/ProgrammingPlan/Context';
+import { programmingPlanIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   type CreatedSampleData,
   type PartialSample,
@@ -57,7 +58,7 @@ export const genSampleContextData = (
     x: 49.788805,
     y: 4.731044
   },
-  programmingPlanId: crypto.randomUUID(),
+  programmingPlanId: programmingPlanIdValidator.parse(crypto.randomUUID()),
   programmingSubPlanId: PPVValidatedSubPlanId,
   context: oneOf(ProgrammingPlanContextList),
   legalContext: oneOf(LegalContextList),

@@ -6,6 +6,7 @@ import {
   hasCompanyEchelon,
   hasDepartmentalEchelon
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanEchelon';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { findPrescriptionSubPlan } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import {
   isCreatedPartialSample,
@@ -28,7 +29,9 @@ export const usePartialSample = (
   const isEditing = searchParams.get('isEditing') === 'true';
 
   const { data: sampleProgrammingPlan } = apiClient.useGetProgrammingPlanQuery(
-    { programmingPlanId: partialSample?.programmingPlanId as string },
+    {
+      programmingPlanId: partialSample?.programmingPlanId as ProgrammingPlanId
+    },
     { skip: !partialSample?.programmingPlanId }
   );
   const { data: yearProgrammingPlans } = apiClient.useFindProgrammingPlansQuery(

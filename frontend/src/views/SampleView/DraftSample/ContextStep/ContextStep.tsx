@@ -17,6 +17,7 @@ import {
   OutsideProgrammingPlanContext,
   ProgrammingPlanContext
 } from 'maestro-shared/schema/ProgrammingPlan/Context';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { programmingPlanContexts } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import {
   isPPVSubPlan,
@@ -315,7 +316,7 @@ const ContextStep = ({ partialSample }: Props) => {
           }
         : undefined,
     parcel,
-    programmingPlanId: programmingPlan?.id as string,
+    programmingPlanId: programmingPlan?.id as ProgrammingPlanId,
     programmingSubPlanId: (programmingSubPlanId || undefined) as
       | ProgrammingSubPlanId
       | undefined,

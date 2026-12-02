@@ -1,3 +1,4 @@
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
   PesticideResidueDomainId,
   PPVValidatedProgrammingPlanFixture
@@ -5,7 +6,7 @@ import {
 import { afterEach, describe, expect, test } from 'vitest';
 import { kysely } from './kysely';
 
-const planYear = async (id: string) =>
+const planYear = async (id: ProgrammingPlanId) =>
   (
     await kysely
       .selectFrom('programmingPlans')

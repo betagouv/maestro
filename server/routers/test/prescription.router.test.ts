@@ -2,6 +2,7 @@ import { constants } from 'node:http2';
 import { fakerFR } from '@faker-js/faker';
 import { RegionList } from 'maestro-shared/referential/Region';
 import type { PrescriptionUpdate } from 'maestro-shared/schema/Prescription/Prescription';
+import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { UserRefined } from 'maestro-shared/schema/User/User';
 import { genPrescription } from 'maestro-shared/test/prescriptionFixtures';
 import {
@@ -74,7 +75,9 @@ describe('Prescriptions router', () => {
     subPlanNumber: 'TEST2',
     context: 'Surveillance'
   });
-  const programmingPlanDepartmentalId = crypto.randomUUID();
+  const programmingPlanDepartmentalId = programmingPlanIdValidator.parse(
+    crypto.randomUUID()
+  );
   const departmentalSubPlan = genProgrammingSubPlan({
     programmingPlanId: programmingPlanDepartmentalId,
     subPlanNumber: 'TEST4',

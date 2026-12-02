@@ -17,10 +17,11 @@ import { ApiClientContext } from 'src/services/apiClient';
 import { pluralize } from 'src/utils/stringUtils';
 import { assert, type Equals } from 'tsafe';
 import './ProgrammingSubPlanList.scss';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
 type Props = {
   subPlans: ProgrammingSubPlan[];
-  programmingPlanId: string;
+  programmingPlanId: ProgrammingPlanId;
   currentSubPlanId?: ProgrammingSubPlanId;
   canAddSubPlan: boolean;
 };

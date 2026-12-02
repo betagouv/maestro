@@ -19,12 +19,15 @@ import {
 } from '../../test/userFixtures';
 import { toArray } from '../../utils/utils';
 import type { Matrix } from '../Matrix/MatrixReferential';
+import { programmingPlanIdValidator } from '../ProgrammingPlan/ProgrammingPlanId';
 import { departmentIsRequired } from '../User/User';
 import { buildFindSampleOptions } from './FindSampleOptions';
 
 describe('buildFindSampleOptions', () => {
   const baseQuery = {
-    programmingPlanIds: toArray('00000000-0000-0000-0000-000000000000')
+    programmingPlanIds: toArray(
+      programmingPlanIdValidator.parse('00000000-0000-0000-0000-000000000000')
+    )
   };
 
   describe('National roles', () => {
