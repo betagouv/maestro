@@ -21,7 +21,7 @@ describe('getSubstancesSections', () => {
 
   test('affiche un bloc par analyte en demi-largeur dès qu’il y en a plusieurs', () => {
     expect(
-      getSubstancesSections(['Mono', 'Multi', 'ANALYTE5'], sample)
+      getSubstancesSections(['Mono', 'Multi', 'ANALYTE50'], sample)
     ).toEqual({
       substancesSections: [
         {
@@ -34,7 +34,7 @@ describe('getSubstancesSections', () => {
           substances: [],
           withEmptyLines: false
         },
-        { label: 'Acrylamide', substances: [], withEmptyLines: false }
+        { label: "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation : constituants d'origine animale (coa) par pcr (adn ruminant)", substances: [], withEmptyLines: false }
       ],
       substancesColClass: 'fr-col-6'
     });

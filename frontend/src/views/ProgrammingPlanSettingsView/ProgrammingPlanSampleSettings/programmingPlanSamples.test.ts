@@ -74,9 +74,9 @@ describe('unassignedSubstanceKinds', () => {
     expect(
       unassignedSubstanceKinds(
         [sample(['Multi']), sample([]), sample(['Copper'])],
-        ['Mono', 'Multi', 'Copper', 'ANALYTE1']
+        ['Mono', 'Multi', 'Copper', 'ANALYTE102']
       )
-    ).toStrictEqual(['Mono', 'ANALYTE1']);
+    ).toStrictEqual(['Mono', 'ANALYTE102']);
   });
 
   test('should return nothing when every analyte is assigned', () => {
