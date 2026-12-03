@@ -1,12 +1,13 @@
 import 'maestro-shared/utils/zodConfig';
 import { initKnex } from './repositories/db';
-import { initKysely } from './repositories/kysely';
+import { initKysely, migrateToLatest } from './repositories/kysely';
 import { createServer } from './server';
 import { initGpgForSacha } from './services/gpgService';
 import config from './utils/config';
 
 initKnex();
-initKysely(config.databaseUrl);
+const kysely = initKysely(config.databaseUrl);
+await migrateToLatest(kysely);
 createServer().start();
 await initGpgForSacha();
 

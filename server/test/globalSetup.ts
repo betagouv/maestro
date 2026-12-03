@@ -1,7 +1,9 @@
-import { spawnSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { Client } from 'pg';
+import { Kysely, PostgresDialect } from 'kysely';
+import pg, { Client } from 'pg';
 import type { ProvidedContext } from 'vitest';
+import { migrateToLatest } from '../repositories/kysely';
+import type { DB } from '../repositories/kysely.types2';
 import config from '../utils/config';
 
 declare module 'vitest' {
@@ -34,29 +36,19 @@ export async function setup({
 
   const connectionUrl = `postgres://${globalClient.user}:${globalClient.password}@${globalClient.host}:${globalClient.port}/${TEMPLATE_DB_NAME}`;
   await globalClient.end();
+  const pool = new pg.Pool({
+    connectionString: connectionUrl,
+    max: config.databasePool.kyselyMax,
+    connectionTimeoutMillis: 10000
+  });
+  const newKysely2 = new Kysely<DB>({
+    dialect: new PostgresDialect({
+      pool: pool
+    })
+  });
 
-  const output = spawnSync(
-    'npx',
-    [
-      'knex',
-      'migrate:latest',
-      '--migrations-directory',
-      'database/migrations',
-      '--connection',
-      connectionUrl
-    ],
-    {
-      encoding: 'utf-8',
-      env: {
-        ...process.env,
-        PATH: process.env.PATH,
-        NODE_OPTIONS: '--import ./loaders/register.mjs'
-      }
-    }
-  );
-  console.log(output.stdout);
-  if (output.stderr) console.error(output.stderr);
-
+  await migrateToLatest(newKysely2);
+  await pool.end();
   provide('templateDbName', TEMPLATE_DB_NAME);
 }
 

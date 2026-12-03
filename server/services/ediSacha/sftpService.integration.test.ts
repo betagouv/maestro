@@ -317,7 +317,7 @@ describe('replayRai (SFTP)', () => {
       '<SigleConclusion>INCONNU</SigleConclusion>'
     );
     const rai = await replayWithContent('INTERNAL_ERROR', xml);
-    expect(rai?.state).toBe('REJECTED');
+    expect(rai?.state, JSON.stringify(rai)).toBe('REJECTED');
     expect(rai?.message).toMatch(/inconnue/);
   });
 });

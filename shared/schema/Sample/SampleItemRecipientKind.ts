@@ -7,9 +7,6 @@ export const SampleItemRecipientKind = z.enum(
   }
 );
 
-export const SampleItemRecipientKindList: SampleItemRecipientKind[] =
-  SampleItemRecipientKind.options;
-
 export type SampleItemRecipientKind = z.infer<typeof SampleItemRecipientKind>;
 
 export const SampleItemRecipientKindLabels: Record<

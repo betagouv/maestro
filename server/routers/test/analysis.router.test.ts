@@ -13,6 +13,7 @@ import {
 } from 'maestro-shared/test/analysisFixtures';
 import { genDocument } from 'maestro-shared/test/documentFixtures';
 import {
+  genSampleItem,
   Sample2Fixture,
   Sample11Fixture,
   Sample13Fixture
@@ -260,17 +261,25 @@ describe('Analysis router', () => {
     });
 
     test('should create an analysis and update the associated sample status', async () => {
+      const sampleItem = genSampleItem({
+        sampleId: Sample13Fixture.id,
+        itemNumber: 1,
+        copyNumber: 2
+      });
+      await kysely.insertInto('sampleItems').values(sampleItem).execute();
       const analysis = genAnalysisToCreate({
         sampleId: Sample13Fixture.id,
         itemNumber: 1,
-        copyNumber: 1
+        copyNumber: 2
       });
 
       const res = await request(app)
         .post(testRoute)
         .send(analysis)
-        .use(tokenProvider(Sampler1Fixture))
-        .expect(constants.HTTP_STATUS_CREATED);
+        .use(tokenProvider(Sampler1Fixture));
+      expect(res.statusCode, JSON.stringify(res.body)).toBe(
+        constants.HTTP_STATUS_CREATED
+      );
 
       expect(res.body).toMatchObject({
         ...analysis,

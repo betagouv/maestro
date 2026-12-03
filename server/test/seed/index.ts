@@ -8,6 +8,8 @@ import { seed as seedSamples } from './007-samples';
 import { seed as seedLaboratoryAgreements } from './008-laboratory-agreements';
 import { seed as seedLaboratoryAgreementChecks } from './009-laboratory-agreement-checks';
 import { seed as seedCompanyWorkshops } from './010-company-workshops';
+import { seedMatrices } from './011-matrices';
+import { seedStatic } from './012-static';
 
 export const dbSeed = async (): Promise<void> => {
   await seedCompanies();
@@ -20,4 +22,6 @@ export const dbSeed = async (): Promise<void> => {
   await seedLaboratoryAgreements();
   await seedLaboratoryAgreementChecks();
   await seedCompanyWorkshops();
+  await seedMatrices();
+  await seedStatic();
 };
