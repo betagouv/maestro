@@ -29,7 +29,7 @@ const coerceBoolean = () =>
 const configValidator = z
   .object({
     APPLICATION_HOST: z.url().default('http://localhost:3000'),
-    VITE_REVIEW_APP: coerceBoolean().default(false),
+    CHECK_LABORATORY_EMAILS_ENABLED: coerceBoolean().default(false),
     NODE_ENV: z
       .enum(['development', 'production', 'test'])
       .default('development'),
@@ -96,7 +96,7 @@ const configValidator = z
     return {
       application: {
         host: c.APPLICATION_HOST,
-        isReviewApp: c.VITE_REVIEW_APP
+        checkLaboratoryEmailsEnabled: c.CHECK_LABORATORY_EMAILS_ENABLED
       },
       environment: c.NODE_ENV,
       serverPort: c.API_PORT,
