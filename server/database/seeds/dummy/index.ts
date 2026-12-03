@@ -1,5 +1,5 @@
 import { initKnex } from '../../../repositories/db';
-import { initKysely } from '../../../repositories/kysely';
+import { initKysely, migrateToLatest } from '../../../repositories/kysely';
 import { seedMatrices } from '../../../test/seed/011-matrices';
 import { seedStatic } from '../../../test/seed/012-static';
 import config from '../../../utils/config';
@@ -23,7 +23,8 @@ import { seed as laboratoryAgreementDiffusionsSeed } from './013-laboratory-agre
 
 const run = async () => {
   initKnex();
-  initKysely(config.databaseUrl);
+  const kysely = initKysely(config.databaseUrl);
+  await migrateToLatest(kysely);
 
   await companiesSeed();
   await companyWorkshopsSeed();

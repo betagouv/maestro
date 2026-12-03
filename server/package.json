@@ -12,7 +12,7 @@
     "db:generate-types": "DATABASE_URL=postgres://postgres:password@localhost/maestro kysely-codegen",
     "postdb:generate-types": "cat ./repositories/kysely/_headers ./repositories/kysely/types_gen > ./repositories/kysely.types2.ts",
     "tsc": "tsc",
-    "start": "npm run migrate-latest && node --enable-source-maps --max-semi-space-size=16 --import ./sentry.mjs --import ./loaders/register.mjs ./index.ts",
+    "start": "node --enable-source-maps --max-semi-space-size=16 --import ./sentry.mjs --import ./loaders/register.mjs ./index.ts",
     "test": "vitest",
     "test:integration": "vitest --project integration",
     "test:unit": "vitest --project unit",

@@ -7,8 +7,6 @@ import config from './utils/config';
 
 initKnex();
 const kysely = initKysely(config.databaseUrl);
-// FIXME extract init db
-// unit tests
 // remove knex_migrations and lock
 await migrateToLatest(kysely);
 createServer().start();
