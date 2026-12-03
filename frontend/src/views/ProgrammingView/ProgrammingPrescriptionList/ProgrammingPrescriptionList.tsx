@@ -676,7 +676,7 @@ const ProgrammingPrescriptionList = ({
               );
               const plan = prescription
                 ? getPrescriptionPlan(prescription)
-                : programmingPlans[0];
+                : undefined;
               const subPlan =
                 plan && prescription
                   ? findPrescriptionSubPlan([plan], prescription)
