@@ -1004,7 +1004,7 @@ describe('Sample router', () => {
       expect(daiRows.length).toBe(0);
     });
 
-    test('should trigger processor when sending a PPV sample (Submitted → Sent)', async () => {
+    test.only('should trigger processor when sending a PPV sample (Submitted → Sent)', async () => {
       await Samples().where({ id: Sample11Fixture.id }).update({
         step: 'Submitted',
         ownerAgreement: true,

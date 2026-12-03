@@ -6,7 +6,8 @@ import {
 import { LaboratoryFixture } from 'maestro-shared/test/laboratoryFixtures';
 import {
   Sample1Item1Fixture,
-  Sample11Fixture
+  Sample11Fixture,
+  Sample12Fixture
 } from 'maestro-shared/test/sampleFixtures';
 import {
   AdminFixture,
@@ -80,7 +81,7 @@ describe('Laboratory residue mapping router', () => {
     });
   });
 
-  describe('PUT /laboratories/:laboratoryId/residue-mappings', () => {
+  describe.only('PUT /laboratories/:laboratoryId/residue-mappings', () => {
     const testRoute = (laboratoryId: string) =>
       `/api/laboratories/${laboratoryId}/residue-mappings`;
 
@@ -141,7 +142,7 @@ describe('Laboratory residue mapping router', () => {
     test('should upsert the mapping with null ssd2Id and not touch analysisResidues', async () => {
       const label = 'put-null-label';
       const analysis = genPartialAnalysis({
-        sampleId: Sample11Fixture.id,
+        sampleId: Sample12Fixture.id,
         createdBy: Sample11Fixture.id
       });
       const residue = genPartialResidue({

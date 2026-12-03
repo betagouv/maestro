@@ -1,23 +1,22 @@
 import type { PartialAnalysis } from 'maestro-shared/schema/Analysis/Analysis';
-import { Sample13Fixture } from 'maestro-shared/test/sampleFixtures';
-import { beforeAll, describe, expect, test } from 'vitest';
+import {
+  genSampleItem,
+  Sample13Fixture
+} from 'maestro-shared/test/sampleFixtures';
+import { describe, expect, test } from 'vitest';
 import { analysisRepository } from './analysisRepository';
 import { kysely } from './kysely';
 
 describe('update', () => {
-  let analysis: Omit<PartialAnalysis, 'id'> = null as unknown as never;
-
-  beforeAll(async () => {
-    analysis = {
-      sampleId: Sample13Fixture.id,
-      itemNumber: 1,
-      copyNumber: 1,
-      status: 'Completed',
-      createdAt: new Date(),
-      compliance: null,
-      notesOnCompliance: null
-    };
-  });
+  const analysis: Omit<PartialAnalysis, 'id'> = {
+    sampleId: Sample13Fixture.id,
+    itemNumber: 1,
+    copyNumber: 1,
+    status: 'Completed',
+    createdAt: new Date(),
+    compliance: null,
+    notesOnCompliance: null
+  };
   test("don't delete the ND residues", async () => {
     const analysisId = await analysisRepository.insert(analysis);
 
@@ -63,7 +62,18 @@ describe('update', () => {
   });
 
   test('reorder correctly the residues', async () => {
-    const analysisId = await analysisRepository.insert(analysis);
+    const sampleItem = genSampleItem({
+      sampleId: Sample13Fixture.id,
+      itemNumber: 1,
+      copyNumber: 3
+    });
+    await kysely.insertInto('sampleItems').values(sampleItem).execute();
+
+    const myAnalysis = {
+      ...analysis,
+      copyNumber: 3
+    };
+    const analysisId = await analysisRepository.insert(myAnalysis);
 
     await kysely
       .insertInto('analysisResidues')
@@ -97,7 +107,7 @@ describe('update', () => {
       .execute();
 
     await analysisRepository.update({
-      ...analysis,
+      ...myAnalysis,
       id: analysisId,
       residues: [
         {
@@ -130,13 +140,21 @@ describe('update', () => {
 describe('findUnique', () => {
   test('find only residues without ND result_kind', async () => {
     const analysisId = crypto.randomUUID();
+
+    const sampleItem = genSampleItem({
+      sampleId: Sample13Fixture.id,
+      itemNumber: 1,
+      copyNumber: 2
+    });
+    await kysely.insertInto('sampleItems').values(sampleItem).execute();
+
     await kysely
       .insertInto('analysis')
       .values([
         {
           sampleId: Sample13Fixture.id,
           itemNumber: 1,
-          copyNumber: 1,
+          copyNumber: 2,
           id: analysisId,
           status: 'Completed'
         }

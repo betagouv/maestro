@@ -1,5 +1,7 @@
 import { initKnex } from '../../../repositories/db';
 import { initKysely } from '../../../repositories/kysely';
+import { seedMatrices } from '../../../test/seed/011-matrices';
+import { seedStatic } from '../../../test/seed/012-static';
 import config from '../../../utils/config';
 import { departmentsSeed } from '../departments/departmentsSeed';
 import { seed as companiesSeed } from './001-companies';
@@ -39,6 +41,8 @@ const run = async () => {
   await analysisSeed();
   await laboratoryAgreementChecksSeed();
   await laboratoryAgreementDiffusionsSeed();
+  await seedMatrices();
+  await seedStatic();
 
   try {
     await departmentsSeed();
