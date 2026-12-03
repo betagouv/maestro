@@ -7,7 +7,6 @@ import config from './utils/config';
 
 initKnex();
 const kysely = initKysely(config.databaseUrl);
-// remove knex_migrations and lock
 await migrateToLatest(kysely);
 createServer().start();
 await initGpgForSacha();

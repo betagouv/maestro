@@ -81,7 +81,7 @@ describe('Laboratory residue mapping router', () => {
     });
   });
 
-  describe.only('PUT /laboratories/:laboratoryId/residue-mappings', () => {
+  describe('PUT /laboratories/:laboratoryId/residue-mappings', () => {
     const testRoute = (laboratoryId: string) =>
       `/api/laboratories/${laboratoryId}/residue-mappings`;
 
