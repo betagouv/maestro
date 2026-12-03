@@ -310,7 +310,7 @@ ALTER SEQUENCE public.knex_migrations_lock_index_seq OWNED BY public.knex_migrat
 -- Name: kysely_migration; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.kysely_migration (
+CREATE TABLE IF NOT EXISTS public.kysely_migration (
     name character varying(255) NOT NULL,
     "timestamp" character varying(255) NOT NULL
 );
@@ -320,7 +320,7 @@ CREATE TABLE public.kysely_migration (
 -- Name: kysely_migration_lock; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.kysely_migration_lock (
+CREATE TABLE IF NOT EXISTS public.kysely_migration_lock (
     id character varying(255) NOT NULL,
     is_locked integer DEFAULT 0 NOT NULL
 );
@@ -1324,7 +1324,7 @@ ALTER TABLE ONLY public.knex_migrations
 --
 -- Name: kysely_migration_lock kysely_migration_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
-
+ALTER TABLE public.kysely_migration_lock DROP CONSTRAINT IF EXISTS kysely_migration_lock_pkey;
 ALTER TABLE ONLY public.kysely_migration_lock
     ADD CONSTRAINT kysely_migration_lock_pkey PRIMARY KEY (id);
 
@@ -1333,6 +1333,7 @@ ALTER TABLE ONLY public.kysely_migration_lock
 -- Name: kysely_migration kysely_migration_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
+ALTER TABLE public.kysely_migration DROP CONSTRAINT IF EXISTS kysely_migration_pkey;
 ALTER TABLE ONLY public.kysely_migration
     ADD CONSTRAINT kysely_migration_pkey PRIMARY KEY (name);
 
