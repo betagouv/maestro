@@ -65,23 +65,31 @@ export const SubstanceKindLabels: Record<SubstanceKind, string> = {
   ANALYTE2: 'Acide cyanhydrique',
   ANALYTE9: 'Aflatoxine b1',
   ANALYTE14: "Alcaloïdes de l'ergot",
-  ANALYTE15: 'Alcaloïdes ergot/alcaloïdes tropaniques',
+  //DELETE ME => ANALYTE14 + ANALYTE20
+  //ANALYTE15: 'Alcaloïdes ergot/alcaloïdes tropaniques',
   ANALYTE17: 'Alcaloïdes pyrrolizidiniques',
   ANALYTE20: 'Alcaloïdes tropaniques',
-  ANALYTE28: 'Arsenic (+ arsenic inorganique), cadmium, plomb',
-  ANALYTE29: 'As cd pb',
+  //DELETE ME => ArsenicCadmiumEtPlomb
+  //ANALYTE28: 'Arsenic (+ arsenic inorganique), cadmium, plomb',
+  //ANALYTE29: 'As cd pb',
   ANALYTE41: 'Chlordécone',
+  // virer la méthode à la fin pour les 2 lignes
   ANALYTE45: "Constituants d'origine animale (coa) par microscopie",
   ANALYTE46: "Constituants d'origine animale (coa) par pcr (adn ruminant)",
   ANALYTE47: 'Contamination croisée coccidiostats/subst. médicamenteuses',
   ANALYTE50:
     "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation : constituants d'origine animale (coa) par pcr (adn ruminant)",
-  ANALYTE51:
-    "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation :constituants d'origine animale (coa) par pcr (adn ruminant)",
+  //DELETE ME => ANALYTE50
+  //ANALYTE51:
+  //  "Dépistage : constituants d'origine animale (coa) par microscopie / confirmation :constituants d'origine animale (coa) par pcr (adn ruminant)",
+  // à supprimer
   ANALYTE52: 'Dioxines,furanes, pcb',
-  ANALYTE57: "Ergot de seigle (sclérotes)alcaloïdes de l'ergot",
-  ANALYTE58: 'Ergot de seigle (sclérotes)alcaloïdes ergot/ergot de seigle',
-  ANALYTE59: "Ergot de seigle et alcaloïdes de l'ergot, alcaloïdes tropaniques",
+  //DELETE ME => ANALYTE14 + ErgotSclerotes
+  //ANALYTE57: "Ergot de seigle (sclérotes)alcaloïdes de l'ergot",
+  //DELETE ME => idem
+  //ANALYTE58: 'Ergot de seigle (sclérotes)alcaloïdes ergot/ergot de seigle',
+  //DELETE ME => ANALYTE14 + ErgotSclerotes + ANALYTE20
+  //ANALYTE59: "Ergot de seigle et alcaloïdes de l'ergot, alcaloïdes tropaniques",
   ANALYTE65: 'Fluor',
   ANALYTE69: 'GTH',
   ANALYTE71: 'HAP',
@@ -89,10 +97,12 @@ export const SubstanceKindLabels: Record<SubstanceKind, string> = {
   ANALYTE80: 'Histamine',
   ANALYTE81: 'Impuretés botaniques',
   ANALYTE82: 'Iode',
-  ANALYTE83: 'Itc, vto',
+  //DELETE ME => GlucosinolatesItcEtVto
+  //ANALYTE83: 'Itc, vto',
   ANALYTE88: 'Mélamine',
   ANALYTE89: 'Mercure',
-  ANALYTE97: 'Mycotoxines par méthode multirésidus',
+  //DELETE ME => Mycotoxines
+  //ANALYTE97: 'Mycotoxines par méthode multirésidus',
   ANALYTE99: 'Nickel',
   ANALYTE102: 'Nitrites',
   ANALYTE109: 'Organochlorés et autres résidus de pesticides',
@@ -100,11 +110,13 @@ export const SubstanceKindLabels: Record<SubstanceKind, string> = {
   ANALYTE135: 'PFAS',
   ANALYTE160: "Résidus d'emballage",
   ANALYTE166: 'Salmonelles',
-  ANALYTE179: 'Zear/och/trich/fum/don',
+  //DELETE ME => 179
+  //ANALYTE179: 'Zear/och/trich/fum/don',
   ANALYTE180:
     'Zéaralénone, ochratoxine a, trichothécènes a et b dont don, t2-ht2, fumonisine b1 et b2',
   Mycotoxines: 'Mycotoxines',
   MycotoxinesHorsAfb1: 'Mycotoxines hors AFB1',
+  //DELETE ME 14 + 20
   AlcaloïdesTropaniquesEtDeLergot: "Alcaloïdes tropaniques et de l'ergot",
   GlucosinolatesItcEtVto: 'Glucosinolates (ITC et VTO)',
   ErgotSclerotes: 'Ergot (sclérotes)',
