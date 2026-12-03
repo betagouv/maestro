@@ -16,7 +16,6 @@ import { z } from 'zod';
 import AppSelect from '../../../components/_app/AppSelect/AppSelect';
 import { defaultAppSelectOption } from '../../../components/_app/AppSelect/AppSelectOption';
 import AppTextInput from '../../../components/_app/AppTextInput/AppTextInput';
-import UserFeedback from '../../../components/UserFeedback/UserFeedback';
 import { useForm } from '../../../hooks/useForm';
 import { useSamplesLink } from '../../../hooks/useSamplesLink';
 import { ApiClientContext } from '../../../services/apiClient';
@@ -412,7 +411,6 @@ const SampleItemAnalysis: FunctionComponent<Props> = ({
             }}
           />
         ))}
-      {sample.status === 'InReview' && <UserFeedback />}
     </div>
   );
 };
