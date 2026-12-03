@@ -32,7 +32,10 @@ import {
   sortPrescriptions
 } from 'maestro-shared/schema/Prescription/Prescription';
 import type { PrescriptionImportResult } from 'maestro-shared/schema/Prescription/PrescriptionImport';
-import { planDistributionKind } from 'maestro-shared/schema/ProgrammingPlan/DistributionKind';
+import {
+  planDistributionKind,
+  subPlanDistributionKind
+} from 'maestro-shared/schema/ProgrammingPlan/DistributionKind';
 import { hasDepartmentalEchelon } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanEchelon';
 import type { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import { findPrescriptionSubPlan } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
@@ -665,9 +668,24 @@ const ProgrammingPrescriptionList = ({
       );
       const slaughterhouseChangeGroups = Object.values(
         groupBy(
-          Array.from(pendingLocalChanges.values()).filter(
-            ({ key }) => key.companySiret
-          ),
+          Array.from(pendingLocalChanges.values())
+            .filter(({ key }) => key.companySiret && key.prescriptionId)
+            .filter((value) => {
+              const prescription = allPrescriptions?.find(
+                (p) => p.id === value.key.prescriptionId
+              );
+              const plan = prescription
+                ? getPrescriptionPlan(prescription)
+                : undefined;
+              const subPlan =
+                plan && prescription
+                  ? findPrescriptionSubPlan([plan], prescription)
+                  : undefined;
+              return (
+                subPlan !== undefined &&
+                subPlanDistributionKind(subPlan) === 'SLAUGHTERHOUSE'
+              );
+            }),
           ({ key }) => toLocalPrescriptionRegionalKeyString(key)
         )
       );
