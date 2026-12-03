@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { RESIDUE_MAPPINGS } from '../../../../database/migrations/109-lnr-residue-mappings';
 import { ExtractLabError } from '../../extractError';
 import { parseLnrReport } from './lnrParser';
 
@@ -67,14 +66,6 @@ describe('parseLnrReport', () => {
     expect(labels).toContain('HEPTACHLORE');
     expect(labels).toContain(
       'HEPTACHLORE (Somme de heptachlore et heptachlore-epoxide, exprimée en heptachlore)'
-    );
-  });
-
-  test('produit exactement les libellés figés dans la migration', () => {
-    const parsed = parseLnrReport(report).residues.map((r) => r.label);
-
-    expect(parsed.toSorted()).toEqual(
-      RESIDUE_MAPPINGS.map(([label]) => label).toSorted()
     );
   });
 

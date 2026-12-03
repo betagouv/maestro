@@ -1,4 +1,3 @@
-import { newKysely2 } from '../../repositories/kysely';
 import { seed as seedCompanies } from './001-companies';
 import { seed as seedLaboratories } from './002-laboratories';
 import { seed as seedUsers } from './003-users';
