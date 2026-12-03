@@ -432,6 +432,10 @@ describe('getSevesNotice', async () => {
     resultKind: ResultKind,
     residue?: { result?: number; lmr?: number }
   ) => {
+    await kysely
+      .insertInto('sampleItems')
+      .values(genSampleItem({ copyNumber, sampleId, itemNumber: 1 }))
+      .execute();
     const analysis = genPartialAnalysis({
       sampleId,
       copyNumber,
@@ -456,7 +460,7 @@ describe('getSevesNotice', async () => {
   };
 
   test("'recommended' when a single analysis has both a detected residue and an interpretation", async () => {
-    await insertAnalysisWithResidue(Sample13Fixture.id, 1, true, 'NQ');
+    await insertAnalysisWithResidue(Sample13Fixture.id, 2, true, 'NQ');
 
     expect(await sampleRepository.getSevesNotice(Sample13Fixture.id)).toBe(
       'recommended'
@@ -464,7 +468,7 @@ describe('getSevesNotice', async () => {
   });
 
   test("'recommended' within LMR, then 'lmrExceeded' once a residue exceeds it", async () => {
-    await insertAnalysisWithResidue(Sample12Fixture.id, 1, true, 'Q', {
+    await insertAnalysisWithResidue(Sample12Fixture.id, 3, true, 'Q', {
       result: 1,
       lmr: 2
     });
@@ -473,7 +477,7 @@ describe('getSevesNotice', async () => {
       'recommended'
     );
 
-    await insertAnalysisWithResidue(Sample12Fixture.id, 1, true, 'Q', {
+    await insertAnalysisWithResidue(Sample12Fixture.id, 4, true, 'Q', {
       result: 2,
       lmr: 1
     });
@@ -484,7 +488,7 @@ describe('getSevesNotice', async () => {
   });
 
   test('null when a fiche Sèves already exists, even with a residue exceeding its LMR', async () => {
-    await insertAnalysisWithResidue(Sample13Fixture.id, 1, true, 'Q', {
+    await insertAnalysisWithResidue(Sample13Fixture.id, 5, true, 'Q', {
       result: 2,
       lmr: 1
     });
@@ -499,7 +503,7 @@ describe('getSevesNotice', async () => {
   });
 
   test('null when a detected residue has no interpretation', async () => {
-    await insertAnalysisWithResidue(SampleDAOA1Fixture.id, 1, null, 'NQ');
+    await insertAnalysisWithResidue(SampleDAOA1Fixture.id, 6, null, 'NQ');
 
     expect(await sampleRepository.getSevesNotice(SampleDAOA1Fixture.id)).toBe(
       null
@@ -515,10 +519,10 @@ describe('getSevesNotice', async () => {
       })
     );
 
-    await insertAnalysisWithResidue(SampleDAOA2Fixture.id, 1, null, 'NQ');
+    await insertAnalysisWithResidue(SampleDAOA2Fixture.id, 7, null, 'NQ');
     await insertAnalysisWithResidue(
       SampleDAOA2Fixture.id,
-      2,
+      8,
       true,
       'ND' as ResultKind
     );

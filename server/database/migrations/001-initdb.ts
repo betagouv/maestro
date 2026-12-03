@@ -10,7 +10,6 @@ export async function up(db: Kysely<any>): Promise<void> {
     encoding: 'utf-8'
   });
   await sql.raw(sqlSchema).execute(db);
-  console.log('DONE');
 }
 
 export async function down(_db: Kysely<any>): Promise<void> {}

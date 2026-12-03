@@ -1,5 +1,6 @@
 import { genDocument } from 'maestro-shared/test/documentFixtures';
 import {
+  genSampleItem,
   Sample12Fixture,
   Sample13Fixture
 } from 'maestro-shared/test/sampleFixtures';
@@ -10,21 +11,29 @@ import { analysisRepository } from './analysisRepository';
 import { documentRepository } from './documentRepository';
 import { executeTransaction, kysely } from './kysely';
 
-const insertAnalysis = async () =>
-  analysisRepository.insert({
+const insertAnalysis = async (copyNumber: number) => {
+  const sampleItem = genSampleItem({
     sampleId: Sample13Fixture.id,
     itemNumber: 1,
-    copyNumber: 1,
+    copyNumber: copyNumber
+  });
+
+  await kysely.insertInto('sampleItems').values(sampleItem).execute();
+  return analysisRepository.insert({
+    sampleId: Sample13Fixture.id,
+    itemNumber: 1,
+    copyNumber: copyNumber,
     status: 'Sent',
     createdAt: new Date(),
     compliance: null,
     notesOnCompliance: null
   });
+};
 
 describe('analysisDaiRepository', () => {
   describe('insert', () => {
     test('creates a row with state PENDING by default', async () => {
-      const analysisId = await insertAnalysis();
+      const analysisId = await insertAnalysis(2);
       const id = await analysisDaiRepository.insert(analysisId);
 
       const row = await kysely
@@ -45,8 +54,8 @@ describe('analysisDaiRepository', () => {
     test('claims pending rows and skips terminal rows', async () => {
       await kysely.deleteFrom('analysisDai').execute();
 
-      const analysisId1 = await insertAnalysis();
-      const analysisId2 = await insertAnalysis();
+      const analysisId1 = await insertAnalysis(3);
+      const analysisId2 = await insertAnalysis(4);
 
       const pendingId = await analysisDaiRepository.insert(analysisId1);
 
@@ -75,9 +84,10 @@ describe('analysisDaiRepository', () => {
 
   describe('findManyGrouped', () => {
     let analysisId: string;
+    const copyNumber = 5;
 
     beforeAll(async () => {
-      analysisId = await insertAnalysis();
+      analysisId = await insertAnalysis(copyNumber);
     });
 
     beforeEach(async () => {
@@ -142,7 +152,7 @@ describe('analysisDaiRepository', () => {
         id: Sample13Fixture.id,
         reference: Sample13Fixture.reference
       });
-      expect(group.analysis).toEqual({ itemNumber: 1, copyNumber: 1 });
+      expect(group.analysis).toEqual({ itemNumber: 1, copyNumber: copyNumber });
       expect(group.attempts).toHaveLength(3);
 
       const attemptIds = group.attempts.map((a) => a.id);
@@ -312,7 +322,7 @@ describe('analysisDaiRepository', () => {
 
   describe('update', () => {
     test('updates state to SENT and links documents', async () => {
-      const analysisId = await insertAnalysis();
+      const analysisId = await insertAnalysis(6);
       const id = await analysisDaiRepository.insert(analysisId);
 
       const doc = genDocument({ createdBy: Sampler1Fixture.id });
@@ -346,7 +356,7 @@ describe('analysisDaiRepository', () => {
     });
 
     test('linkDocuments deduplicates input documentIds', async () => {
-      const analysisId = await insertAnalysis();
+      const analysisId = await insertAnalysis(7);
       const id = await analysisDaiRepository.insert(analysisId);
 
       const doc = genDocument({ createdBy: Sampler1Fixture.id });
@@ -363,7 +373,7 @@ describe('analysisDaiRepository', () => {
     });
 
     test('updates state to ERROR with a message', async () => {
-      const analysisId = await insertAnalysis();
+      const analysisId = await insertAnalysis(8);
       const id = await analysisDaiRepository.insert(analysisId);
 
       await analysisDaiRepository.update({
