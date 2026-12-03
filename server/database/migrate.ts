@@ -1,10 +1,17 @@
-import { migrateToLatest, newKysely2 } from '../repositories/kysely';
+import { initKysely, migrateToLatest } from '../repositories/kysely';
 
-migrateToLatest(newKysely2).catch((e) => {
-  if (e instanceof Error) {
-    console.error(e.stack);
-  } else {
-    console.error(e);
-  }
-  process.exit(1);
-});
+import config from '../utils/config';
+
+const kysely = initKysely(config.databaseUrl);
+await migrateToLatest(kysely)
+  .catch((e) => {
+    if (e instanceof Error) {
+      console.error(e.stack);
+    } else {
+      console.error(e);
+    }
+    process.exit(1);
+  })
+  .then(() => {
+    process.exit(0);
+  });
