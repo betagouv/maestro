@@ -39,7 +39,7 @@ import {
   ResidueAnalytes
 } from '../../repositories/analysisRepository';
 import { Documents } from '../../repositories/documentRepository';
-import { kysely, newKysely2 } from '../../repositories/kysely';
+import { kysely } from '../../repositories/kysely';
 import { createServer } from '../../server';
 import { tokenProvider } from '../../test/testUtils';
 
