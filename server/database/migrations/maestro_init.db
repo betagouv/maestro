@@ -2,7 +2,6 @@
 -- PostgreSQL database dump
 --
 
-
 -- Dumped from database version 18.6 (Debian 18.6-1.pgdg13+2)
 -- Dumped by pg_dump version 18.3
 
@@ -12,7 +11,7 @@ SET idle_in_transaction_session_timeout = 0;
 SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
+-- this breaks the integration tests SELECT pg_catalog.set_config('search_path', '', false);
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
@@ -142,15 +141,15 @@ CREATE TABLE public.analysis_residues (
     result double precision,
     lmr double precision,
     result_higher_than_arfd text,
-    notes_on_result character varying(255),
+    notes_on_result text,
     substance_approved text,
     substance_authorised text,
     pollution_risk text,
-    notes_on_pollution_risk character varying(255),
+    notes_on_pollution_risk text,
     compliance text,
     analysis_method character varying(255) NOT NULL,
     other_compliance text,
-    unknown_label character varying(255),
+    unknown_label text,
     analysis_date character varying(10),
     contamination_sources text[] DEFAULT '{}'::text[],
     notes_on_contamination_sources text,
@@ -307,35 +306,15 @@ ALTER SEQUENCE public.knex_migrations_lock_index_seq OWNED BY public.knex_migrat
 
 
 --
--- Name: kysely_migration; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE IF NOT EXISTS public.kysely_migration (
-    name character varying(255) NOT NULL,
-    "timestamp" character varying(255) NOT NULL
-);
-
-
---
--- Name: kysely_migration_lock; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE IF NOT EXISTS public.kysely_migration_lock (
-    id character varying(255) NOT NULL,
-    is_locked integer DEFAULT 0 NOT NULL
-);
-
-
---
 -- Name: laboratories; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.laboratories (
     id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    short_name character varying(255) CONSTRAINT laboratories_name_not_null NOT NULL,
+    short_name character varying(255) NOT NULL,
     emails character varying(255)[] DEFAULT '{}'::character varying[] NOT NULL,
     emails_analysis_result character varying(255)[] DEFAULT '{}'::character varying[] NOT NULL,
-    name character varying(255) CONSTRAINT laboratories_name_not_null1 NOT NULL,
+    name character varying(255) NOT NULL,
     address character varying(255) NOT NULL,
     postal_code character varying(255) NOT NULL,
     city character varying(255) NOT NULL,
@@ -436,13 +415,13 @@ CREATE TABLE public.local_prescription_changes (
 --
 
 CREATE TABLE public.local_prescription_comments (
-    id uuid DEFAULT public.uuid_generate_v4() CONSTRAINT regional_prescription_comments_id_not_null NOT NULL,
-    prescription_id uuid CONSTRAINT regional_prescription_comments_prescription_id_not_null NOT NULL,
-    region character varying(255) CONSTRAINT regional_prescription_comments_region_not_null NOT NULL,
-    comment text CONSTRAINT regional_prescription_comments_comment_not_null NOT NULL,
-    created_by uuid CONSTRAINT regional_prescription_comments_created_by_not_null NOT NULL,
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    prescription_id uuid NOT NULL,
+    region character varying(255) NOT NULL,
+    comment text NOT NULL,
+    created_by uuid NOT NULL,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    department character varying(255) DEFAULT 'None'::character varying CONSTRAINT regional_prescription_comments_department_not_null NOT NULL,
+    department character varying(255) DEFAULT 'None'::character varying NOT NULL,
     company_siret character varying(255) DEFAULT 'None'::character varying NOT NULL
 );
 
@@ -465,35 +444,11 @@ CREATE TABLE public.local_prescription_substance_kinds_laboratories (
 --
 
 CREATE TABLE public.local_prescriptions (
-    region character varying(255) CONSTRAINT regional_prescriptions_region_not_null NOT NULL,
+    region character varying(255) NOT NULL,
     sample_count integer,
-    prescription_id uuid CONSTRAINT regional_prescriptions_prescription_id_not_null NOT NULL,
-    department character varying(255) DEFAULT 'None'::character varying CONSTRAINT regional_prescriptions_department_not_null NOT NULL,
+    prescription_id uuid NOT NULL,
+    department character varying(255) DEFAULT 'None'::character varying NOT NULL,
     company_siret character varying(255) DEFAULT 'None'::character varying NOT NULL
-);
-
-
---
--- Name: maestro_ateliers_national_202610061730; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.maestro_ateliers_national_202610061730 (
-    dep_rfa text,
-    type_ident_eta text,
-    eta_id text,
-    siret double precision,
-    ede text,
-    eta_lb text,
-    ate_identifiant text,
-    ide_lb text,
-    ate_lb text,
-    adr_ligne1 text,
-    cp_etab text,
-    commune_etab text,
-    cata_lbs text,
-    cata_lb text,
-    cata_ssa_on text,
-    cata_spa_on text
 );
 
 
@@ -578,7 +533,7 @@ CREATE TABLE public.prescription_changes (
 --
 
 CREATE TABLE public.prescriptions (
-    id uuid DEFAULT public.uuid_generate_v4() CONSTRAINT prescriptions_id_not_null1 NOT NULL,
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
     programming_sub_plan_id uuid NOT NULL,
     sample_count integer DEFAULT 0 NOT NULL
 );
@@ -623,9 +578,9 @@ CREATE TABLE public.programming_plan_fields (
 --
 
 CREATE TABLE public.programming_plan_local_status (
-    programming_plan_id uuid CONSTRAINT programming_plan_regional_status_programming_plan_id_not_null NOT NULL,
-    region text DEFAULT 'None'::text CONSTRAINT programming_plan_regional_status_region_not_null NOT NULL,
-    status character varying(255) CONSTRAINT programming_plan_regional_status_status_not_null NOT NULL,
+    programming_plan_id uuid NOT NULL,
+    region text DEFAULT 'None'::text NOT NULL,
+    status character varying(255) NOT NULL,
     department character varying(255) DEFAULT 'None'::character varying NOT NULL,
     sent_at timestamp with time zone,
     last_modified_at timestamp with time zone,
@@ -689,8 +644,8 @@ CREATE TABLE public.programming_plans (
 --
 
 CREATE TABLE public.programming_sub_plan_field_options (
-    programming_sub_plan_field_id uuid CONSTRAINT programming_plan_kind_field_programming_plan_kind_fiel_not_null NOT NULL,
-    specific_data_field_option_id uuid CONSTRAINT programming_plan_kind_field_specific_data_field_option_not_null NOT NULL
+    programming_sub_plan_field_id uuid CONSTRAINT programming_sub_plan_field__programming_sub_plan_field_not_null NOT NULL,
+    specific_data_field_option_id uuid CONSTRAINT programming_sub_plan_field__specific_data_field_option_not_null NOT NULL
 );
 
 
@@ -699,11 +654,11 @@ CREATE TABLE public.programming_sub_plan_field_options (
 --
 
 CREATE TABLE public.programming_sub_plan_fields_raw (
-    id uuid DEFAULT public.uuid_generate_v4() CONSTRAINT programming_plan_kind_fields_id_not_null NOT NULL,
-    field_id uuid CONSTRAINT programming_plan_kind_fields_field_id_not_null NOT NULL,
-    required boolean DEFAULT true CONSTRAINT programming_plan_kind_fields_required_not_null NOT NULL,
-    "order" integer CONSTRAINT programming_plan_kind_fields_order_not_null NOT NULL,
-    programming_sub_plan_id uuid CONSTRAINT programming_plan_kind_fields_programming_sub_plan_id_not_null NOT NULL,
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    field_id uuid NOT NULL,
+    required boolean DEFAULT true NOT NULL,
+    "order" integer NOT NULL,
+    programming_sub_plan_id uuid CONSTRAINT programming_sub_plan_fields_ra_programming_sub_plan_id_not_null NOT NULL,
     inheritance text DEFAULT 'Own'::text NOT NULL,
     CONSTRAINT programming_sub_plan_fields_raw_inheritance_check CHECK ((inheritance = ANY (ARRAY['Own'::text, 'Inherited'::text, 'Excluded'::text])))
 );
@@ -714,11 +669,11 @@ CREATE TABLE public.programming_sub_plan_fields_raw (
 --
 
 CREATE TABLE public.programming_sub_plans_raw (
-    id uuid DEFAULT public.uuid_generate_v4() CONSTRAINT programming_sub_plans_id_not_null NOT NULL,
-    programming_plan_id uuid CONSTRAINT programming_sub_plans_programming_plan_id_not_null NOT NULL,
-    sub_plan_number character varying(255) CONSTRAINT programming_sub_plans_sub_plan_number_not_null NOT NULL,
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    programming_plan_id uuid NOT NULL,
+    sub_plan_number character varying(255) NOT NULL,
     contact_list_id integer,
-    with_sacha boolean DEFAULT false CONSTRAINT programming_sub_plans_with_sacha_not_null NOT NULL,
+    with_sacha boolean DEFAULT false NOT NULL,
     substance_kinds text[],
     stages_managed boolean NOT NULL,
     settings_completed boolean DEFAULT false NOT NULL,
@@ -1016,7 +971,7 @@ CREATE TABLE public.sample_sequence_numbers (
     region text NOT NULL,
     programming_plan_year integer NOT NULL,
     next_sequence integer DEFAULT 1 NOT NULL,
-    CONSTRAINT sample_sequence_numbers_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '94'::text, '24'::text, '44'::text, '01'::text, '03'::text, '32'::text, '11'::text, '02'::text, '06'::text, '75'::text, '28'::text, '76'::text, '93'::text, '52'::text, '04'::text])))
+    CONSTRAINT sample_sequence_numbers_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '24'::text, '94'::text, '44'::text, '32'::text, '11'::text, '28'::text, '75'::text, '76'::text, '52'::text, '93'::text, '01'::text, '02'::text, '03'::text, '04'::text, '06'::text])))
 );
 
 
@@ -1047,7 +1002,7 @@ CREATE TABLE public.samples (
     last_updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
     sampled_at_deprecated timestamp with time zone,
     sent_at timestamp with time zone,
-    step character varying(255) CONSTRAINT samples_status_not_null NOT NULL,
+    step character varying(255) NOT NULL,
     programming_plan_id uuid,
     legal_context character varying(255),
     geolocation point,
@@ -1175,7 +1130,8 @@ CREATE TABLE public.users (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     stages text[] DEFAULT '{}'::text[] NOT NULL,
     certified boolean NOT NULL,
-    CONSTRAINT users_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '94'::text, '24'::text, '44'::text, '01'::text, '03'::text, '32'::text, '11'::text, '02'::text, '06'::text, '75'::text, '28'::text, '76'::text, '93'::text, '52'::text, '04'::text])))
+    CONSTRAINT check_valid_email CHECK (((email)::text !~ ' '::text)),
+    CONSTRAINT users_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '24'::text, '94'::text, '44'::text, '32'::text, '11'::text, '28'::text, '75'::text, '76'::text, '52'::text, '93'::text, '01'::text, '02'::text, '03'::text, '04'::text, '06'::text])))
 );
 
 
@@ -1319,23 +1275,6 @@ ALTER TABLE ONLY public.knex_migrations_lock
 
 ALTER TABLE ONLY public.knex_migrations
     ADD CONSTRAINT knex_migrations_pkey PRIMARY KEY (id);
-
-
---
--- Name: kysely_migration_lock kysely_migration_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-ALTER TABLE public.kysely_migration_lock DROP CONSTRAINT IF EXISTS kysely_migration_lock_pkey;
-ALTER TABLE ONLY public.kysely_migration_lock
-    ADD CONSTRAINT kysely_migration_lock_pkey PRIMARY KEY (id);
-
-
---
--- Name: kysely_migration kysely_migration_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE public.kysely_migration DROP CONSTRAINT IF EXISTS kysely_migration_pkey;
-ALTER TABLE ONLY public.kysely_migration
-    ADD CONSTRAINT kysely_migration_pkey PRIMARY KEY (name);
 
 
 --
@@ -1624,6 +1563,14 @@ ALTER TABLE ONLY public.sacha_contexts
 
 ALTER TABLE ONLY public.sacha_residue_mappings
     ADD CONSTRAINT sacha_residue_mappings_label_unique UNIQUE (label);
+
+
+--
+-- Name: analysis sample_item_copy_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis
+    ADD CONSTRAINT sample_item_copy_unique UNIQUE (sample_id, item_number, copy_number);
 
 
 --
