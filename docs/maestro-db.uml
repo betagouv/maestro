@@ -149,18 +149,16 @@ entity "**documents**" {
   ""year"": //integer //
 }
 
-entity "**knex_migrations**" {
-  + ""id"": //serial [PK]//
+entity "**kysely_migration**" {
+  + ""name"": //character varying(255) [PK]//
   --
-  ""name"": //character varying(255) //
-  ""batch"": //integer //
-  ""migration_time"": //timestamp with time zone //
+  *""timestamp"": //character varying(255) //
 }
 
-entity "**knex_migrations_lock**" {
-  + ""index"": //serial [PK]//
+entity "**kysely_migration_lock**" {
+  + ""id"": //character varying(255) [PK]//
   --
-  ""is_locked"": //integer //
+  *""is_locked"": //integer //
 }
 
 entity "**laboratories**" {
@@ -174,9 +172,13 @@ entity "**laboratories**" {
   *""postal_code"": //character varying(255) //
   *""city"": //character varying(255) //
   ""sacha_recipient_email"": //character varying(255) //
+  ""sacha_gpg_public_key"": //text //
   ""sacha_sigle"": //character varying(255) //
+  ""sacha_sftp_login"": //text //
   *""legacy_dai"": //boolean //
   *""sacha_activated"": //boolean //
+  ""sacha_communication_method"": //text //
+  ""sacha_gpg_email"": //text //
   ""billing_address"": //text //
   ""billing_postal_code"": //text //
   ""billing_city"": //text //
@@ -267,26 +269,6 @@ entity "**local_prescriptions**" {
   + ""company_siret"": //character varying(255) [PK]//
   --
   ""sample_count"": //integer //
-}
-
-entity "**maestro_ateliers_national_202610061730**" {
-  --
-  ""dep_rfa"": //text //
-  ""type_ident_eta"": //text //
-  ""eta_id"": //text //
-  ""siret"": //double precision //
-  ""ede"": //text //
-  ""eta_lb"": //text //
-  ""ate_identifiant"": //text //
-  ""ide_lb"": //text //
-  ""ate_lb"": //text //
-  ""adr_ligne1"": //text //
-  ""cp_etab"": //text //
-  ""commune_etab"": //text //
-  ""cata_lbs"": //text //
-  ""cata_lb"": //text //
-  ""cata_ssa_on"": //text //
-  ""cata_spa_on"": //text //
 }
 
 entity "**matrices**" {
@@ -523,20 +505,6 @@ entity "**sacha_contexts**" {
   *""deprecated"": //boolean //
 }
 
-entity "**sacha_outgoing_file**" {
-  + ""id"": //uuid [PK]//
-  --
-  *""file_type"": //text //
-  *""file_name"": //text //
-  *""laboratory_id"": //uuid [FK]//
-  *""document_id"": //uuid [FK]//
-  ""analysis_dai_id"": //uuid [FK]//
-  ""analysis_rai_id"": //uuid [FK]//
-  ""zip_name"": //text //
-  ""deposited_at"": //timestamp with time zone //
-  *""created_at"": //timestamp with time zone //
-}
-
 entity "**sacha_residue_mappings**" {
   --
   *""label"": //character varying(255) //
@@ -631,7 +599,6 @@ entity "**samples**" {
   *""programming_sub_plan_id"": //uuid [FK]//
   ""matrices"": //jsonb //
   ""company_workshop_id"": //uuid [FK]//
-  ""dap_number"": //character varying(255) //
 }
 
 entity "**spatial_ref_sys**" {
@@ -826,14 +793,6 @@ entity "**users**" {
 "**sacha_context_commemoratifs**"   }--  "**sacha_commemoratifs**"
 
 "**sacha_context_commemoratifs**"   }--  "**sacha_contexts**"
-
-"**sacha_outgoing_file**"   }--  "**analysis_dai**"
-
-"**sacha_outgoing_file**"   }--  "**analysis_rai**"
-
-"**sacha_outgoing_file**"   }--  "**documents**"
-
-"**sacha_outgoing_file**"   }--  "**laboratories**"
 
 "**sample_documents**"   }--  "**documents**"
 
