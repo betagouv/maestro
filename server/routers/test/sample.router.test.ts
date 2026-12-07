@@ -58,7 +58,7 @@ import { toMaestroDate, withISOStringDates } from 'maestro-shared/utils/date';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { analysisRepository } from '../../repositories/analysisRepository';
-import { kysely } from '../../repositories/kysely';
+import { kysely, newKysely2 } from '../../repositories/kysely';
 import {
   formatLocalPrescription,
   LocalPrescriptions
@@ -1013,23 +1013,27 @@ describe('Sample router', () => {
 
       mockTriggerProcessing.mockClear();
 
-      await request(app)
+      const tested = await request(app)
         .put(`${testRoute(Sample11Fixture.id)}`)
         .send({
           ...Sample11Fixture,
+          items: [],
           step: 'Sent'
         })
-        .use(tokenProvider(Sampler1Fixture))
-        .expect(constants.HTTP_STATUS_OK);
+        .use(tokenProvider(Sampler1Fixture));
+
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_OK
+      );
 
       expect(mockTriggerProcessing).toHaveBeenCalledOnce();
       expect(mockTchapSend).not.toHaveBeenCalled();
 
-      const daiRows = await kysely
-        .selectFrom('analysisDai')
-        .innerJoin('analysis', 'analysisDai.analysisId', 'analysis.id')
-        .where('analysis.sampleId', '=', Sample11Fixture.id)
-        .selectAll('analysisDai')
+      const daiRows = await newKysely2
+        .selectFrom('analysis_dai')
+        .innerJoin('analysis', 'analysis_dai.analysis_id', 'analysis.id')
+        .where('analysis.sample_id', '=', Sample11Fixture.id)
+        .selectAll('analysis_dai')
         .execute();
 
       expect(daiRows.length).toBe(0);

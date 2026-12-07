@@ -1,0 +1,2409 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 18.6 (Debian 18.6-1.pgdg13+2)
+-- Dumped by pg_dump version 18.3
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+-- this breaks the integration tests SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- Name: postgis; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
+
+
+--
+-- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
+--
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
+
+
+SET default_table_access_method = heap;
+
+--
+-- Name: analysis; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    sample_id uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    created_by uuid,
+    status character varying(255) NOT NULL,
+    compliance boolean,
+    notes_on_compliance text,
+    email_received_at timestamp with time zone,
+    item_number integer,
+    copy_number integer
+);
+
+
+--
+-- Name: analysis_dai; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_dai (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    analysis_id uuid NOT NULL,
+    state text NOT NULL,
+    sent_method text,
+    sent_at timestamp with time zone,
+    message text,
+    edi boolean,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT analysis_dai_sent_method_check CHECK ((sent_method = ANY (ARRAY['EMAIL'::text, 'SFTP'::text]))),
+    CONSTRAINT analysis_dai_state_check CHECK ((state = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'ERROR'::text])))
+);
+
+
+--
+-- Name: analysis_dai_documents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_dai_documents (
+    analysis_dai_id uuid NOT NULL,
+    document_id uuid NOT NULL
+);
+
+
+--
+-- Name: analysis_errors; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_errors (
+    analysis_id uuid NOT NULL,
+    residues json NOT NULL
+);
+
+
+--
+-- Name: analysis_rai; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_rai (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    analysis_id uuid,
+    laboratory_id uuid,
+    state text NOT NULL,
+    source text NOT NULL,
+    edi boolean NOT NULL,
+    payload jsonb,
+    message text,
+    received_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT analysis_rai_source_check CHECK ((source = ANY (ARRAY['EMAIL'::text, 'SFTP'::text]))),
+    CONSTRAINT analysis_rai_state_check CHECK ((state = ANY (ARRAY['PROCESSED'::text, 'INTERNAL_ERROR'::text, 'REJECTED'::text])))
+);
+
+
+--
+-- Name: analysis_rai_documents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_rai_documents (
+    analysis_rai_id uuid NOT NULL,
+    document_id uuid NOT NULL
+);
+
+
+--
+-- Name: analysis_report_documents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_report_documents (
+    analysis_id uuid NOT NULL,
+    document_id uuid NOT NULL
+);
+
+
+--
+-- Name: analysis_residues; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.analysis_residues (
+    analysis_id uuid NOT NULL,
+    residue_number integer NOT NULL,
+    reference character varying(255),
+    result_kind text NOT NULL,
+    result double precision,
+    lmr double precision,
+    result_higher_than_arfd text,
+    notes_on_result text,
+    substance_approved text,
+    substance_authorised text,
+    pollution_risk text,
+    notes_on_pollution_risk text,
+    compliance text,
+    analysis_method character varying(255) NOT NULL,
+    other_compliance text,
+    unknown_label text,
+    analysis_date character varying(10),
+    contamination_sources text[] DEFAULT '{}'::text[],
+    notes_on_contamination_sources text,
+    analysis_kind text,
+    ld double precision,
+    lq double precision,
+    accredited boolean,
+    precise_method text,
+    CONSTRAINT analysis_residues_analysis_kind_check CHECK ((analysis_kind = ANY (ARRAY['SCREENING'::text, 'CONFIRMATION'::text]))),
+    CONSTRAINT analysis_residues_compliance_check CHECK ((compliance = ANY (ARRAY['Compliant'::text, 'NonCompliant'::text, 'Other'::text, 'CompliantWithoutThreshold'::text, 'ToMonitor'::text, 'Uninterpretable'::text]))),
+    CONSTRAINT analysis_residues_pollution_risk_check CHECK ((pollution_risk = ANY (ARRAY['true'::text, 'false'::text, 'NA'::text]))),
+    CONSTRAINT analysis_residues_result_higher_than_arfd_check CHECK ((result_higher_than_arfd = ANY (ARRAY['true'::text, 'false'::text, 'NA'::text]))),
+    CONSTRAINT analysis_residues_result_kind_check CHECK ((result_kind = ANY (ARRAY['Q'::text, 'NQ'::text, 'ND'::text]))),
+    CONSTRAINT analysis_residues_substance_approved_check CHECK ((substance_approved = ANY (ARRAY['true'::text, 'false'::text, 'NA'::text]))),
+    CONSTRAINT analysis_residues_substance_authorised_check CHECK ((substance_authorised = ANY (ARRAY['true'::text, 'false'::text, 'NA'::text])))
+);
+
+
+--
+-- Name: companies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.companies (
+    siret character varying(255) NOT NULL,
+    name character varying(255) NOT NULL,
+    trade_name character varying(255),
+    address character varying(255),
+    postal_code character varying(255),
+    city character varying(255),
+    naf_code character varying(255),
+    geolocation point,
+    kinds text[]
+);
+
+
+--
+-- Name: company_workshops; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.company_workshops (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    siret character varying(255) NOT NULL,
+    ate_identifiant character varying(255) NOT NULL,
+    ate_lb character varying(255) NOT NULL,
+    type_ident_eta character varying(255),
+    eta_id character varying(255),
+    eta_lb character varying(255),
+    ide_lb character varying(255),
+    adr_ligne1 character varying(255),
+    cp_etab character varying(255),
+    commune_etab character varying(255),
+    cata_lbs character varying(255),
+    cata_lb character varying(255)
+);
+
+
+--
+-- Name: departments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.departments (
+    id character varying(5) NOT NULL,
+    geometry public.geometry NOT NULL
+);
+
+
+--
+-- Name: document_programming_plans; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.document_programming_plans (
+    document_id uuid NOT NULL,
+    programming_plan_id uuid NOT NULL
+);
+
+
+--
+-- Name: documents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.documents (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    filename character varying(255) NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    created_by uuid,
+    kind character varying(255) NOT NULL,
+    legend character varying(255),
+    name character varying(255),
+    notes text,
+    year integer
+);
+
+
+--
+-- Name: knex_migrations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.knex_migrations (
+    id integer NOT NULL,
+    name character varying(255),
+    batch integer,
+    migration_time timestamp with time zone
+);
+
+
+--
+-- Name: knex_migrations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.knex_migrations_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: knex_migrations_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.knex_migrations_id_seq OWNED BY public.knex_migrations.id;
+
+
+--
+-- Name: knex_migrations_lock; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.knex_migrations_lock (
+    index integer NOT NULL,
+    is_locked integer
+);
+
+
+--
+-- Name: knex_migrations_lock_index_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.knex_migrations_lock_index_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: knex_migrations_lock_index_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.knex_migrations_lock_index_seq OWNED BY public.knex_migrations_lock.index;
+
+
+--
+-- Name: laboratories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.laboratories (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    short_name character varying(255) NOT NULL,
+    emails character varying(255)[] DEFAULT '{}'::character varying[] NOT NULL,
+    emails_analysis_result character varying(255)[] DEFAULT '{}'::character varying[] NOT NULL,
+    name character varying(255) NOT NULL,
+    address character varying(255) NOT NULL,
+    postal_code character varying(255) NOT NULL,
+    city character varying(255) NOT NULL,
+    sacha_recipient_email character varying(255),
+    sacha_gpg_public_key text,
+    sacha_sigle character varying(255),
+    sacha_sftp_login text,
+    legacy_dai boolean DEFAULT false NOT NULL,
+    sacha_activated boolean DEFAULT false NOT NULL,
+    sacha_communication_method text,
+    sacha_gpg_email text,
+    billing_address text,
+    billing_postal_code text,
+    billing_city text,
+    CONSTRAINT laboratories_sacha_consistency_check CHECK ((((legacy_dai = true) AND (sacha_activated = false) AND (sacha_communication_method IS NULL) AND (sacha_recipient_email IS NULL) AND (sacha_gpg_email IS NULL) AND (sacha_gpg_public_key IS NULL) AND (sacha_sftp_login IS NULL) AND (sacha_sigle IS NULL)) OR ((legacy_dai = false) AND ((sacha_communication_method IS NULL) OR ((sacha_communication_method = 'EMAIL'::text) AND (sacha_recipient_email IS NOT NULL)) OR ((sacha_communication_method = 'SFTP'::text) AND (sacha_sftp_login IS NOT NULL))))))
+);
+
+
+--
+-- Name: laboratory_agreement_checks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.laboratory_agreement_checks (
+    substance_kind text NOT NULL,
+    checked_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    checked_by uuid NOT NULL,
+    programming_sub_plan_id uuid NOT NULL
+);
+
+
+--
+-- Name: laboratory_agreement_diffusions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.laboratory_agreement_diffusions (
+    year integer NOT NULL,
+    diffused_at timestamp with time zone NOT NULL,
+    diffused_by uuid
+);
+
+
+--
+-- Name: laboratory_agreements; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.laboratory_agreements (
+    laboratory_id uuid NOT NULL,
+    substance_kind character varying(255) NOT NULL,
+    reference_laboratory boolean DEFAULT false NOT NULL,
+    detection_analysis boolean DEFAULT false NOT NULL,
+    confirmation_analysis boolean DEFAULT false NOT NULL,
+    programming_sub_plan_id uuid NOT NULL
+);
+
+
+--
+-- Name: laboratory_residue_mappings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.laboratory_residue_mappings (
+    laboratory_id uuid NOT NULL,
+    label character varying(255) NOT NULL,
+    ssd2_id character varying(255)
+);
+
+
+--
+-- Name: local_prescription_changes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.local_prescription_changes (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    prescription_id uuid NOT NULL,
+    region text NOT NULL,
+    department text DEFAULT 'None'::text NOT NULL,
+    company_siret text DEFAULT 'None'::text NOT NULL,
+    echelon text NOT NULL,
+    kind text NOT NULL,
+    sample_count integer,
+    substance_kinds_laboratories jsonb,
+    previous_sample_count integer,
+    changed_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    diffused_at timestamp with time zone,
+    applied_at timestamp with time zone,
+    changes_viewed_at timestamp with time zone,
+    changes_viewed_by uuid,
+    applied_changes_viewed_at timestamp with time zone,
+    applied_changes_viewed_by uuid,
+    admin_changes_viewed_at timestamp with time zone,
+    admin_changes_viewed_by uuid,
+    departmental_changes_viewed_at timestamp with time zone,
+    departmental_changes_viewed_by uuid
+);
+
+
+--
+-- Name: local_prescription_comments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.local_prescription_comments (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    prescription_id uuid NOT NULL,
+    region character varying(255) NOT NULL,
+    comment text NOT NULL,
+    created_by uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    department character varying(255) DEFAULT 'None'::character varying NOT NULL,
+    company_siret character varying(255) DEFAULT 'None'::character varying NOT NULL
+);
+
+
+--
+-- Name: local_prescription_substance_kinds_laboratories; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.local_prescription_substance_kinds_laboratories (
+    prescription_id uuid CONSTRAINT local_prescription_substance_kinds_lab_prescription_id_not_null NOT NULL,
+    region character varying(255) NOT NULL,
+    department character varying(255) DEFAULT 'None'::character varying CONSTRAINT local_prescription_substance_kinds_laborato_department_not_null NOT NULL,
+    substance_kind character varying(255) CONSTRAINT local_prescription_substance_kinds_labo_substance_kind_not_null NOT NULL,
+    laboratory_id uuid
+);
+
+
+--
+-- Name: local_prescriptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.local_prescriptions (
+    region character varying(255) NOT NULL,
+    sample_count integer,
+    prescription_id uuid NOT NULL,
+    department character varying(255) DEFAULT 'None'::character varying NOT NULL,
+    company_siret character varying(255) DEFAULT 'None'::character varying NOT NULL
+);
+
+
+--
+-- Name: matrices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.matrices (
+    code text NOT NULL,
+    label text NOT NULL,
+    deprecated boolean DEFAULT false NOT NULL,
+    sacha_sigle text
+);
+
+
+--
+-- Name: matrix_kind_matrices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.matrix_kind_matrices (
+    matrix_kind_code text NOT NULL,
+    matrix_code text NOT NULL
+);
+
+
+--
+-- Name: matrix_kinds; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.matrix_kinds (
+    code text NOT NULL,
+    label text NOT NULL,
+    deprecated boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: notices; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notices (
+    type character varying(255) NOT NULL,
+    title character varying(255),
+    description text
+);
+
+
+--
+-- Name: notifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notifications (
+    id uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    recipient_id uuid,
+    category character varying(255) NOT NULL,
+    message text NOT NULL,
+    link character varying(255),
+    read boolean DEFAULT false,
+    author_id uuid
+);
+
+
+--
+-- Name: prescription_changes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.prescription_changes (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    prescription_id uuid NOT NULL,
+    sample_count integer NOT NULL,
+    previous_sample_count integer,
+    changed_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    diffused_at timestamp with time zone,
+    changes_viewed_at timestamp with time zone,
+    changes_viewed_by uuid
+);
+
+
+--
+-- Name: prescriptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.prescriptions (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    programming_sub_plan_id uuid NOT NULL,
+    sample_count integer DEFAULT 0 NOT NULL
+);
+
+
+--
+-- Name: programming_plan_domains; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plan_domains (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    label text NOT NULL,
+    year integer NOT NULL
+);
+
+
+--
+-- Name: programming_plan_field_options; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plan_field_options (
+    programming_plan_field_id uuid CONSTRAINT programming_plan_field_optio_programming_plan_field_id_not_null NOT NULL,
+    specific_data_field_option_id uuid CONSTRAINT programming_plan_field_opti_specific_data_field_option_not_null NOT NULL
+);
+
+
+--
+-- Name: programming_plan_fields; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plan_fields (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    programming_plan_id uuid NOT NULL,
+    field_id uuid NOT NULL,
+    required boolean DEFAULT true NOT NULL,
+    "order" integer NOT NULL
+);
+
+
+--
+-- Name: programming_plan_local_status; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plan_local_status (
+    programming_plan_id uuid NOT NULL,
+    region text DEFAULT 'None'::text NOT NULL,
+    status character varying(255) NOT NULL,
+    department character varying(255) DEFAULT 'None'::character varying NOT NULL,
+    sent_at timestamp with time zone,
+    last_modified_at timestamp with time zone,
+    last_sent_at timestamp with time zone
+);
+
+
+--
+-- Name: programming_plan_national_coordinators; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plan_national_coordinators (
+    programming_plan_id uuid CONSTRAINT programming_plan_national_coordina_programming_plan_id_not_null NOT NULL,
+    user_id uuid NOT NULL
+);
+
+
+--
+-- Name: programming_plans; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_plans (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    created_by uuid,
+    year integer NOT NULL,
+    closed_at timestamp with time zone,
+    closed_by uuid,
+    title character varying(255) NOT NULL,
+    domain_id uuid NOT NULL,
+    stages_managed boolean DEFAULT false NOT NULL,
+    settings_completed boolean DEFAULT false NOT NULL,
+    substance_kinds text[],
+    substance_kinds_managed boolean DEFAULT false NOT NULL,
+    samples jsonb,
+    samples_managed boolean DEFAULT false NOT NULL,
+    launched_at timestamp with time zone,
+    launched_by uuid,
+    matrices jsonb,
+    matrices_managed boolean DEFAULT false NOT NULL,
+    context character varying(255),
+    context_managed boolean DEFAULT false NOT NULL,
+    programming_instruction text,
+    programming_instruction_managed boolean DEFAULT false NOT NULL,
+    notes text,
+    notes_managed boolean DEFAULT false NOT NULL,
+    mono_substances text[],
+    mono_substances_managed boolean DEFAULT false NOT NULL,
+    multi_substances text[],
+    multi_substances_managed boolean DEFAULT false NOT NULL,
+    sample_procedure jsonb,
+    sample_procedure_managed boolean DEFAULT false NOT NULL,
+    stages jsonb,
+    delegated boolean,
+    delegated_managed boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: programming_sub_plan_field_options; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_sub_plan_field_options (
+    programming_sub_plan_field_id uuid CONSTRAINT programming_sub_plan_field__programming_sub_plan_field_not_null NOT NULL,
+    specific_data_field_option_id uuid CONSTRAINT programming_sub_plan_field__specific_data_field_option_not_null NOT NULL
+);
+
+
+--
+-- Name: programming_sub_plan_fields_raw; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_sub_plan_fields_raw (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    field_id uuid NOT NULL,
+    required boolean DEFAULT true NOT NULL,
+    "order" integer NOT NULL,
+    programming_sub_plan_id uuid CONSTRAINT programming_sub_plan_fields_ra_programming_sub_plan_id_not_null NOT NULL,
+    inheritance text DEFAULT 'Own'::text NOT NULL,
+    CONSTRAINT programming_sub_plan_fields_raw_inheritance_check CHECK ((inheritance = ANY (ARRAY['Own'::text, 'Inherited'::text, 'Excluded'::text])))
+);
+
+
+--
+-- Name: programming_sub_plans_raw; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.programming_sub_plans_raw (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    programming_plan_id uuid NOT NULL,
+    sub_plan_number character varying(255) NOT NULL,
+    contact_list_id integer,
+    with_sacha boolean DEFAULT false NOT NULL,
+    substance_kinds text[],
+    stages_managed boolean NOT NULL,
+    settings_completed boolean DEFAULT false NOT NULL,
+    substance_kinds_managed boolean NOT NULL,
+    samples jsonb,
+    samples_managed boolean NOT NULL,
+    matrices jsonb,
+    matrices_managed boolean NOT NULL,
+    context character varying(255),
+    context_managed boolean NOT NULL,
+    programming_instruction text,
+    programming_instruction_managed boolean CONSTRAINT programming_sub_plans_raw_programming_instruction_mana_not_null NOT NULL,
+    notes text,
+    notes_managed boolean NOT NULL,
+    mono_substances text[],
+    mono_substances_managed boolean NOT NULL,
+    multi_substances text[],
+    multi_substances_managed boolean NOT NULL,
+    sample_procedure jsonb,
+    sample_procedure_managed boolean NOT NULL,
+    sacha_context_sigle character varying(255),
+    stages jsonb,
+    delegated boolean,
+    delegated_managed boolean NOT NULL
+);
+
+
+--
+-- Name: programming_sub_plan_field_settings; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.programming_sub_plan_field_settings AS
+ SELECT spf.id,
+    spf.programming_sub_plan_id,
+    spf.field_id,
+    spf.inheritance,
+        CASE
+            WHEN (spf.inheritance = 'Own'::text) THEN spf.required
+            ELSE COALESCE(pf.required, spf.required)
+        END AS required,
+    (row_number() OVER (PARTITION BY spf.programming_sub_plan_id ORDER BY (pf.id IS NULL), COALESCE(pf."order", spf."order"), spf.id))::integer AS "order",
+    pf.id AS programming_plan_field_id
+   FROM ((public.programming_sub_plan_fields_raw spf
+     JOIN public.programming_sub_plans_raw sp ON ((sp.id = spf.programming_sub_plan_id)))
+     LEFT JOIN public.programming_plan_fields pf ON (((pf.programming_plan_id = sp.programming_plan_id) AND (pf.field_id = spf.field_id))));
+
+
+--
+-- Name: programming_sub_plan_fields; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.programming_sub_plan_fields AS
+ SELECT id,
+    programming_sub_plan_id,
+    field_id,
+    inheritance,
+    required,
+    (row_number() OVER (PARTITION BY programming_sub_plan_id ORDER BY programming_sub_plan_field_settings."order"))::integer AS "order",
+    programming_plan_field_id
+   FROM public.programming_sub_plan_field_settings
+  WHERE (inheritance <> 'Excluded'::text);
+
+
+--
+-- Name: programming_sub_plans; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.programming_sub_plans AS
+ SELECT sp.id,
+    sp.programming_plan_id,
+    sp.sub_plan_number,
+        CASE
+            WHEN sp.context_managed THEN sp.context
+            ELSE pp.context
+        END AS context,
+    sp.context_managed,
+    sp.contact_list_id,
+    sp.with_sacha,
+    sp.sacha_context_sigle,
+        CASE
+            WHEN sp.substance_kinds_managed THEN sp.substance_kinds
+            ELSE pp.substance_kinds
+        END AS substance_kinds,
+    sp.substance_kinds_managed,
+        CASE
+            WHEN sp.stages_managed THEN sp.stages
+            ELSE pp.stages
+        END AS stages,
+    sp.stages_managed,
+    sp.settings_completed,
+        CASE
+            WHEN sp.samples_managed THEN sp.samples
+            ELSE pp.samples
+        END AS samples,
+    sp.samples_managed,
+        CASE
+            WHEN sp.matrices_managed THEN sp.matrices
+            ELSE pp.matrices
+        END AS matrices,
+    sp.matrices_managed,
+        CASE
+            WHEN sp.programming_instruction_managed THEN sp.programming_instruction
+            ELSE pp.programming_instruction
+        END AS programming_instruction,
+    sp.programming_instruction_managed,
+        CASE
+            WHEN sp.notes_managed THEN sp.notes
+            ELSE pp.notes
+        END AS notes,
+    sp.notes_managed,
+        CASE
+            WHEN sp.mono_substances_managed THEN sp.mono_substances
+            ELSE pp.mono_substances
+        END AS mono_substances,
+    sp.mono_substances_managed,
+        CASE
+            WHEN sp.multi_substances_managed THEN sp.multi_substances
+            ELSE pp.multi_substances
+        END AS multi_substances,
+    sp.multi_substances_managed,
+        CASE
+            WHEN sp.sample_procedure_managed THEN sp.sample_procedure
+            ELSE pp.sample_procedure
+        END AS sample_procedure,
+    sp.sample_procedure_managed,
+        CASE
+            WHEN sp.delegated_managed THEN sp.delegated
+            ELSE pp.delegated
+        END AS delegated,
+    sp.delegated_managed
+   FROM (public.programming_sub_plans_raw sp
+     JOIN public.programming_plans pp ON ((pp.id = sp.programming_plan_id)));
+
+
+--
+-- Name: residue_analytes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.residue_analytes (
+    analysis_id uuid NOT NULL,
+    residue_number integer NOT NULL,
+    analyte_number integer NOT NULL,
+    reference character varying(255),
+    result_kind text,
+    result double precision,
+    CONSTRAINT residue_analytes_result_kind_check CHECK ((result_kind = ANY (ARRAY['Q'::text, 'NQ'::text, 'ND'::text])))
+);
+
+
+--
+-- Name: sacha_commemoratif_values; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_commemoratif_values (
+    sigle character varying(255) NOT NULL,
+    commemoratif_sigle character varying(255) NOT NULL,
+    libelle character varying(255) NOT NULL,
+    deprecated boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: sacha_commemoratifs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_commemoratifs (
+    sigle character varying(255) NOT NULL,
+    libelle character varying(255) NOT NULL,
+    type_donnee character varying(255) NOT NULL,
+    unite character varying(255),
+    deprecated boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: sacha_conf; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_conf (
+    singleton boolean DEFAULT true NOT NULL,
+    version_reference_standardisees text NOT NULL,
+    version_reference_prescripteur text DEFAULT 'v0'::text NOT NULL
+);
+
+
+--
+-- Name: sacha_context_commemoratifs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_context_commemoratifs (
+    context_sigle character varying(255) NOT NULL,
+    commemoratif_sigle character varying(255) NOT NULL,
+    level text NOT NULL,
+    deprecated boolean DEFAULT false NOT NULL,
+    CONSTRAINT sacha_context_commemoratifs_level_check CHECK ((level = ANY (ARRAY['Sample'::text, 'SampleMatrix'::text])))
+);
+
+
+--
+-- Name: sacha_contexts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_contexts (
+    sigle character varying(255) NOT NULL,
+    libelle text NOT NULL,
+    deprecated boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- Name: sacha_residue_mappings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sacha_residue_mappings (
+    label character varying(255) NOT NULL,
+    ssd2_id character varying(255) NOT NULL
+);
+
+
+--
+-- Name: sample_documents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_documents (
+    sample_id uuid NOT NULL,
+    document_id uuid NOT NULL
+);
+
+
+--
+-- Name: sample_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_items (
+    sample_id uuid NOT NULL,
+    item_number integer NOT NULL,
+    quantity double precision,
+    quantity_unit character varying(255),
+    seal_id character varying(255),
+    compliance200263 boolean,
+    support_document_id uuid,
+    recipient_kind text,
+    laboratory_id uuid,
+    copy_number integer NOT NULL,
+    shipping_date character varying(255),
+    destruction_date character varying(255),
+    carrier character varying(255),
+    invoicing_date character varying(255),
+    paid boolean,
+    paid_date character varying(255),
+    invoice_number character varying(255),
+    budget_notes character varying(255),
+    notes_on_admissibility text,
+    receipt_date character varying(255),
+    compliance_override boolean,
+    substance_kinds text[] NOT NULL,
+    CONSTRAINT sample_items_recipient_kind_check CHECK ((recipient_kind = ANY (ARRAY['Laboratory'::text, 'Sampler'::text, 'Operator'::text]))),
+    CONSTRAINT sample_items_substance_kinds_check CHECK ((cardinality(substance_kinds) > 0))
+);
+
+
+--
+-- Name: sample_item_status; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.sample_item_status AS
+ SELECT si.sample_id,
+    si.item_number,
+        CASE min(
+            CASE
+                WHEN ((a.status)::text = 'Sent'::text) THEN 1
+                WHEN ((a.status)::text = 'NotAdmissible'::text) THEN 2
+                WHEN ((a.status)::text = 'Analysis'::text) THEN 3
+                WHEN ((a.status)::text = 'InReview'::text) THEN 4
+                WHEN ((a.status)::text = 'Completed'::text) THEN 5
+                ELSE NULL::integer
+            END)
+            WHEN 1 THEN 'Sent'::text
+            WHEN 2 THEN 'NotAdmissible'::text
+            WHEN 3 THEN 'Analysis'::text
+            WHEN 4 THEN 'InReview'::text
+            WHEN 5 THEN 'Completed'::text
+            ELSE 'Sent'::text
+        END AS status
+   FROM (public.sample_items si
+     LEFT JOIN public.analysis a ON (((a.sample_id = si.sample_id) AND (a.item_number = si.item_number) AND (a.copy_number = si.copy_number))))
+  GROUP BY si.sample_id, si.item_number;
+
+
+--
+-- Name: sample_sequence_numbers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_sequence_numbers (
+    region text NOT NULL,
+    programming_plan_year integer NOT NULL,
+    next_sequence integer DEFAULT 1 NOT NULL,
+    CONSTRAINT sample_sequence_numbers_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '24'::text, '94'::text, '44'::text, '32'::text, '11'::text, '28'::text, '75'::text, '76'::text, '52'::text, '93'::text, '01'::text, '02'::text, '03'::text, '04'::text, '06'::text])))
+);
+
+
+--
+-- Name: sample_specific_data_values; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sample_specific_data_values (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    sample_id uuid NOT NULL,
+    field_id uuid NOT NULL,
+    value text,
+    option_id uuid
+);
+
+
+--
+-- Name: samples; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.samples (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    reference character varying(255) NOT NULL,
+    department character varying(255),
+    resytal_id character varying(255),
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    sampled_by uuid,
+    last_updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    sampled_at_deprecated timestamp with time zone,
+    sent_at timestamp with time zone,
+    step character varying(255) NOT NULL,
+    programming_plan_id uuid,
+    legal_context character varying(255),
+    geolocation point,
+    parcel character varying(255),
+    company_siret character varying(255),
+    notes_on_creation text,
+    notes_on_matrix text,
+    notes_on_items text,
+    company_offline character varying(255),
+    context character varying(255),
+    prescription_id uuid,
+    region character varying(255) NOT NULL,
+    owner_first_name character varying(255),
+    owner_last_name character varying(255),
+    owner_email character varying(255),
+    owner_agreement boolean,
+    notes_on_owner_agreement text,
+    mono_substances text[],
+    multi_substances text[],
+    additional_sampled_by uuid,
+    compliance character varying(255),
+    notes_on_compliance text,
+    sampled_date character varying(10),
+    sampled_time character varying(5),
+    seves json,
+    programming_sub_plan_id uuid NOT NULL,
+    matrices jsonb,
+    company_workshop_id uuid
+);
+
+
+--
+-- Name: sample_status; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.sample_status AS
+ SELECT id AS sample_id,
+        CASE
+            WHEN ((step)::text = 'Draft'::text) THEN 'Draft'::text
+            WHEN ((step)::text = 'DraftMatrix'::text) THEN 'Draft'::text
+            WHEN ((step)::text = 'DraftItems'::text) THEN 'Draft'::text
+            WHEN ((step)::text = 'Submitted'::text) THEN 'Submitted'::text
+            WHEN ((( SELECT count(*) AS count
+               FROM public.sample_item_status sis
+              WHERE (sis.sample_id = s.id)) > 0) AND (( SELECT count(*) AS count
+               FROM public.sample_item_status sis
+              WHERE ((sis.sample_id = s.id) AND (sis.status <> 'NotAdmissible'::text))) = 0)) THEN 'NotAdmissible'::text
+            ELSE ( SELECT
+                    CASE min(
+                        CASE
+                            WHEN (sis.status = 'Sent'::text) THEN 1
+                            WHEN (sis.status = 'Analysis'::text) THEN 2
+                            WHEN (sis.status = 'InReview'::text) THEN 3
+                            WHEN (sis.status = 'Completed'::text) THEN 4
+                            ELSE 5
+                        END)
+                        WHEN 1 THEN 'Sent'::text
+                        WHEN 2 THEN 'Analysis'::text
+                        WHEN 3 THEN 'InReview'::text
+                        WHEN 4 THEN
+                        CASE
+                            WHEN (s.compliance IS NOT NULL) THEN 'Completed'::text
+                            ELSE 'InReview'::text
+                        END
+                        ELSE 'Sent'::text
+                    END AS "case"
+               FROM public.sample_item_status sis
+              WHERE (sis.sample_id = s.id))
+        END AS status
+   FROM public.samples s;
+
+
+--
+-- Name: specific_data_field_options; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.specific_data_field_options (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    field_key text NOT NULL,
+    value text NOT NULL,
+    label text NOT NULL,
+    "order" integer NOT NULL,
+    sacha_commemoratif_value_sigle character varying(255)
+);
+
+
+--
+-- Name: specific_data_fields; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.specific_data_fields (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    key text NOT NULL,
+    input_type text NOT NULL,
+    label text NOT NULL,
+    hint_text text,
+    sacha_commemoratif_sigle character varying(255)
+);
+
+
+--
+-- Name: user_companies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_companies (
+    user_id uuid NOT NULL,
+    company_siret character varying(255) NOT NULL
+);
+
+
+--
+-- Name: users; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.users (
+    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+    email character varying(255) NOT NULL,
+    region text,
+    logged_secrets uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+    name character varying(255),
+    department character varying(255),
+    disabled boolean DEFAULT false NOT NULL,
+    roles text[] NOT NULL,
+    laboratory_id uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    stages text[] DEFAULT '{}'::text[] NOT NULL,
+    certified boolean NOT NULL,
+    CONSTRAINT check_valid_email CHECK (((email)::text !~ ' '::text)),
+    CONSTRAINT users_region_check CHECK ((region = ANY (ARRAY['84'::text, '27'::text, '53'::text, '24'::text, '94'::text, '44'::text, '32'::text, '11'::text, '28'::text, '75'::text, '76'::text, '52'::text, '93'::text, '01'::text, '02'::text, '03'::text, '04'::text, '06'::text])))
+);
+
+
+--
+-- Name: knex_migrations id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.knex_migrations ALTER COLUMN id SET DEFAULT nextval('public.knex_migrations_id_seq'::regclass);
+
+
+--
+-- Name: knex_migrations_lock index; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.knex_migrations_lock ALTER COLUMN index SET DEFAULT nextval('public.knex_migrations_lock_index_seq'::regclass);
+
+
+--
+-- Name: analysis_dai_documents analysis_dai_documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_dai_documents
+    ADD CONSTRAINT analysis_dai_documents_pkey PRIMARY KEY (analysis_dai_id, document_id);
+
+
+--
+-- Name: analysis_dai analysis_dai_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_dai
+    ADD CONSTRAINT analysis_dai_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: analysis_errors analysis_errors_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_errors
+    ADD CONSTRAINT analysis_errors_pkey PRIMARY KEY (analysis_id);
+
+
+--
+-- Name: analysis analysis_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis
+    ADD CONSTRAINT analysis_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: analysis_rai_documents analysis_rai_documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai_documents
+    ADD CONSTRAINT analysis_rai_documents_pkey PRIMARY KEY (analysis_rai_id, document_id);
+
+
+--
+-- Name: analysis_rai analysis_rai_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai
+    ADD CONSTRAINT analysis_rai_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: analysis_report_documents analysis_report_documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_report_documents
+    ADD CONSTRAINT analysis_report_documents_pkey PRIMARY KEY (analysis_id, document_id);
+
+
+--
+-- Name: analysis_residues analysis_residues_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_residues
+    ADD CONSTRAINT analysis_residues_pkey PRIMARY KEY (analysis_id, residue_number);
+
+
+--
+-- Name: companies companies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.companies
+    ADD CONSTRAINT companies_pkey PRIMARY KEY (siret);
+
+
+--
+-- Name: company_workshops company_workshops_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_workshops
+    ADD CONSTRAINT company_workshops_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: company_workshops company_workshops_siret_ate_identifiant_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.company_workshops
+    ADD CONSTRAINT company_workshops_siret_ate_identifiant_unique UNIQUE (siret, ate_identifiant);
+
+
+--
+-- Name: departments departments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.departments
+    ADD CONSTRAINT departments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: document_programming_plans document_programming_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.document_programming_plans
+    ADD CONSTRAINT document_programming_plans_pkey PRIMARY KEY (document_id, programming_plan_id);
+
+
+--
+-- Name: documents documents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.documents
+    ADD CONSTRAINT documents_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: knex_migrations_lock knex_migrations_lock_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.knex_migrations_lock
+    ADD CONSTRAINT knex_migrations_lock_pkey PRIMARY KEY (index);
+
+
+--
+-- Name: knex_migrations knex_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.knex_migrations
+    ADD CONSTRAINT knex_migrations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: laboratories laboratories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratories
+    ADD CONSTRAINT laboratories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: laboratory_agreement_checks laboratory_agreement_checks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreement_checks
+    ADD CONSTRAINT laboratory_agreement_checks_pkey PRIMARY KEY (programming_sub_plan_id, substance_kind);
+
+
+--
+-- Name: laboratory_agreement_diffusions laboratory_agreement_diffusions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreement_diffusions
+    ADD CONSTRAINT laboratory_agreement_diffusions_pkey PRIMARY KEY (year);
+
+
+--
+-- Name: laboratory_agreements laboratory_agreements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreements
+    ADD CONSTRAINT laboratory_agreements_pkey PRIMARY KEY (laboratory_id, programming_sub_plan_id, substance_kind);
+
+
+--
+-- Name: laboratory_residue_mappings laboratory_residue_mappings_laboratory_id_label_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_residue_mappings
+    ADD CONSTRAINT laboratory_residue_mappings_laboratory_id_label_unique UNIQUE (laboratory_id, label);
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: local_prescription_comments local_prescription_comments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_comments
+    ADD CONSTRAINT local_prescription_comments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: local_prescription_substance_kinds_laboratories local_prescription_substance_kinds_laboratories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_substance_kinds_laboratories
+    ADD CONSTRAINT local_prescription_substance_kinds_laboratories_pkey PRIMARY KEY (prescription_id, region, department, substance_kind);
+
+
+--
+-- Name: local_prescriptions local_prescriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescriptions
+    ADD CONSTRAINT local_prescriptions_pkey PRIMARY KEY (prescription_id, region, department, company_siret);
+
+
+--
+-- Name: matrices matrices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.matrices
+    ADD CONSTRAINT matrices_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: matrix_kind_matrices matrix_kind_matrices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.matrix_kind_matrices
+    ADD CONSTRAINT matrix_kind_matrices_pkey PRIMARY KEY (matrix_kind_code, matrix_code);
+
+
+--
+-- Name: matrix_kinds matrix_kinds_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.matrix_kinds
+    ADD CONSTRAINT matrix_kinds_pkey PRIMARY KEY (code);
+
+
+--
+-- Name: notices notices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notices
+    ADD CONSTRAINT notices_pkey PRIMARY KEY (type);
+
+
+--
+-- Name: notifications notifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT notifications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: prescription_changes prescription_changes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescription_changes
+    ADD CONSTRAINT prescription_changes_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: prescriptions prescriptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescriptions
+    ADD CONSTRAINT prescriptions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: prescriptions prescriptions_programming_sub_plan_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescriptions
+    ADD CONSTRAINT prescriptions_programming_sub_plan_id_unique UNIQUE (programming_sub_plan_id);
+
+
+--
+-- Name: programming_plan_domains programming_plan_domains_id_year_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_domains
+    ADD CONSTRAINT programming_plan_domains_id_year_unique UNIQUE (id, year);
+
+
+--
+-- Name: programming_plan_domains programming_plan_domains_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_domains
+    ADD CONSTRAINT programming_plan_domains_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: programming_plan_field_options programming_plan_field_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_field_options
+    ADD CONSTRAINT programming_plan_field_options_pkey PRIMARY KEY (programming_plan_field_id, specific_data_field_option_id);
+
+
+--
+-- Name: programming_plan_fields programming_plan_fields_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_fields
+    ADD CONSTRAINT programming_plan_fields_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: programming_plan_fields programming_plan_fields_programming_plan_id_field_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_fields
+    ADD CONSTRAINT programming_plan_fields_programming_plan_id_field_id_unique UNIQUE (programming_plan_id, field_id);
+
+
+--
+-- Name: programming_sub_plan_field_options programming_plan_kind_field_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_field_options
+    ADD CONSTRAINT programming_plan_kind_field_options_pkey PRIMARY KEY (programming_sub_plan_field_id, specific_data_field_option_id);
+
+
+--
+-- Name: programming_sub_plan_fields_raw programming_plan_kind_fields_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_fields_raw
+    ADD CONSTRAINT programming_plan_kind_fields_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: programming_plan_local_status programming_plan_local_status_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_local_status
+    ADD CONSTRAINT programming_plan_local_status_pkey PRIMARY KEY (programming_plan_id, region, department);
+
+
+--
+-- Name: programming_plan_national_coordinators programming_plan_national_coordinators_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_national_coordinators
+    ADD CONSTRAINT programming_plan_national_coordinators_pkey PRIMARY KEY (programming_plan_id, user_id);
+
+
+--
+-- Name: programming_plans programming_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plans
+    ADD CONSTRAINT programming_plans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: programming_sub_plan_fields_raw programming_sub_plan_fields_sub_plan_field_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_fields_raw
+    ADD CONSTRAINT programming_sub_plan_fields_sub_plan_field_unique UNIQUE (programming_sub_plan_id, field_id);
+
+
+--
+-- Name: programming_sub_plans_raw programming_sub_plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plans_raw
+    ADD CONSTRAINT programming_sub_plans_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: residue_analytes residue_analytes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.residue_analytes
+    ADD CONSTRAINT residue_analytes_pkey PRIMARY KEY (analysis_id, residue_number, analyte_number);
+
+
+--
+-- Name: sacha_commemoratif_values sacha_commemoratif_values_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_commemoratif_values
+    ADD CONSTRAINT sacha_commemoratif_values_pkey PRIMARY KEY (sigle);
+
+
+--
+-- Name: sacha_commemoratifs sacha_commemoratifs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_commemoratifs
+    ADD CONSTRAINT sacha_commemoratifs_pkey PRIMARY KEY (sigle);
+
+
+--
+-- Name: sacha_conf sacha_conf_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_conf
+    ADD CONSTRAINT sacha_conf_pkey PRIMARY KEY (singleton);
+
+
+--
+-- Name: sacha_context_commemoratifs sacha_context_commemoratifs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_context_commemoratifs
+    ADD CONSTRAINT sacha_context_commemoratifs_pkey PRIMARY KEY (context_sigle, commemoratif_sigle);
+
+
+--
+-- Name: sacha_contexts sacha_contexts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_contexts
+    ADD CONSTRAINT sacha_contexts_pkey PRIMARY KEY (sigle);
+
+
+--
+-- Name: sacha_residue_mappings sacha_residue_mappings_label_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_residue_mappings
+    ADD CONSTRAINT sacha_residue_mappings_label_unique UNIQUE (label);
+
+
+--
+-- Name: analysis sample_item_copy_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis
+    ADD CONSTRAINT sample_item_copy_unique UNIQUE (sample_id, item_number, copy_number);
+
+
+--
+-- Name: sample_items sample_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_items
+    ADD CONSTRAINT sample_items_pkey PRIMARY KEY (sample_id, item_number, copy_number);
+
+
+--
+-- Name: sample_sequence_numbers sample_sequence_numbers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_sequence_numbers
+    ADD CONSTRAINT sample_sequence_numbers_pkey PRIMARY KEY (region, programming_plan_year);
+
+
+--
+-- Name: sample_specific_data_values sample_specific_data_values_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_specific_data_values
+    ADD CONSTRAINT sample_specific_data_values_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: sample_specific_data_values sample_specific_data_values_sample_field_option_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_specific_data_values
+    ADD CONSTRAINT sample_specific_data_values_sample_field_option_unique UNIQUE NULLS NOT DISTINCT (sample_id, field_id, option_id);
+
+
+--
+-- Name: samples samples_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: samples samples_reference_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_reference_unique UNIQUE (reference);
+
+
+--
+-- Name: specific_data_field_options specific_data_field_options_field_key_value_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_field_options
+    ADD CONSTRAINT specific_data_field_options_field_key_value_unique UNIQUE (field_key, value);
+
+
+--
+-- Name: specific_data_field_options specific_data_field_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_field_options
+    ADD CONSTRAINT specific_data_field_options_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: specific_data_fields specific_data_fields_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_fields
+    ADD CONSTRAINT specific_data_fields_key_unique UNIQUE (key);
+
+
+--
+-- Name: specific_data_fields specific_data_fields_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_fields
+    ADD CONSTRAINT specific_data_fields_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: user_companies user_companies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_companies
+    ADD CONSTRAINT user_companies_pkey PRIMARY KEY (user_id, company_siret);
+
+
+--
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: analysis_dai_state_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX analysis_dai_state_idx ON public.analysis_dai USING btree (state);
+
+
+--
+-- Name: analysis_rai_analysis_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX analysis_rai_analysis_id_idx ON public.analysis_rai USING btree (analysis_id);
+
+
+--
+-- Name: analysis_rai_state_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX analysis_rai_state_idx ON public.analysis_rai USING btree (state);
+
+
+--
+-- Name: company_workshops_siret_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX company_workshops_siret_index ON public.company_workshops USING btree (siret);
+
+
+--
+-- Name: laboratory_residue_mappings_laboratory_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX laboratory_residue_mappings_laboratory_id_index ON public.laboratory_residue_mappings USING btree (laboratory_id);
+
+
+--
+-- Name: local_prescription_changes_diffusion_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX local_prescription_changes_diffusion_idx ON public.local_prescription_changes USING btree (prescription_id, region, department, company_siret, echelon, kind, diffused_at, applied_at);
+
+
+--
+-- Name: local_prescription_changes_pending_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX local_prescription_changes_pending_idx ON public.local_prescription_changes USING btree (prescription_id, region, changes_viewed_at);
+
+
+--
+-- Name: prescription_changes_diffusion_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX prescription_changes_diffusion_idx ON public.prescription_changes USING btree (prescription_id, diffused_at);
+
+
+--
+-- Name: sacha_commemoratif_values_commemoratif_sigle_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sacha_commemoratif_values_commemoratif_sigle_index ON public.sacha_commemoratif_values USING btree (commemoratif_sigle);
+
+
+--
+-- Name: sacha_residue_mappings_label_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX sacha_residue_mappings_label_index ON public.sacha_residue_mappings USING btree (label);
+
+
+--
+-- Name: users_email_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX users_email_index ON public.users USING btree (email);
+
+
+--
+-- Name: analysis analysis_created_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis
+    ADD CONSTRAINT analysis_created_by_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: analysis_dai analysis_dai_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_dai
+    ADD CONSTRAINT analysis_dai_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_dai_documents analysis_dai_documents_analysis_dai_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_dai_documents
+    ADD CONSTRAINT analysis_dai_documents_analysis_dai_id_foreign FOREIGN KEY (analysis_dai_id) REFERENCES public.analysis_dai(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_dai_documents analysis_dai_documents_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_dai_documents
+    ADD CONSTRAINT analysis_dai_documents_document_id_foreign FOREIGN KEY (document_id) REFERENCES public.documents(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_errors analysis_errors_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_errors
+    ADD CONSTRAINT analysis_errors_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_rai analysis_rai_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai
+    ADD CONSTRAINT analysis_rai_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE SET NULL;
+
+
+--
+-- Name: analysis_rai_documents analysis_rai_documents_analysis_rai_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai_documents
+    ADD CONSTRAINT analysis_rai_documents_analysis_rai_id_foreign FOREIGN KEY (analysis_rai_id) REFERENCES public.analysis_rai(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_rai_documents analysis_rai_documents_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai_documents
+    ADD CONSTRAINT analysis_rai_documents_document_id_foreign FOREIGN KEY (document_id) REFERENCES public.documents(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_rai analysis_rai_laboratory_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_rai
+    ADD CONSTRAINT analysis_rai_laboratory_id_foreign FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id) ON UPDATE CASCADE ON DELETE SET NULL;
+
+
+--
+-- Name: analysis_report_documents analysis_report_documents_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_report_documents
+    ADD CONSTRAINT analysis_report_documents_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_report_documents analysis_report_documents_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_report_documents
+    ADD CONSTRAINT analysis_report_documents_document_id_foreign FOREIGN KEY (document_id) REFERENCES public.documents(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis_residues analysis_residues_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis_residues
+    ADD CONSTRAINT analysis_residues_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: analysis analysis_sample_id_item_number_copy_number_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.analysis
+    ADD CONSTRAINT analysis_sample_id_item_number_copy_number_foreign FOREIGN KEY (sample_id, item_number, copy_number) REFERENCES public.sample_items(sample_id, item_number, copy_number) ON DELETE CASCADE;
+
+
+--
+-- Name: document_programming_plans document_programming_plans_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.document_programming_plans
+    ADD CONSTRAINT document_programming_plans_document_id_foreign FOREIGN KEY (document_id) REFERENCES public.documents(id) ON DELETE CASCADE;
+
+
+--
+-- Name: document_programming_plans document_programming_plans_programming_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.document_programming_plans
+    ADD CONSTRAINT document_programming_plans_programming_plan_id_foreign FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id) ON DELETE CASCADE;
+
+
+--
+-- Name: documents documents_created_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.documents
+    ADD CONSTRAINT documents_created_by_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: laboratory_agreement_checks laboratory_agreement_checks_checked_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreement_checks
+    ADD CONSTRAINT laboratory_agreement_checks_checked_by_foreign FOREIGN KEY (checked_by) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: laboratory_agreement_checks laboratory_agreement_checks_programming_sub_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreement_checks
+    ADD CONSTRAINT laboratory_agreement_checks_programming_sub_plan_id_foreign FOREIGN KEY (programming_sub_plan_id) REFERENCES public.programming_sub_plans_raw(id) ON DELETE CASCADE;
+
+
+--
+-- Name: laboratory_agreement_diffusions laboratory_agreement_diffusions_diffused_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreement_diffusions
+    ADD CONSTRAINT laboratory_agreement_diffusions_diffused_by_foreign FOREIGN KEY (diffused_by) REFERENCES public.users(id);
+
+
+--
+-- Name: laboratory_agreements laboratory_agreements_laboratory_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreements
+    ADD CONSTRAINT laboratory_agreements_laboratory_id_foreign FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: laboratory_agreements laboratory_agreements_programming_sub_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_agreements
+    ADD CONSTRAINT laboratory_agreements_programming_sub_plan_id_foreign FOREIGN KEY (programming_sub_plan_id) REFERENCES public.programming_sub_plans_raw(id) ON DELETE CASCADE;
+
+
+--
+-- Name: laboratory_residue_mappings laboratory_residue_mappings_laboratory_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.laboratory_residue_mappings
+    ADD CONSTRAINT laboratory_residue_mappings_laboratory_id_foreign FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_admin_changes_viewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_admin_changes_viewed_by_foreign FOREIGN KEY (admin_changes_viewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_applied_changes_viewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_applied_changes_viewed_by_foreign FOREIGN KEY (applied_changes_viewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_changes_viewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_changes_viewed_by_foreign FOREIGN KEY (changes_viewed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_departmental_changes_viewed_by_forei; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_departmental_changes_viewed_by_forei FOREIGN KEY (departmental_changes_viewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: local_prescription_changes local_prescription_changes_prescription_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_changes
+    ADD CONSTRAINT local_prescription_changes_prescription_id_foreign FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: local_prescription_comments local_prescription_comments_created_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_comments
+    ADD CONSTRAINT local_prescription_comments_created_by_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: local_prescription_comments local_prescription_comments_prescription_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_comments
+    ADD CONSTRAINT local_prescription_comments_prescription_id_foreign FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: local_prescription_comments local_prescription_comments_prescription_id_region_department_c; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_comments
+    ADD CONSTRAINT local_prescription_comments_prescription_id_region_department_c FOREIGN KEY (prescription_id, region, department, company_siret) REFERENCES public.local_prescriptions(prescription_id, region, department, company_siret);
+
+
+--
+-- Name: local_prescription_substance_kinds_laboratories local_prescription_substance_kinds_laboratories_laboratory_id_f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_substance_kinds_laboratories
+    ADD CONSTRAINT local_prescription_substance_kinds_laboratories_laboratory_id_f FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id);
+
+
+--
+-- Name: local_prescription_substance_kinds_laboratories local_prescription_substance_kinds_laboratories_prescription_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescription_substance_kinds_laboratories
+    ADD CONSTRAINT local_prescription_substance_kinds_laboratories_prescription_id FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: local_prescriptions local_prescriptions_prescription_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.local_prescriptions
+    ADD CONSTRAINT local_prescriptions_prescription_id_foreign FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: matrix_kind_matrices matrix_kind_matrices_matrix_code_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.matrix_kind_matrices
+    ADD CONSTRAINT matrix_kind_matrices_matrix_code_foreign FOREIGN KEY (matrix_code) REFERENCES public.matrices(code) ON DELETE RESTRICT;
+
+
+--
+-- Name: matrix_kind_matrices matrix_kind_matrices_matrix_kind_code_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.matrix_kind_matrices
+    ADD CONSTRAINT matrix_kind_matrices_matrix_kind_code_foreign FOREIGN KEY (matrix_kind_code) REFERENCES public.matrix_kinds(code) ON DELETE CASCADE;
+
+
+--
+-- Name: notifications notifications_author_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT notifications_author_id_foreign FOREIGN KEY (author_id) REFERENCES public.users(id) ON UPDATE CASCADE ON DELETE SET NULL;
+
+
+--
+-- Name: notifications notifications_recipient_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notifications
+    ADD CONSTRAINT notifications_recipient_id_foreign FOREIGN KEY (recipient_id) REFERENCES public.users(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: prescription_changes prescription_changes_changes_viewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescription_changes
+    ADD CONSTRAINT prescription_changes_changes_viewed_by_foreign FOREIGN KEY (changes_viewed_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: prescription_changes prescription_changes_prescription_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescription_changes
+    ADD CONSTRAINT prescription_changes_prescription_id_foreign FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: prescriptions prescriptions_programming_sub_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.prescriptions
+    ADD CONSTRAINT prescriptions_programming_sub_plan_id_foreign FOREIGN KEY (programming_sub_plan_id) REFERENCES public.programming_sub_plans_raw(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_field_options programming_plan_field_options_programming_plan_field_id_foreig; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_field_options
+    ADD CONSTRAINT programming_plan_field_options_programming_plan_field_id_foreig FOREIGN KEY (programming_plan_field_id) REFERENCES public.programming_plan_fields(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_field_options programming_plan_field_options_specific_data_field_option_id_fo; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_field_options
+    ADD CONSTRAINT programming_plan_field_options_specific_data_field_option_id_fo FOREIGN KEY (specific_data_field_option_id) REFERENCES public.specific_data_field_options(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_fields programming_plan_fields_field_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_fields
+    ADD CONSTRAINT programming_plan_fields_field_id_foreign FOREIGN KEY (field_id) REFERENCES public.specific_data_fields(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_fields programming_plan_fields_programming_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_fields
+    ADD CONSTRAINT programming_plan_fields_programming_plan_id_foreign FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_sub_plan_field_options programming_plan_kind_field_options_programming_plan_kind_field; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_field_options
+    ADD CONSTRAINT programming_plan_kind_field_options_programming_plan_kind_field FOREIGN KEY (programming_sub_plan_field_id) REFERENCES public.programming_sub_plan_fields_raw(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_sub_plan_field_options programming_plan_kind_field_options_specific_data_field_option_; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_field_options
+    ADD CONSTRAINT programming_plan_kind_field_options_specific_data_field_option_ FOREIGN KEY (specific_data_field_option_id) REFERENCES public.specific_data_field_options(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_sub_plan_fields_raw programming_plan_kind_fields_field_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_fields_raw
+    ADD CONSTRAINT programming_plan_kind_fields_field_id_foreign FOREIGN KEY (field_id) REFERENCES public.specific_data_fields(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_sub_plan_fields_raw programming_plan_kind_fields_programming_sub_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plan_fields_raw
+    ADD CONSTRAINT programming_plan_kind_fields_programming_sub_plan_id_foreign FOREIGN KEY (programming_sub_plan_id) REFERENCES public.programming_sub_plans_raw(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_local_status programming_plan_local_status_programming_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_local_status
+    ADD CONSTRAINT programming_plan_local_status_programming_plan_id_foreign FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_national_coordinators programming_plan_national_coordinators_programming_plan_id_fore; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_national_coordinators
+    ADD CONSTRAINT programming_plan_national_coordinators_programming_plan_id_fore FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plan_national_coordinators programming_plan_national_coordinators_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plan_national_coordinators
+    ADD CONSTRAINT programming_plan_national_coordinators_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plans programming_plans_closed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plans
+    ADD CONSTRAINT programming_plans_closed_by_foreign FOREIGN KEY (closed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: programming_plans programming_plans_created_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plans
+    ADD CONSTRAINT programming_plans_created_by_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: programming_plans programming_plans_domain_id_year_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plans
+    ADD CONSTRAINT programming_plans_domain_id_year_foreign FOREIGN KEY (domain_id, year) REFERENCES public.programming_plan_domains(id, year) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: programming_plans programming_plans_launched_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_plans
+    ADD CONSTRAINT programming_plans_launched_by_foreign FOREIGN KEY (launched_by) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
+-- Name: programming_sub_plans_raw programming_sub_plans_programming_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.programming_sub_plans_raw
+    ADD CONSTRAINT programming_sub_plans_programming_plan_id_foreign FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id) ON DELETE CASCADE;
+
+
+--
+-- Name: residue_analytes residue_analytes_analysis_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.residue_analytes
+    ADD CONSTRAINT residue_analytes_analysis_id_foreign FOREIGN KEY (analysis_id) REFERENCES public.analysis(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: residue_analytes residue_analytes_analysis_id_residue_number_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.residue_analytes
+    ADD CONSTRAINT residue_analytes_analysis_id_residue_number_foreign FOREIGN KEY (analysis_id, residue_number) REFERENCES public.analysis_residues(analysis_id, residue_number) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: sacha_commemoratif_values sacha_commemoratif_values_commemoratif_sigle_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_commemoratif_values
+    ADD CONSTRAINT sacha_commemoratif_values_commemoratif_sigle_foreign FOREIGN KEY (commemoratif_sigle) REFERENCES public.sacha_commemoratifs(sigle) ON DELETE CASCADE;
+
+
+--
+-- Name: sacha_context_commemoratifs sacha_context_commemoratifs_commemoratif_sigle_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_context_commemoratifs
+    ADD CONSTRAINT sacha_context_commemoratifs_commemoratif_sigle_foreign FOREIGN KEY (commemoratif_sigle) REFERENCES public.sacha_commemoratifs(sigle);
+
+
+--
+-- Name: sacha_context_commemoratifs sacha_context_commemoratifs_context_sigle_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sacha_context_commemoratifs
+    ADD CONSTRAINT sacha_context_commemoratifs_context_sigle_foreign FOREIGN KEY (context_sigle) REFERENCES public.sacha_contexts(sigle) ON DELETE CASCADE;
+
+
+--
+-- Name: sample_documents sample_documents_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_documents
+    ADD CONSTRAINT sample_documents_document_id_foreign FOREIGN KEY (document_id) REFERENCES public.documents(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sample_documents sample_documents_sample_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_documents
+    ADD CONSTRAINT sample_documents_sample_id_foreign FOREIGN KEY (sample_id) REFERENCES public.samples(id) ON DELETE CASCADE;
+
+
+--
+-- Name: sample_items sample_items_laboratory_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_items
+    ADD CONSTRAINT sample_items_laboratory_id_foreign FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id);
+
+
+--
+-- Name: sample_items sample_items_sample_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_items
+    ADD CONSTRAINT sample_items_sample_id_foreign FOREIGN KEY (sample_id) REFERENCES public.samples(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: sample_items sample_items_support_document_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_items
+    ADD CONSTRAINT sample_items_support_document_id_foreign FOREIGN KEY (support_document_id) REFERENCES public.documents(id);
+
+
+--
+-- Name: sample_specific_data_values sample_specific_data_values_field_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_specific_data_values
+    ADD CONSTRAINT sample_specific_data_values_field_id_foreign FOREIGN KEY (field_id) REFERENCES public.specific_data_fields(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: sample_specific_data_values sample_specific_data_values_option_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_specific_data_values
+    ADD CONSTRAINT sample_specific_data_values_option_id_foreign FOREIGN KEY (option_id) REFERENCES public.specific_data_field_options(id) ON DELETE RESTRICT;
+
+
+--
+-- Name: sample_specific_data_values sample_specific_data_values_sample_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sample_specific_data_values
+    ADD CONSTRAINT sample_specific_data_values_sample_id_foreign FOREIGN KEY (sample_id) REFERENCES public.samples(id) ON DELETE CASCADE;
+
+
+--
+-- Name: samples samples_additional_sampled_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_additional_sampled_by_foreign FOREIGN KEY (additional_sampled_by) REFERENCES public.users(id);
+
+
+--
+-- Name: samples samples_company_siret_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_company_siret_foreign FOREIGN KEY (company_siret) REFERENCES public.companies(siret);
+
+
+--
+-- Name: samples samples_company_workshop_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_company_workshop_id_foreign FOREIGN KEY (company_workshop_id) REFERENCES public.company_workshops(id);
+
+
+--
+-- Name: samples samples_prescription_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_prescription_id_foreign FOREIGN KEY (prescription_id) REFERENCES public.prescriptions(id);
+
+
+--
+-- Name: samples samples_programming_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_programming_plan_id_foreign FOREIGN KEY (programming_plan_id) REFERENCES public.programming_plans(id);
+
+
+--
+-- Name: samples samples_programming_sub_plan_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_programming_sub_plan_id_foreign FOREIGN KEY (programming_sub_plan_id) REFERENCES public.programming_sub_plans_raw(id);
+
+
+--
+-- Name: samples samples_sampled_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.samples
+    ADD CONSTRAINT samples_sampled_by_foreign FOREIGN KEY (sampled_by) REFERENCES public.users(id);
+
+
+--
+-- Name: specific_data_field_options specific_data_field_options_field_key_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_field_options
+    ADD CONSTRAINT specific_data_field_options_field_key_foreign FOREIGN KEY (field_key) REFERENCES public.specific_data_fields(key) ON DELETE CASCADE;
+
+
+--
+-- Name: specific_data_field_options specific_data_field_options_sacha_commemoratif_value_sigle_fore; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_field_options
+    ADD CONSTRAINT specific_data_field_options_sacha_commemoratif_value_sigle_fore FOREIGN KEY (sacha_commemoratif_value_sigle) REFERENCES public.sacha_commemoratif_values(sigle) ON DELETE SET NULL;
+
+
+--
+-- Name: specific_data_fields specific_data_fields_sacha_commemoratif_sigle_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.specific_data_fields
+    ADD CONSTRAINT specific_data_fields_sacha_commemoratif_sigle_foreign FOREIGN KEY (sacha_commemoratif_sigle) REFERENCES public.sacha_commemoratifs(sigle) ON DELETE SET NULL;
+
+
+--
+-- Name: user_companies user_companies_company_siret_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_companies
+    ADD CONSTRAINT user_companies_company_siret_foreign FOREIGN KEY (company_siret) REFERENCES public.companies(siret);
+
+
+--
+-- Name: user_companies user_companies_user_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_companies
+    ADD CONSTRAINT user_companies_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: users users_laboratory_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_laboratory_id_foreign FOREIGN KEY (laboratory_id) REFERENCES public.laboratories(id);
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+

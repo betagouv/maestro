@@ -8,6 +8,7 @@ export default {
       entry: ['.github/semanticReleaseTchap.mjs']
     },
     server: {
+      ignoreBinaries: ['pg_dump'],
       ignoreDependencies: ['body-parser', 'superagent'],
       knex: false,
       entry: [
