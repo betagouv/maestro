@@ -1,18 +1,22 @@
-import type { Knex } from 'knex';
+import { type Kysely, sql } from 'kysely';
 
-export const up = async (knex: Knex) => {
-  await knex.raw(
-    'ALTER TABLE laboratories DROP CONSTRAINT laboratories_sacha_consistency_check'
-  );
+export const up = async (db: Kysely<any>) => {
+  await sql
+    .raw(
+      'ALTER TABLE laboratories DROP CONSTRAINT laboratories_sacha_consistency_check'
+    )
+    .execute(db);
 
-  await knex.schema.alterTable('laboratories', (table) => {
-    table.dropColumn('sacha_gpg_email');
-    table.dropColumn('sacha_gpg_public_key');
-    table.dropColumn('sacha_sftp_login');
-    table.dropColumn('sacha_communication_method');
-  });
+  await db.schema
+    .alterTable('laboratories')
+    .dropColumn('sacha_gpg_email')
+    .dropColumn('sacha_gpg_public_key')
+    .dropColumn('sacha_sftp_login')
+    .dropColumn('sacha_communication_method')
+    .execute();
 
-  await knex.raw(`
+  await sql
+    .raw(`
     ALTER TABLE laboratories
     ADD CONSTRAINT laboratories_sacha_consistency_check CHECK (
       (legacy_dai = true
@@ -21,18 +25,22 @@ export const up = async (knex: Knex) => {
         AND sacha_recipient_email IS NULL)
       OR legacy_dai = false
     )
-  `);
+  `)
+    .execute(db);
 
-  await knex.raw(
-    'ALTER TABLE analysis_dai DROP CONSTRAINT analysis_dai_state_check'
-  );
-  await knex.raw(`
+  await sql
+    .raw('ALTER TABLE analysis_dai DROP CONSTRAINT analysis_dai_state_check')
+    .execute(db);
+  await sql
+    .raw(`
     ALTER TABLE analysis_dai
     ADD CONSTRAINT analysis_dai_state_check
     CHECK (state IN ('PENDING', 'QUEUED', 'SENT', 'ERROR'))
-  `);
+  `)
+    .execute(db);
 
-  await knex.raw(`
+  await sql
+    .raw(`
     CREATE TABLE sacha_outgoing_file (
       id uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
       file_type text NOT NULL CHECK (file_type IN ('DA01', 'AN01')),
@@ -52,12 +60,15 @@ export const up = async (knex: Knex) => {
         (zip_name IS NULL) = (deposited_at IS NULL)
       )
     )
-  `);
-  await knex.raw(`
+  `)
+    .execute(db);
+  await sql
+    .raw(`
     CREATE INDEX sacha_outgoing_file_undeposited_idx
     ON sacha_outgoing_file (file_type)
     WHERE deposited_at IS NULL
-  `);
+  `)
+    .execute(db);
 };
 
-export const down = async (_knex: Knex) => {};
+export const down = async (_db: Kysely<any>) => {};
