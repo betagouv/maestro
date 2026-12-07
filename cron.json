@@ -7,6 +7,10 @@
     {
       "command": "0 1,13 * * * ./scripts/backup_db.sh",
       "size": "M"
+    },
+    {
+      "command": "0 4 * * 1 ./scripts/restore_db.sh",
+      "size": "M"
     }
   ]
 }
