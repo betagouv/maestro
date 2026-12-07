@@ -12,7 +12,7 @@ overrides:
     analysis.status: AnalysisStatus
     analysis_dai.id: Generated<AnalysisDaiId>
     analysis_dai.state: AnalysisDaiState
-    analysis_dai.sent_method: SachaCommunicationMethod | null
+    analysis_dai.sent_method: DaiSentMethod | null
     analysis_dai_documents.analysis_dai_id: AnalysisDaiId
     analysis_errors.residues: AnalysisErrorsResidues
     analysis_rai.id: Generated<AnalysisRaiId>
@@ -32,7 +32,7 @@ overrides:
     departments.geometry: ColumnType<never, unknown, unknown>
     documents.kind: DocumentKind
     laboratories.short_name: LaboratoryShortName
-    laboratories.sacha_communication_method: SachaCommunicationMethod | null
+    laboratories.sacha_communication_method: DaiSentMethod | null
     laboratory_agreement_checks.programming_sub_plan_id: ProgrammingSubPlanId
     laboratory_agreement_checks.substance_kind: SubstanceKind
     laboratory_agreements.substance_kind: SubstanceKind
