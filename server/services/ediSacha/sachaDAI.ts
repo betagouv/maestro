@@ -18,7 +18,7 @@ import type { SampleItem } from 'maestro-shared/schema/Sample/SampleItem';
 import type { SachaFieldConfig } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import type { SpecificData } from 'maestro-shared/schema/SpecificData/SpecificData';
 import { isDefined } from 'maestro-shared/utils/utils';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { KyselyMaestro, SachaConf } from '../../repositories/kysely.type';
 import { matrixRepository } from '../../repositories/matrixRepository';
 import { sachaCommemoratifRepository } from '../../repositories/sachaCommemoratifRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
@@ -281,7 +281,8 @@ export const sendDAIWithEDI = async (
   subPlan: Pick<ProgrammingSubPlan, 'subPlanNumber' | 'sachaContextSigle'>,
   sampleItem: SampleItem,
   laboratory: LaboratoryWithSacha,
-  dai: Pick<AnalysisDai, 'id' | 'analysisId'>
+  dai: Pick<AnalysisDai, 'id' | 'analysisId'>,
+  trx: KyselyMaestro
 ): Promise<DaiSentEDIResult> => {
   assertSachaLaboratory(laboratory);
 
@@ -329,11 +330,14 @@ export const sendDAIWithEDI = async (
     documentId: xmlDocumentId,
     laboratoryId: laboratory.id
   };
-  await sachaOutgoingFileRepository.insert({
-    ...sachaFile,
-    fileType: 'DA01',
-    analysisDaiId: dai.id
-  });
+  await sachaOutgoingFileRepository.insert(
+    {
+      ...sachaFile,
+      fileType: 'DA01',
+      analysisDaiId: dai.id
+    },
+    trx
+  );
   return {
     edi: true,
     sentMethod: 'SFTP',
