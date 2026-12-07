@@ -9,7 +9,7 @@ export const StageSelection = z.discriminatedUnion('stage', [
   }),
   z.object({
     stage: z.literal('ALIMENTATION_ANIMALE'),
-    subStages: z.array(z.enum(['AMONT_USINE', 'AMONT_FOURNISSEUR']))
+    subStages: z.array(z.enum(['ELEVAGE', 'HORS_ELEVAGE']))
   }),
   z.object({
     stage: z.literal('ELEVAGE'),
@@ -81,8 +81,8 @@ export const StageLabels: Record<Stage, string> = {
 };
 
 export const SubStageLabels: Record<SubStage, string> = {
-  AMONT_USINE: 'Amont / Usine',
-  AMONT_FOURNISSEUR: 'Amont / Fournisseur',
+  ELEVAGE: 'Élevage',
+  HORS_ELEVAGE: 'Hors élevage',
   USINE_TRANSFORMATION: 'Usine de transformation',
   ENTREPOT: 'Entrepôt',
   COMMERCE_GROS_DETAIL: 'Commerce de gros ou de détail'

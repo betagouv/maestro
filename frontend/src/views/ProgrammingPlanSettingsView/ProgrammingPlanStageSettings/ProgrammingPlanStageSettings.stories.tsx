@@ -110,19 +110,19 @@ export const SearchSubStage: Story = {
       'Ajouter stade(s) de prélèvement'
     );
 
-    await userEvent.type(modal.getByLabelText('Rechercher un stade'), 'amont');
+    await userEvent.type(modal.getByLabelText('Rechercher un stade'), 'élevag');
 
     await expect(
       modal.queryByRole('checkbox', { name: 'Transformation (2)' })
     ).not.toBeInTheDocument();
 
     await userEvent.click(
-      await modal.findByRole('checkbox', { name: 'Amont / Fournisseur' })
+      await modal.findByRole('checkbox', { name: 'Hors élevage' })
     );
     await userEvent.click(modal.getByRole('button', { name: 'Enregistrer' }));
 
     await expect(args.onChange).toHaveBeenLastCalledWith([
-      { stage: 'ALIMENTATION_ANIMALE', subStages: ['AMONT_FOURNISSEUR'] }
+      { stage: 'ALIMENTATION_ANIMALE', subStages: ['HORS_ELEVAGE'] }
     ]);
   }
 };

@@ -23,8 +23,8 @@ describe('Stage referential', () => {
 
   test('should derive the sub-stages of every stage', () => {
     expect(subStagesOf('ALIMENTATION_ANIMALE')).toEqual([
-      'AMONT_USINE',
-      'AMONT_FOURNISSEUR'
+      'ELEVAGE',
+      'HORS_ELEVAGE'
     ]);
     expect(subStagesOf('TRANSFORMATION')).toEqual([
       'USINE_TRANSFORMATION',
@@ -93,12 +93,12 @@ describe('stage selection helpers', () => {
       stageSelectionLabels([
         {
           stage: 'ALIMENTATION_ANIMALE',
-          subStages: ['AMONT_USINE', 'AMONT_FOURNISSEUR']
+          subStages: ['ELEVAGE', 'HORS_ELEVAGE']
         },
         { stage: 'MISE_SUR_LE_MARCHE', subStages: [] }
       ])
     ).toEqual([
-      'Alimentation animale (Amont / Usine, Amont / Fournisseur)',
+      'Alimentation animale (Élevage, Hors élevage)',
       'Mise sur le marché'
     ]);
     expect(stageSelectionLabels(null)).toEqual([]);
