@@ -1,12 +1,7 @@
 import { z } from 'zod';
 import { DocumentKind } from '../Document/DocumentKind';
 import { Laboratory } from '../Laboratory/Laboratory';
-<<<<<<< HEAD
-import { SachaCommunicationMethod } from '../Laboratory/SachaCommunicationMethod';
 import { substanceKindValidator } from '../Substance/SubstanceKind';
-=======
-import { SubstanceKind } from '../Substance/SubstanceKind';
->>>>>>> ae1759c1 (feat(sacha): simplifie les échanges avec les laboratoires)
 import { AnalysisDaiId } from './AnalysisDai';
 import { DaiSentMethod } from './DaiSentMethod';
 

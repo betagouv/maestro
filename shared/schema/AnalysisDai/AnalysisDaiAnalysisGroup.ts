@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { DocumentKind } from '../Document/DocumentKind';
 import { Laboratory } from '../Laboratory/Laboratory';
-import { SachaCommunicationMethod } from '../Laboratory/SachaCommunicationMethod';
 import { substanceKindValidator } from '../Substance/SubstanceKind';
 import { AnalysisDaiId } from './AnalysisDai';
 import { DaiSentMethod } from './DaiSentMethod';

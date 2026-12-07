@@ -29,7 +29,6 @@ import type {
 } from 'maestro-shared/schema/AnalysisRai/AnalysisRai';
 import type { CompanyKind } from 'maestro-shared/schema/Company/CompanyKind';
 import type { DocumentKind } from 'maestro-shared/schema/Document/DocumentKind';
-import type { SachaCommunicationMethod } from 'maestro-shared/schema/Laboratory/SachaCommunicationMethod';
 import type { LocalPrescriptionSubstanceKindLaboratory } from 'maestro-shared/schema/LocalPrescription/LocalPrescriptionSubstanceKindLaboratory';
 import type {
   Matrix,
@@ -121,7 +120,7 @@ export interface AnalysisDai {
   id: Generated<AnalysisDaiId>;
   analysisId: string;
   state: AnalysisDaiState;
-  sentMethod: SachaCommunicationMethod | null;
+  sentMethod: DaiSentMethod | null;
   sentAt: Timestamp | null;
   message: string | null;
   edi: boolean | null;
