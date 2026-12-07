@@ -4,6 +4,7 @@ import { SampleItem } from 'maestro-shared/schema/Sample/SampleItem';
 import { analysisDaiRepository } from '../repositories/analysisDaiRepository';
 import { analysisRepository } from '../repositories/analysisRepository';
 import { executeTransaction } from '../repositories/kysely';
+import type { KyselyMaestro } from '../repositories/kysely.type';
 import { laboratoryRepository } from '../repositories/laboratoryRepository';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import sampleItemRepository from '../repositories/sampleItemRepository';
@@ -17,7 +18,8 @@ import { sendDAIWithEDI } from './ediSacha/sachaDAI';
 import { tchapService } from './tchapService';
 
 const processAnalysisDai = async (
-  dai: Pick<AnalysisDai, 'id' | 'analysisId'>
+  dai: Pick<AnalysisDai, 'id' | 'analysisId'>,
+  trx: KyselyMaestro
 ): Promise<DaiSentResult> => {
   const analysis = await analysisRepository.findUnique(dai.analysisId);
   if (
@@ -71,7 +73,14 @@ const processAnalysisDai = async (
   const subPlanNumber = subPlan?.subPlanNumber ?? '';
 
   if (subPlan?.withSacha && !laboratory.legacyDai) {
-    return sendDAIWithEDI(checkedSample, subPlan, sampleItem, laboratory, dai);
+    return sendDAIWithEDI(
+      checkedSample,
+      subPlan,
+      sampleItem,
+      laboratory,
+      dai,
+      trx
+    );
   }
   return sendDAIWithoutEDI(
     checkedSample,
@@ -103,7 +112,7 @@ const processPending = async (): Promise<void> => {
       const dai = dais[0];
 
       try {
-        const result = await processAnalysisDai(dai);
+        const result = await processAnalysisDai(dai, trx);
         await analysisDaiRepository.update(
           {
             id: dai.id,
