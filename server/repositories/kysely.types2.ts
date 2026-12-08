@@ -17,6 +17,7 @@ import type {
 import type { ResultKind } from 'maestro-shared/schema/Analysis/Residue/ResultKind';
 import type { AnalysisDaiId } from 'maestro-shared/schema/AnalysisDai/AnalysisDai';
 import type { AnalysisDaiState } from 'maestro-shared/schema/AnalysisDai/AnalysisDaiState';
+import type { DaiSentMethod } from 'maestro-shared/schema/AnalysisDai/DaiSentMethod';
 import type {
   AnalysisRaiId,
   AnalysisRaiSource,
@@ -24,7 +25,6 @@ import type {
 } from 'maestro-shared/schema/AnalysisRai/AnalysisRai';
 import type { CompanyKind } from 'maestro-shared/schema/Company/CompanyKind';
 import type { DocumentKind } from 'maestro-shared/schema/Document/DocumentKind';
-import type { SachaCommunicationMethod } from 'maestro-shared/schema/Laboratory/SachaCommunicationMethod';
 import type {
   Matrix,
   MatrixKind,
@@ -129,7 +129,7 @@ export interface AnalysisDai {
   id: Generated<AnalysisDaiId>;
   message: string | null;
   sent_at: Timestamp | null;
-  sent_method: SachaCommunicationMethod | null;
+  sent_method: DaiSentMethod | null;
   state: AnalysisDaiState;
 }
 
@@ -256,11 +256,7 @@ export interface Laboratories {
   name: string;
   postal_code: string;
   sacha_activated: Generated<boolean>;
-  sacha_communication_method: SachaCommunicationMethod | null;
-  sacha_gpg_email: string | null;
-  sacha_gpg_public_key: string | null;
   sacha_recipient_email: string | null;
-  sacha_sftp_login: string | null;
   sacha_sigle: string | null;
   short_name: LaboratoryShortName;
 }
@@ -631,6 +627,19 @@ export interface SachaContexts {
   sigle: SachaContextSigle;
 }
 
+export interface SachaOutgoingFile {
+  analysis_dai_id: string | null;
+  analysis_rai_id: string | null;
+  created_at: Generated<Timestamp>;
+  deposited_at: Timestamp | null;
+  document_id: string;
+  file_name: string;
+  file_type: string;
+  id: Generated<string>;
+  laboratory_id: string;
+  zip_name: string | null;
+}
+
 export interface SachaResidueMappings {
   label: SachaResidueId;
   ssd2_id: SSD2Id;
@@ -680,6 +689,7 @@ export interface Samples {
   compliance: string | null;
   context: string | null;
   created_at: Generated<Timestamp | null>;
+  dap_number: string;
   department: string | null;
   geolocation: Point | null;
   id: Generated<string>;
@@ -822,6 +832,7 @@ export interface DB {
   sacha_conf: SachaConf;
   sacha_context_commemoratifs: SachaContextCommemoratifs;
   sacha_contexts: SachaContexts;
+  sacha_outgoing_file: SachaOutgoingFile;
   sacha_residue_mappings: SachaResidueMappings;
   sample_documents: SampleDocuments;
   sample_item_status: SampleItemStatus;
