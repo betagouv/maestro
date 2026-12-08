@@ -171,7 +171,7 @@ const CompanySearch = ({
   );
 
   const handleInputChange = async (
-    _event: SyntheticEvent<Element, Event> | undefined,
+    _event: SyntheticEvent<Element, Event> | null,
     value: string
   ) => {
     setSearchQuery(value);
@@ -266,7 +266,7 @@ const CompanySearch = ({
               if (multi) {
                 newValue = [...selectedCompanies, value];
                 setSearchQuery('');
-                handleInputChange(undefined, '');
+                handleInputChange(null, '');
               } else {
                 newValue = [value];
               }
