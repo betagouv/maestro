@@ -25,7 +25,7 @@ import {
 import { localPrescriptionCommentsTable } from './localPrescriptionCommentRepository';
 import { localPrescriptionSubstanceKindsLaboratoriesTable } from './localPrescriptionSubstanceKindLaboratoryRepository';
 import { prescriptionsTable } from './prescriptionRepository';
-import { programmingPlansTable } from './programmingPlanRepository';
+import { programmingPlansTableView } from './programmingPlanRepository';
 import { programmingSubPlansTable } from './programmingSubPlanRepository';
 import { sampleStatusView, samplesTable } from './sampleRepository';
 
@@ -177,9 +177,9 @@ const findMany = async (
       `${prescriptionsTable}.programming_sub_plan_id`
     )
     .join(
-      programmingPlansTable,
+      programmingPlansTableView,
       `${programmingSubPlansTable}.programming_plan_id`,
-      `${programmingPlansTable}.id`
+      `${programmingPlansTableView}.id`
     )
     .modify((builder) => {
       if (findOptions.programmingPlanIds?.length) {

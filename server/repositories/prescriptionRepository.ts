@@ -23,7 +23,7 @@ import { knexInstance as db } from './db';
 import { kysely } from './kysely';
 import { type KyselyMaestro, toSqlArray } from './kysely.type';
 import { localPrescriptionSubstanceKindsLaboratoriesTable } from './localPrescriptionSubstanceKindLaboratoryRepository';
-import { programmingPlansTable } from './programmingPlanRepository';
+import { programmingPlansTableView } from './programmingPlanRepository';
 import { programmingSubPlansTable } from './programmingSubPlanRepository';
 import { userRepository } from './userRepository';
 
@@ -482,17 +482,17 @@ const buildFindQuery = (
       }
       if (findOptions.year || findOptions.programmingPlanDomainIds) {
         builder.join(
-          programmingPlansTable,
+          programmingPlansTableView,
           programmingPlanIdColumn,
-          `${programmingPlansTable}.id`
+          `${programmingPlansTableView}.id`
         );
       }
       if (findOptions.year) {
-        builder.where(`${programmingPlansTable}.year`, findOptions.year);
+        builder.where(`${programmingPlansTableView}.year`, findOptions.year);
       }
       if (findOptions.programmingPlanDomainIds) {
         builder.whereIn(
-          `${programmingPlansTable}.domain_id`,
+          `${programmingPlansTableView}.domain_id`,
           findOptions.programmingPlanDomainIds
         );
       }
