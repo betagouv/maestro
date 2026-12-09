@@ -2146,6 +2146,7 @@ describe('ProgrammingPlan router', () => {
       stages: [
         { stage: 'TRANSFORMATION', subStages: [] }
       ] satisfies SubPlanStages,
+      samples: [],
       stagesManaged: true,
       settingsCompleted: false,
       nationalCoordinators: [
@@ -2758,10 +2759,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('should fail if the user does not coordinate the plan', async () => {
-      await request(app)
+      const tested = await request(app)
         .post(subPlansRoute(inProgressPlan.id))
-        .use(tokenProvider(NationalCoordinator))
-        .expect(constants.HTTP_STATUS_FORBIDDEN);
+        .use(tokenProvider(NationalCoordinator));
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_FORBIDDEN
+      );
     });
 
     test('should fail if the campaign is launched', async () => {
@@ -2889,10 +2892,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('should fail if the user does not coordinate the plan', async () => {
-      await request(app)
+      const tested = await request(app)
         .delete(planRoute(deletablePlan.id))
-        .use(tokenProvider(NationalCoordinator))
-        .expect(constants.HTTP_STATUS_FORBIDDEN);
+        .use(tokenProvider(NationalCoordinator));
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_FORBIDDEN
+      );
     });
 
     test('should refuse to delete a plan carrying samples', async () => {
@@ -2984,10 +2989,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('should fail if the user does not coordinate the plan', async () => {
-      await request(app)
+      const tested = await request(app)
         .delete(subPlanRoute(deletablePlan.id, deletablePlan.subPlans[0].id))
-        .use(tokenProvider(NationalCoordinator))
-        .expect(constants.HTTP_STATUS_FORBIDDEN);
+        .use(tokenProvider(NationalCoordinator));
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_FORBIDDEN
+      );
     });
 
     test('should delete the sub-plan with its prescription and leave the plan with its other sub-plans', async () => {
