@@ -282,10 +282,13 @@ describe('Programming plan domain router', () => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date(`${sourceYear}-10-21T12:00:00Z`));
 
-      await request(app)
+      const tested = await request(app)
         .post(campaignRoute)
-        .use(tokenProvider(AdminBGIRFixture))
-        .expect(constants.HTTP_STATUS_CREATED);
+        .use(tokenProvider(AdminBGIRFixture));
+
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_CREATED
+      );
 
       const labelsOf = async (year: number) =>
         (
