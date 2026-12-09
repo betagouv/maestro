@@ -13,7 +13,7 @@ class DbManager {
 
   public constructor() {
     this.dbName = `maestro_test_${(Math.random() + 1).toString(36).substring(7)}`;
-    console.log(`Base de données de test: ${this.dbName}`);
+    console.info(`Base de données de test: ${this.dbName}`);
   }
 
   private async init(templateDbName: string): Promise<void> {

@@ -26,6 +26,8 @@ const devDefaultValue = <T extends ZodType>(
 const coerceBoolean = () =>
   z.enum(['true', 'false']).transform((b) => b === 'true');
 
+const logLevelValidator = z.enum(['DEBUG', 'INFO', 'WARNING', 'ERROR']);
+export type LogLevel = z.infer<typeof logLevelValidator>;
 const configValidator = z
   .object({
     APPLICATION_HOST: z.url().default('http://localhost:3000'),
@@ -44,6 +46,7 @@ const configValidator = z
     DATABASE_URL: z.string(),
     DATABASE_KYSELY_POOL_MAX: z.coerce.number().default(30),
     DATABASE_KNEX_POOL_MAX: z.coerce.number().default(10),
+    LOG_LEVEL: logLevelValidator.default('INFO'),
     MAIL_FROM: z.email().default('contact@maestro.beta.gouv.fr'),
     MAIL_SUPPORT: z.email().default('contact@maestro.beta.gouv.fr'),
     MAILER_PROVIDER: MailProvider.default('fake'),
@@ -96,7 +99,8 @@ const configValidator = z
     return {
       application: {
         host: c.APPLICATION_HOST,
-        checkLaboratoryEmailsEnabled: c.CHECK_LABORATORY_EMAILS_ENABLED
+        checkLaboratoryEmailsEnabled: c.CHECK_LABORATORY_EMAILS_ENABLED,
+        logLevel: c.LOG_LEVEL
       },
       environment: c.NODE_ENV,
       serverPort: c.API_PORT,

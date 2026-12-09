@@ -57,7 +57,7 @@ const searchBadLMR = async () => {
         ];
 
         if (lmrs.length > 1) {
-          console.log(
+          console.info(
             // @ts-expect-error ssd2Id
             ` - ${label} (${matrix}) - ${SSD2Referential[ref].name} (${ref})`
           );
@@ -65,7 +65,7 @@ const searchBadLMR = async () => {
           byReference[ref]
             .filter((s) => !!s.lmr)
             .forEach((s) => {
-              console.log(
+              console.info(
                 `    - https://app.maestro.beta.gouv.fr/prelevements/${s.sampleId} | ${s.lmr} | ${formatWithTz(s.createdAt ?? new Date(), 'dd/MM/yyyy HH:mm')} | ${s.name}`
               );
             });

@@ -9,7 +9,7 @@ export default function RandomSeed(options?: RandomSeedPluginOptions) {
     name: 'random-seed',
     apply: (_, { mode }) => mode === 'test',
     config: () => {
-      console.log(`Test seed: \x1b[1m\x1b[36m${seed}\x1b[0m`);
+      console.info(`Test seed: \x1b[1m\x1b[36m${seed}\x1b[0m`);
       return {
         define: {
           __SEED__: JSON.stringify(seed)

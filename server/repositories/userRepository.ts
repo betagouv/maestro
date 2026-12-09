@@ -39,7 +39,7 @@ export const UserCompanies = () => db<UserCompany>(userCompaniesTable);
 const findUnique = async (
   userId: string
 ): Promise<(UserRefined & { loggedSecrets: string[] }) | undefined> => {
-  console.log('Get User with id', userId);
+  console.info('Get User with id', userId);
 
   return kysely
     .selectFrom('users')
@@ -53,7 +53,7 @@ const findUnique = async (
 };
 
 const findOne = async (email: string): Promise<UserRefined | undefined> => {
-  console.log('Find user with email', email.toLowerCase());
+  console.info('Find user with email', email.toLowerCase());
   return kysely
     .selectFrom('users')
     .selectAll()
@@ -119,7 +119,7 @@ type FindManyOptions = Omit<FindUserOptions, 'disabled'> & {
 const findMany = async (
   findOptions: FindManyOptions
 ): Promise<UserListItem[]> => {
-  console.log('Find users', findOptions);
+  console.info('Find users', findOptions);
 
   if (findOptions.ids?.length === 0) {
     return [];
@@ -229,7 +229,7 @@ const findMany = async (
     }
   }
 
-  console.log('Executing user findMany query:', query.compile().sql);
+  console.debug('Executing user findMany query:', query.compile().sql);
 
   const users = (await query.execute()) as unknown as UserListItem[];
   return users.map((u) => UserListItem.parse(u));

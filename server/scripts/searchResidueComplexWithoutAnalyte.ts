@@ -29,7 +29,7 @@ const searchResidueComplexWithoutAnalyte = async () => {
       .execute();
 
     if (!analytes.length) {
-      console.log(
+      console.info(
         `https://app.maestro.beta.gouv.fr/prelevements/${residue.sampleId} \n`
       );
     }

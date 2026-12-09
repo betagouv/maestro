@@ -46,7 +46,7 @@ export const seed = async () => {
 
   const companies = await Companies();
 
-  console.log('samples', validatedProgrammingPlan, sampler);
+  console.info('samples', validatedProgrammingPlan, sampler);
 
   if (!validatedProgrammingPlan || !sampler) {
     return;

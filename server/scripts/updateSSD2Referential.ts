@@ -120,7 +120,7 @@ export const parseSSD2Workbook = async (
 };
 
 const updateSSD2Referential = async () => {
-  console.log('Updating SSD2…');
+  console.info('Updating SSD2…');
   const { newRows, rowsWithAnalytes } =
     await parseSSD2Workbook('../PARAM.xlsx');
   updateReferentialFile(newRows);

@@ -52,7 +52,7 @@ export const documentsRouter = {
       };
     },
     post: async ({ body: documentToCreate, user }) => {
-      console.log('Create resource document', documentToCreate);
+      console.info('Create resource document', documentToCreate);
 
       const document: DocumentChecked = {
         ...documentToCreate,
@@ -168,7 +168,7 @@ export const documentsRouter = {
     delete: async ({ user, userRole }, { documentId }) => {
       await getAndCheckResourceDocument(documentId, user, userRole);
 
-      console.log('Delete resource document', documentId);
+      console.info('Delete resource document', documentId);
 
       await documentService.deleteDocument(documentId);
       return { status: HttpStatus.NO_CONTENT };
@@ -176,7 +176,7 @@ export const documentsRouter = {
   },
   '/documents/resources/:documentId/download': {
     get: async ({ user, userRole }, { documentId }, { setHeader }) => {
-      console.log('Redirect to download resource document', documentId);
+      console.info('Redirect to download resource document', documentId);
 
       const document = await getAndCheckResourceDocument(
         documentId,

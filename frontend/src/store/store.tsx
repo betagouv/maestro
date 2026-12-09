@@ -35,7 +35,6 @@ export type AppState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 export const appLogout = () => async (dispatch: AppDispatch) => {
-  console.log('logout');
   dispatch(authSlice.actions.signoutUser());
   dispatch(api.util.invalidateTags([...tagTypes]));
   dispatch(prescriptionsSlice.actions.reset());
