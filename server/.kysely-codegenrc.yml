@@ -53,6 +53,7 @@ overrides:
     programming_plan_fields.id: Generated<ProgrammingPlanFieldId>
     programming_plan_fields.field_id: SpecificDataFieldId
     programming_plans_raw.domain_id: ProgrammingPlanDomainId
+    programming_plans_raw.id: Generated<ProgrammingPlanId>
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier
     # /!\ DANGER /!\
