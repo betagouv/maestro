@@ -88,7 +88,7 @@ import prescriptionRepository, {
 import programmingPlanRepository, {
   type ProgrammingPlanDBChecked,
   ProgrammingPlanLocalStatusOld,
-  ProgrammingPlansOld
+  ProgrammingPlansRawOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import {
@@ -352,12 +352,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('should hide a validated plan from samplers until its campaign is launched', async () => {
-      const initial = await ProgrammingPlansOld()
+      const initial = await ProgrammingPlansRawOld()
         .where({ id: PPVValidatedProgrammingPlanFixture.id })
         .first();
 
       try {
-        await ProgrammingPlansOld()
+        await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({ launchedAt: null, launchedBy: null });
 
@@ -391,7 +391,7 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(AdminBGIRFixture))
           .expect(constants.HTTP_STATUS_OK);
 
-        const launched = await ProgrammingPlansOld()
+        const launched = await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .first();
         expect(launched?.launchedAt).not.toBeNull();
@@ -413,12 +413,12 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(AdminBGIRFixture))
           .expect(constants.HTTP_STATUS_OK);
 
-        const relaunched = await ProgrammingPlansOld()
+        const relaunched = await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .first();
         expect(relaunched?.launchedAt).toEqual(launched?.launchedAt);
       } finally {
-        await ProgrammingPlansOld()
+        await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({
             launchedAt: initial?.launchedAt ?? null,
@@ -428,12 +428,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('launching a campaign notifies the coordinators and the samplers of the validated scopes', async () => {
-      const initial = await ProgrammingPlansOld()
+      const initial = await ProgrammingPlansRawOld()
         .where({ id: PPVValidatedProgrammingPlanFixture.id })
         .first();
 
       try {
-        await ProgrammingPlansOld()
+        await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({ launchedAt: null, launchedBy: null });
         mockSendNotification.mockClear();
@@ -487,7 +487,7 @@ describe('ProgrammingPlan router', () => {
 
         expect(mockSendNotification).not.toHaveBeenCalled();
       } finally {
-        await ProgrammingPlansOld()
+        await ProgrammingPlansRawOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({
             launchedAt: initial?.launchedAt ?? null,
@@ -948,7 +948,7 @@ describe('ProgrammingPlan router', () => {
         )
       );
       await expect(
-        ProgrammingPlansOld()
+        ProgrammingPlansRawOld()
           .where('id', PPVValidatedProgrammingPlanFixture.id)
           .first()
       ).resolves.toMatchObject({
@@ -961,7 +961,7 @@ describe('ProgrammingPlan router', () => {
       await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVValidatedProgrammingPlanFixture.id)
         .update({ status: 'Validated' });
-      await ProgrammingPlansOld()
+      await ProgrammingPlansRawOld()
         .where('id', PPVValidatedProgrammingPlanFixture.id)
         .update({ closedAt: null, closedBy: null });
     });
@@ -1224,7 +1224,7 @@ describe('ProgrammingPlan router', () => {
       ).resolves.toMatchObject({ status: 'Validated' });
 
       // Cleanup
-      await ProgrammingPlansOld().where({ id: departmentalPlanId }).delete();
+      await ProgrammingPlansRawOld().where({ id: departmentalPlanId }).delete();
     });
   });
 

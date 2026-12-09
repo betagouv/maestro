@@ -27,7 +27,7 @@ import { Prescriptions } from '../../repositories/prescriptionRepository';
 import {
   formatProgrammingPlan,
   ProgrammingPlanLocalStatusOld,
-  ProgrammingPlansOld
+  ProgrammingPlansRawOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -117,7 +117,7 @@ describe('Prescriptions router', () => {
         departmentalDomain
       ])
       .execute();
-    await ProgrammingPlansOld().insert(
+    await ProgrammingPlansRawOld().insert(
       [
         programmingPlanSubmitted,
         programmingPlanInProgress,
@@ -178,7 +178,7 @@ describe('Prescriptions router', () => {
         inProgressControlPrescription.id,
         inProgressSurveillancePrescription.id
       ]);
-    await ProgrammingPlansOld()
+    await ProgrammingPlansRawOld()
       .delete()
       .where('id', 'in', [
         programmingPlanInProgress.id,

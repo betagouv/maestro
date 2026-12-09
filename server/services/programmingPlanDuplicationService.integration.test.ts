@@ -43,7 +43,7 @@ const samples: ProgrammingPlanSampleSetting[] = [
 
 const findOwnSettings = (id: ProgrammingSubPlanId) =>
   kysely
-    .selectFrom('programmingSubPlansRaw')
+    .selectFrom('programmingSubPlans')
     .select(ProgrammingPlanSettings.keyof().options)
     .where('id', '=', id)
     .executeTakeFirstOrThrow();

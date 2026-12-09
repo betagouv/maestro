@@ -28,7 +28,7 @@ import {
 import z from 'zod';
 import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
-import { executeTransaction, newKysely2 } from './kysely';
+import { newKysely2 } from './kysely';
 import type {
   ProgrammingPlanLocalStatus,
   ProgrammingPlansRaw,
@@ -88,9 +88,13 @@ type ProgrammingPlanRow = ProgrammingPlanDbo & {
   subPlans: Pick<ProgrammingSubPlan, 'subPlanNumber' | 'stages'>[];
 };
 
-export const ProgrammingPlansOld = (transaction = db) =>
+export const ProgrammingPlansRawOld = (transaction = db) =>
   transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
     programmingPlansTableRaw
+  );
+export const ProgrammingPlansViewOld = (transaction = db) =>
+  transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
+    programmingPlansTableView
   );
 export const ProgrammingPlanLocalStatusOld = (transaction = db) =>
   transaction<ProgrammingPlanLocalStatusDbo>(programmingPlanLocalStatusTable);
@@ -171,7 +175,7 @@ const needsResendExpression = `(
 const localStatusJsonObject = `json_build_object('status', ${programmingPlanLocalStatusTable}.status, 'region', ${programmingPlanLocalStatusTable}.region, 'department', ${programmingPlanLocalStatusTable}.department, 'sentAt', ${programmingPlanLocalStatusTable}.sent_at, 'lastSentAt', ${programmingPlanLocalStatusTable}.last_sent_at, 'lastModifiedAt', ${programmingPlanLocalStatusTable}.last_modified_at, 'hasPendingChange', ${hasPendingChangeExpression}, 'needsResend', ${needsResendExpression})`;
 
 const ProgrammingPlanQuery = () =>
-  ProgrammingPlansOld()
+  ProgrammingPlansViewOld()
     .select(`${programmingPlansTableView}.*`)
     .select(
       db.raw(
@@ -433,7 +437,7 @@ const update = async (
   programmingPlan: ProgrammingPlanDBChecked
 ): Promise<void> => {
   console.info('Update programming plan with id', programmingPlan.id);
-  await ProgrammingPlansOld()
+  await ProgrammingPlansRawOld()
     .where({ id: programmingPlan.id })
     .update(formatProgrammingPlan(programmingPlan));
 };
@@ -443,7 +447,7 @@ const launch = async (
   launchedBy: string
 ): Promise<void> => {
   console.info('Launch programming plans', programmingPlanIds);
-  await ProgrammingPlansOld()
+  await ProgrammingPlansRawOld()
     .whereIn('id', programmingPlanIds)
     .whereNull('launchedAt')
     .update({ launchedAt: new Date(), launchedBy });

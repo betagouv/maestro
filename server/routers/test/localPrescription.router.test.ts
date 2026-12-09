@@ -75,7 +75,7 @@ import {
   formatProgrammingPlan,
   type ProgrammingPlanDBChecked,
   ProgrammingPlanLocalStatusOld,
-  ProgrammingPlansOld
+  ProgrammingPlansRawOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -256,7 +256,7 @@ describe('Local prescriptions router', () => {
           .select('id')
           .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
       );
-    await ProgrammingPlansOld()
+    await ProgrammingPlansRawOld()
       .delete()
       .where('id', 'in', [PPVSubmittedProgrammingPlanFixture.id]);
     await Samples().delete().where('id', sample.id);
@@ -1287,7 +1287,7 @@ describe('Local prescriptions router', () => {
     const insertPlanWithStatus = async (
       plan: ReturnType<typeof genProgrammingPlanDB>
     ) => {
-      await ProgrammingPlansOld().insert(formatProgrammingPlan(plan));
+      await ProgrammingPlansRawOld().insert(formatProgrammingPlan(plan));
       await ProgrammingPlanLocalStatusOld().insert([
         {
           ...plan.nationalStatus,
@@ -1358,7 +1358,7 @@ describe('Local prescriptions router', () => {
           slaughterhousePrescription.id,
           slaughterhousePrescriptionClosed.id
         ]);
-      await ProgrammingPlansOld()
+      await ProgrammingPlansRawOld()
         .delete()
         .whereIn('id', [
           programmingPlanSlaughterhouse.id,
