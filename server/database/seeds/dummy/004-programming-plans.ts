@@ -4,9 +4,9 @@ import { ProgrammingPlanDomainFixtures } from 'maestro-shared/test/programmingPl
 import { kysely } from '../../../repositories/kysely';
 import {
   formatProgrammingPlan,
-  ProgrammingPlanLocalStatus,
+  ProgrammingPlanLocalStatusOld,
   ProgrammingPlanNationalCoordinators,
-  ProgrammingPlans
+  ProgrammingPlansOld
 } from '../../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../../repositories/programmingSubPlanRepository';
@@ -53,7 +53,7 @@ export const seed = async () => {
     return;
   }
 
-  await ProgrammingPlans().insert(
+  await ProgrammingPlansOld().insert(
     plans.map((plan) => ({
       ...formatProgrammingPlan(plan),
       ...(plan.nationalStatus.status === 'InProgress'
@@ -62,7 +62,7 @@ export const seed = async () => {
     }))
   );
 
-  await ProgrammingPlanLocalStatus().insert(
+  await ProgrammingPlanLocalStatusOld().insert(
     plans.map((plan) => ({
       programmingPlanId: plan.id,
       region: 'None' as const,
@@ -85,7 +85,7 @@ export const seed = async () => {
     }))
   );
 
-  await ProgrammingPlanLocalStatus().insert(
+  await ProgrammingPlanLocalStatusOld().insert(
     plans.flatMap((plan) =>
       plan.regionalStatus.map((regionalStatus) => ({
         programmingPlanId: plan.id,
@@ -109,7 +109,7 @@ export const seed = async () => {
     )
   );
 
-  await ProgrammingPlanLocalStatus().insert(
+  await ProgrammingPlanLocalStatusOld().insert(
     plans.flatMap((plan) =>
       plan.departmentalStatus?.map((departmentalStatus) => ({
         programmingPlanId: plan.id,

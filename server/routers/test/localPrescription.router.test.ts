@@ -74,8 +74,8 @@ import { Prescriptions } from '../../repositories/prescriptionRepository';
 import {
   formatProgrammingPlan,
   type ProgrammingPlanDBChecked,
-  ProgrammingPlanLocalStatus,
-  ProgrammingPlans
+  ProgrammingPlanLocalStatusOld,
+  ProgrammingPlansOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -256,7 +256,7 @@ describe('Local prescriptions router', () => {
           .select('id')
           .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
       );
-    await ProgrammingPlans()
+    await ProgrammingPlansOld()
       .delete()
       .where('id', 'in', [PPVSubmittedProgrammingPlanFixture.id]);
     await Samples().delete().where('id', sample.id);
@@ -1287,8 +1287,8 @@ describe('Local prescriptions router', () => {
     const insertPlanWithStatus = async (
       plan: ReturnType<typeof genProgrammingPlanDB>
     ) => {
-      await ProgrammingPlans().insert(formatProgrammingPlan(plan));
-      await ProgrammingPlanLocalStatus().insert([
+      await ProgrammingPlansOld().insert(formatProgrammingPlan(plan));
+      await ProgrammingPlanLocalStatusOld().insert([
         {
           ...plan.nationalStatus,
           programmingPlanId: plan.id,
@@ -1358,7 +1358,7 @@ describe('Local prescriptions router', () => {
           slaughterhousePrescription.id,
           slaughterhousePrescriptionClosed.id
         ]);
-      await ProgrammingPlans()
+      await ProgrammingPlansOld()
         .delete()
         .whereIn('id', [
           programmingPlanSlaughterhouse.id,
@@ -3221,14 +3221,14 @@ describe('Local prescriptions router', () => {
       );
 
       const nationalStatusRow = () =>
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region: 'None',
             department: 'None'
           })
           .first();
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({ programmingPlanId: PPVSubmittedProgrammingPlanFixture.id })
         .update({ lastModifiedAt: new Date('2020-01-01') });
 
@@ -3291,7 +3291,7 @@ describe('Local prescriptions router', () => {
         new Date().getFullYear()
       );
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region,

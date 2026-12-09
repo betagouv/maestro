@@ -28,7 +28,7 @@ import { LocalPrescriptionSubstanceKindsLaboratories } from '../../../repositori
 import prescriptionRepository, {
   Prescriptions
 } from '../../../repositories/prescriptionRepository';
-import { ProgrammingPlans } from '../../../repositories/programmingPlanRepository';
+import { ProgrammingPlansOld } from '../../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../../repositories/programmingSubPlanRepository';
 
@@ -411,7 +411,7 @@ export const ppvStageValuesBySubPlanId = new Map<
 );
 
 export const seed = async () => {
-  const validatedProgrammingPlan = await ProgrammingPlans()
+  const validatedProgrammingPlan = await ProgrammingPlansOld()
     .where({ id: PPVValidatedProgrammingPlanFixture.id })
     .first();
 
