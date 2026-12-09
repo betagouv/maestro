@@ -206,20 +206,23 @@ const findUnique = async (
   id: string
 ): Promise<ProgrammingPlanDBChecked | undefined> => {
   console.info('Find programming plan', id);
-  const plan: { id: ProgrammingPlanId } = await ProgrammingPlanQuery()
+  const plan: { id: ProgrammingPlanId } | null = await ProgrammingPlanQuery()
     .where({ id })
     .first();
 
-  const resultSamples: { samples: ProgrammingPlanSampleSetting[] | null } =
-    await newKysely2
-      .selectFrom('programming_plans')
-      .select('samples')
-      .where('programming_plans.id', '=', plan.id)
-      .executeTakeFirstOrThrow();
-  return parseProgrammingPlan({
-    ...(plan as any),
-    samples: resultSamples.samples ?? []
-  });
+  if (plan) {
+    const resultSamples: { samples: ProgrammingPlanSampleSetting[] | null } =
+      await newKysely2
+        .selectFrom('programming_plans')
+        .select('samples')
+        .where('programming_plans.id', '=', plan.id)
+        .executeTakeFirstOrThrow();
+    return parseProgrammingPlan({
+      ...(plan as any),
+      samples: resultSamples.samples ?? []
+    });
+  }
+  return undefined;
 };
 
 const whereDepartmentOrRegionalDistribution = (
@@ -318,15 +321,18 @@ const findMany = async (
         );
       }
     });
-  const samples = await newKysely2
-    .selectFrom('programming_plans')
-    .select(['samples', 'id'])
-    .where(
-      'programming_plans.id',
-      'in',
-      plans.map(({ id }) => id)
-    )
-    .execute();
+  const samples =
+    plans.length > 0
+      ? await newKysely2
+          .selectFrom('programming_plans')
+          .select(['samples', 'id'])
+          .where(
+            'programming_plans.id',
+            'in',
+            plans.map(({ id }) => id)
+          )
+          .execute()
+      : [];
   const samplesByPlanId = samples.reduce(
     (acc, planWithSampleAndId) => {
       if (planWithSampleAndId.id !== null) {
