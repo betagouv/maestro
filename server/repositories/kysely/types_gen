@@ -359,7 +359,7 @@ export interface ProgrammingPlans {
   delegated: boolean | null;
   delegated_managed: boolean | null;
   domain_id: ProgrammingPlanDomainId;
-  id: string | null;
+  id: ProgrammingPlanId;
   launched_at: Timestamp | null;
   launched_by: string | null;
   matrices: SubPlanMatrices | null;

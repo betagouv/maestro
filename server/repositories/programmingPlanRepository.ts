@@ -12,19 +12,18 @@ import { hasSentOnward } from 'maestro-shared/schema/ProgrammingPlan/Programming
 import type { ProgrammingPlanDomain } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingPlanLocalStatus as ProgrammingPlanLocalStatusType } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanLocalStatus';
+import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import {
   emptyProgrammingPlanSettings,
   ProgrammingPlanSettings
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSettings';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
-import {
-  ProgrammingPlanChecked,
-  ProgrammingPlanSort
-} from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
+import { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import {
   PPVSubPlanNumberPrefix,
   type ProgrammingSubPlan
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
+import type { PartialRecord } from 'maestro-shared/utils/typescript';
 import z from 'zod';
 import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
@@ -110,14 +109,14 @@ const hasPendingChangeExpression = `(
         select 1 from prescription_changes pc
         join prescriptions p on p.id = pc.prescription_id
         join programming_sub_plans_raw sp on sp.id = p.programming_sub_plan_id
-        where sp.programming_plan_id = ${programmingPlansTableView}.id
+        where sp.programming_plan_id = ${programmingPlansTableRaw}.id
           and pc.diffused_at is null
       )
       or exists (
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTableView}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'National'
           and lpc.diffused_at is null
       )
@@ -126,7 +125,7 @@ const hasPendingChangeExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTableView}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'Regional'
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.diffused_at is null
@@ -136,7 +135,7 @@ const hasPendingChangeExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTableView}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'Departmental'
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.department = ${programmingPlanLocalStatusTable}.department
@@ -153,7 +152,7 @@ const needsResendExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTableView}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.diffused_at is not null
           and lpc.diffused_at > coalesce(${programmingPlanLocalStatusTable}.last_sent_at, ${programmingPlanLocalStatusTable}.sent_at)
@@ -163,7 +162,7 @@ const needsResendExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTableView}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.department = ${programmingPlanLocalStatusTable}.department
           and lpc.diffused_at is not null
@@ -175,8 +174,8 @@ const needsResendExpression = `(
 const localStatusJsonObject = `json_build_object('status', ${programmingPlanLocalStatusTable}.status, 'region', ${programmingPlanLocalStatusTable}.region, 'department', ${programmingPlanLocalStatusTable}.department, 'sentAt', ${programmingPlanLocalStatusTable}.sent_at, 'lastSentAt', ${programmingPlanLocalStatusTable}.last_sent_at, 'lastModifiedAt', ${programmingPlanLocalStatusTable}.last_modified_at, 'hasPendingChange', ${hasPendingChangeExpression}, 'needsResend', ${needsResendExpression})`;
 
 const ProgrammingPlanQuery = () =>
-  ProgrammingPlansViewOld()
-    .select(`${programmingPlansTableView}.*`)
+  ProgrammingPlansRawOld()
+    .select(`${programmingPlansTableRaw}.*`)
     .select(
       db.raw(
         `coalesce(array_agg(${localStatusJsonObject}) filter (where ${programmingPlanLocalStatusTable}.region = 'None'), '{}') as "national_status"`
@@ -188,27 +187,37 @@ const ProgrammingPlanQuery = () =>
         `coalesce(array_agg(${localStatusJsonObject} order by ${programmingPlanLocalStatusTable}.region, ${programmingPlanLocalStatusTable}.department) filter (where ${programmingPlanLocalStatusTable}.department != 'None'), '{}') as "departmental_status"`
       ),
       db.raw(
-        `(SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', u.email) ORDER BY coalesce(u.name, u.email), u.id), '[]'::json) FROM ${programmingPlanNationalCoordinatorsTable} ppnc JOIN users u ON u.id = ppnc.user_id WHERE ppnc.programming_plan_id = ${programmingPlansTableView}.id) as "national_coordinators"`
+        `(SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', u.email) ORDER BY coalesce(u.name, u.email), u.id), '[]'::json) FROM ${programmingPlanNationalCoordinatorsTable} ppnc JOIN users u ON u.id = ppnc.user_id WHERE ppnc.programming_plan_id = ${programmingPlansTableRaw}.id) as "national_coordinators"`
       ),
       db.raw(
-        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'samples', sp.samples, 'samplesManaged', sp.samples_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTableView}.id) as "sub_plans"`
+        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'samples', sp.samples, 'samplesManaged', sp.samples_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTableRaw}.id) as "sub_plans"`
       )
     )
     .join(
       programmingPlanLocalStatusTable,
-      `${programmingPlansTableView}.id`,
+      `${programmingPlansTableRaw}.id`,
       `${programmingPlanLocalStatusTable}.programming_plan_id`
     )
-    .groupBy(`${programmingPlansTableView}.id`);
+    .groupBy(`${programmingPlansTableRaw}.id`);
 
 const findUnique = async (
   id: string
 ): Promise<ProgrammingPlanDBChecked | undefined> => {
   console.info('Find programming plan', id);
-  return ProgrammingPlanQuery()
+  const plan: { id: ProgrammingPlanId } = await ProgrammingPlanQuery()
     .where({ id })
-    .first()
-    .then((_) => _ && parseProgrammingPlan(_));
+    .first();
+
+  const resultSamples: { samples: ProgrammingPlanSampleSetting[] | null } =
+    await newKysely2
+      .selectFrom('programming_plans')
+      .select('samples')
+      .where('programming_plans.id', '=', plan.id)
+      .executeTakeFirstOrThrow();
+  return parseProgrammingPlan({
+    ...(plan as any),
+    samples: resultSamples.samples ?? []
+  });
 };
 
 const whereDepartmentOrRegionalDistribution = (
@@ -221,7 +230,7 @@ const whereDepartmentOrRegionalDistribution = (
       .orWhere((regional) =>
         regional
           .whereRaw(
-            `exists (select 1 from ${programmingSubPlansTable} sp where sp.programming_plan_id = ${programmingPlansTableView}.id and sp.sub_plan_number like '${PPVSubPlanNumberPrefix}%')`
+            `exists (select 1 from ${programmingSubPlansTable} sp where sp.programming_plan_id = ${programmingPlansTableRaw}.id and sp.sub_plan_number like '${PPVSubPlanNumberPrefix}%')`
           )
           .where(`${programmingPlanLocalStatusTable}.department`, 'None')
       )
@@ -231,7 +240,7 @@ const findMany = async (
   findOptions: FindProgrammingPlanOptions
 ): Promise<ProgrammingPlanChecked[]> => {
   console.info('Find programming plans', omitBy(findOptions, isNil));
-  return ProgrammingPlanQuery()
+  const plans: { id: ProgrammingPlanId }[] = await ProgrammingPlanQuery()
     .where(
       omitBy(
         omit(
@@ -249,7 +258,7 @@ const findMany = async (
     )
     .modify((builder) => {
       if (findOptions.launchedOnly) {
-        builder.whereNotNull(`${programmingPlansTableView}.launched_at`);
+        builder.whereNotNull(`${programmingPlansTableRaw}.launched_at`);
       }
       if (isArray(findOptions.ids)) {
         builder.whereIn('id', findOptions.ids);
@@ -259,7 +268,7 @@ const findMany = async (
           db(programmingSubPlansTable)
             .whereIn(`${programmingSubPlansTable}.id`, findOptions.subPlanIds)
             .whereRaw(
-              `${programmingSubPlansTable}.programming_plan_id = ${programmingPlansTableView}.id`
+              `${programmingSubPlansTable}.programming_plan_id = ${programmingPlansTableRaw}.id`
             )
         );
       }
@@ -288,7 +297,7 @@ const findMany = async (
         builder.whereExists(
           db(programmingPlanLocalStatusTable)
             .whereRaw(
-              `${programmingPlanLocalStatusTable}.programming_plan_id = ${programmingPlansTableView}.id`
+              `${programmingPlanLocalStatusTable}.programming_plan_id = ${programmingPlansTableRaw}.id`
             )
             .modify((qb3) => {
               if (findOptions.region) {
@@ -306,12 +315,32 @@ const findMany = async (
             })
         );
       }
+    });
+  const samples = await newKysely2
+    .selectFrom('programming_plans')
+    .select(['samples', 'id'])
+    .where(
+      'programming_plans.id',
+      'in',
+      plans.map(({ id }) => id)
+    )
+    .execute();
+  const samplesByPlanId = samples.reduce(
+    (acc, planWithSampleAndId) => {
+      if (planWithSampleAndId.id !== null) {
+        acc[planWithSampleAndId.id] = planWithSampleAndId.samples ?? [];
+      }
+
+      return acc;
+    },
+    {} as PartialRecord<ProgrammingPlanId, ProgrammingPlanSampleSetting[]>
+  );
+  return plans.map((plan) =>
+    parseProgrammingPlan({
+      ...(plan as any),
+      samples: samplesByPlanId[plan.id] ?? []
     })
-    .then((programmingPlans) =>
-      [...programmingPlans].sort(ProgrammingPlanSort).map((_: any) => {
-        return parseProgrammingPlan(_);
-      })
-    );
+  );
 };
 
 const insert = async (
