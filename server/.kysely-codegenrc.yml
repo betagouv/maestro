@@ -64,6 +64,7 @@ overrides:
     programming_plans_raw.mono_substances: SSD2Id[] | null
     programming_plans_raw.multi_substances: SSD2Id[] | null
     programming_plans_raw.sample_procedure: SampleProcedure | null
+    programming_plans.id: ProgrammingPlanId
     programming_plans.domain_id: ProgrammingPlanDomainId
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier

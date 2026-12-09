@@ -693,8 +693,11 @@ describe('Sample router', () => {
       const res = await request(app)
         .put(`${testRoute(Sample11Fixture.id)}`)
         .send({ ...Sample11Fixture, step: 'DraftItems', items: [] })
-        .use(tokenProvider(Sampler1Fixture))
-        .expect(constants.HTTP_STATUS_OK);
+        .use(tokenProvider(Sampler1Fixture));
+
+      expect(res.statusCode, JSON.stringify(res.body)).toBe(
+        constants.HTTP_STATUS_OK
+      );
 
       const expectedItems = [
         {
@@ -916,7 +919,7 @@ describe('Sample router', () => {
         .expect(constants.HTTP_STATUS_BAD_REQUEST);
     });
 
-    test.only('should update the sample send date when sending the sample', async () => {
+    test('should update the sample send date when sending the sample', async () => {
       const successRequestTest = async (user: UserRefined) => {
         await Samples()
           .where({
