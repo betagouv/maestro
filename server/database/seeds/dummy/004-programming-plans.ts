@@ -6,7 +6,7 @@ import {
   formatProgrammingPlan,
   ProgrammingPlanLocalStatusOld,
   ProgrammingPlanNationalCoordinators,
-  ProgrammingPlansOld
+  ProgrammingPlansRawOld
 } from '../../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../../repositories/programmingSubPlanRepository';
@@ -53,7 +53,7 @@ export const seed = async () => {
     return;
   }
 
-  await ProgrammingPlansOld().insert(
+  await ProgrammingPlansRawOld().insert(
     plans.map((plan) => ({
       ...formatProgrammingPlan(plan),
       ...(plan.nationalStatus.status === 'InProgress'

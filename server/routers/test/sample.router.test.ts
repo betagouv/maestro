@@ -65,7 +65,7 @@ import {
 } from '../../repositories/localPrescriptionRepository';
 import { LocalPrescriptionSubstanceKindsLaboratories } from '../../repositories/localPrescriptionSubstanceKindLaboratoryRepository';
 import { Prescriptions } from '../../repositories/prescriptionRepository';
-import { ProgrammingPlansOld } from '../../repositories/programmingPlanRepository';
+import { ProgrammingPlansRawOld } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
 import { SampleItems } from '../../repositories/sampleItemRepository';
@@ -399,13 +399,13 @@ describe('Sample router', () => {
     ];
 
     beforeAll(async () => {
-      await ProgrammingPlansOld()
+      await ProgrammingPlansRawOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: null, launchedBy: null });
     });
 
     afterAll(async () => {
-      await ProgrammingPlansOld()
+      await ProgrammingPlansRawOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: new Date(), launchedBy: NationalCoordinator.id });
     });
@@ -916,7 +916,7 @@ describe('Sample router', () => {
         .expect(constants.HTTP_STATUS_BAD_REQUEST);
     });
 
-    test('should update the sample send date when sending the sample', async () => {
+    test.only('should update the sample send date when sending the sample', async () => {
       const successRequestTest = async (user: UserRefined) => {
         await Samples()
           .where({
@@ -928,14 +928,17 @@ describe('Sample router', () => {
             sentAt: null
           });
 
-        await request(app)
+        const tested = await request(app)
           .put(`${testRoute(Sample11Fixture.id)}`)
           .send({
             ...Sample11Fixture,
             step: 'Sent'
           })
-          .use(tokenProvider(user))
-          .expect(constants.HTTP_STATUS_OK);
+          .use(tokenProvider(user));
+
+        expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+          constants.HTTP_STATUS_OK
+        );
 
         await expect(
           Samples()

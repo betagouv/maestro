@@ -5,7 +5,7 @@ import {
   type ProgrammingPlanDBChecked,
   ProgrammingPlanLocalStatusOld,
   ProgrammingPlanNationalCoordinators,
-  ProgrammingPlansOld
+  ProgrammingPlansRawOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -40,7 +40,7 @@ export const seed = async (): Promise<void> => {
     DAOAValidatedProgrammingPlanFixtureDB,
     DAOAInProgressProgrammingPlanFixtureDB
   ];
-  await ProgrammingPlansOld().insert(
+  await ProgrammingPlansRawOld().insert(
     defaultProgrammingPlans.map(formatProgrammingPlan)
   );
 

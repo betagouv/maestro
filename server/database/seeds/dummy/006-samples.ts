@@ -18,7 +18,7 @@ import {
   SamplerDaoaFixture
 } from 'maestro-shared/test/userFixtures';
 import { Companies } from '../../../repositories/companyRepository';
-import { ProgrammingPlansOld } from '../../../repositories/programmingPlanRepository';
+import { ProgrammingPlansViewOld } from '../../../repositories/programmingPlanRepository';
 import { SampleItems } from '../../../repositories/sampleItemRepository';
 import { sampleRepository } from '../../../repositories/sampleRepository';
 import { Users } from '../../../repositories/userRepository';
@@ -35,7 +35,7 @@ import {
 } from './005-prescriptions-ppv';
 
 export const seed = async () => {
-  const validatedProgrammingPlan = await ProgrammingPlansOld()
+  const validatedProgrammingPlan = await ProgrammingPlansViewOld()
     .where({ id: PPVValidatedProgrammingPlanFixture.id })
     .first();
 
