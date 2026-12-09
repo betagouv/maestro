@@ -502,7 +502,7 @@ const updateMany = async (
       })
       .delete();
     if (subLocalPrescriptions.length > 0) {
-      console.log(
+      console.info(
         'inserting',
         subLocalPrescriptions.map(formatLocalPrescription)
       );

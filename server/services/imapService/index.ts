@@ -410,7 +410,7 @@ export const checkEmails = async () => {
   try {
     if (typeof client.mailbox !== 'boolean') {
       if (client.mailbox.exists === 0) {
-        console.log('Aucun email à traiter');
+        console.info('Aucun email à traiter');
       } else {
         const messagesByLaboratory: Record<LaboratoryWithConf, number[]> =
           {} as Record<LaboratoryWithConf, number[]>;
@@ -431,7 +431,7 @@ export const checkEmails = async () => {
           if (!message.envelope?.sender) {
             throw new ExtractError("Impossible d'ouvrir l'email");
           }
-          console.log(
+          console.info(
             'Email reçu',
             message.envelope.sender[0].address,
             message.envelope.subject
@@ -448,7 +448,7 @@ export const checkEmails = async () => {
             }
             messagesByLaboratory[laboratoryName].push(message.uid);
             laboratoryIdByName[laboratoryName] = laboratory.id;
-            console.log('   =====>  ', laboratoryName);
+            console.info('   =====>  ', laboratoryName);
           } else {
             messagesInError.push({
               messageUid: `${message.uid}`,

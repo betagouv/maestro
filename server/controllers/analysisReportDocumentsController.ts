@@ -22,7 +22,7 @@ export const analysisReportDocumentsRouter = {
     ) => {
       await getAndCheckAnalysisSample(analysisId, user, userRole, true);
 
-      console.log(
+      console.info(
         'Create analysis report document',
         analysisId,
         documentToCreate.id

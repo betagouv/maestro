@@ -514,7 +514,7 @@ const generatePrescriptionsExportExcel = async (
         ? Regions[exportedRegion].departments
         : [];
 
-  console.log('Export prescriptions', exportedRegion, exportedDepartments);
+  console.info('Export prescriptions', exportedRegion, exportedDepartments);
 
   const exportedPrescriptionIds = new Set(prescriptions.map((_) => _.id));
   const localPrescriptions = allLocalPrescriptions.filter((_) =>

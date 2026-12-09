@@ -14,7 +14,7 @@ export const sampleDocumentsRouter = {
     post: async ({ body: documentToCreate, user, userRole }, { sampleId }) => {
       await getAndCheckSample(sampleId, user, userRole);
 
-      console.log('Create sample document', sampleId, documentToCreate.id);
+      console.info('Create sample document', sampleId, documentToCreate.id);
 
       const document: DocumentChecked = {
         ...documentToCreate,
@@ -75,7 +75,7 @@ export const sampleDocumentsRouter = {
     delete: async ({ user, userRole }, { sampleId, documentId }) => {
       await getAndCheckSampleDocument(sampleId, documentId, user, userRole);
 
-      console.log('Delete sample document', sampleId, documentId);
+      console.info('Delete sample document', sampleId, documentId);
 
       await documentService.deleteDocument(documentId);
       return { status: HttpStatus.NO_CONTENT };
@@ -87,7 +87,7 @@ export const sampleDocumentsRouter = {
       { sampleId, documentId },
       { setHeader }
     ) => {
-      console.log('Redirect to download sample document', documentId);
+      console.info('Redirect to download sample document', documentId);
 
       const document = await getAndCheckSampleDocument(
         sampleId,

@@ -22,7 +22,7 @@ const getS3Client = (): S3Client => new S3Client(s3Config);
 const getUploadSignedUrlS3 = async (
   filename: DocumentToCreateChecked['filename']
 ): Promise<{ url: string; documentId: string }> => {
-  console.log('Get signed url for file', filename);
+  console.info('Get signed url for file', filename);
 
   const client = getS3Client();
   const id = crypto.randomUUID();

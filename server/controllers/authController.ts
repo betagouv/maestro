@@ -35,7 +35,7 @@ export const authUnprotectedRouter = {
     post: async ({ body: authRedirectUrl, cookies }, _, { cookie }) => {
       const authService = await getAuthService;
 
-      console.log('authenticate', authRedirectUrl);
+      console.info('authenticate', authRedirectUrl);
 
       try {
         const { idToken, email, name } =

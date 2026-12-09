@@ -147,7 +147,7 @@ export function createServer(): Server {
 
   const start = () =>
     app.listen(PORT, () => {
-      console.log(`Server listening on ${PORT}`);
+      console.info(`Server listening on ${PORT}`);
     });
 
   return {
