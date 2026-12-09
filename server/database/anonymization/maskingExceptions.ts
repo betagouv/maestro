@@ -87,7 +87,7 @@ export const maskingExceptions: Record<string, string[]> = {
     'status'
   ],
   programming_plan_national_coordinators: ['programming_plan_id', 'user_id'],
-  programming_plans: [
+  programming_plans_raw: [
     'closed_by',
     'context',
     'created_by',
@@ -101,6 +101,16 @@ export const maskingExceptions: Record<string, string[]> = {
     'stages',
     'substance_kinds',
     'title'
+  ],
+  programming_plans_samples: [
+    'programming_plans_samples_copy2_recipient_kinds',
+    'programming_plans_samples_copy3_recipient_kinds',
+    'programming_plans_samples_substance_kinds'
+  ],
+  programming_sub_plans_samples: [
+    'programming_sub_plans_samples_copy2_recipient_kinds',
+    'programming_sub_plans_samples_copy3_recipient_kinds',
+    'programming_sub_plans_samples_substance_kinds'
   ],
   programming_sub_plan_fields_raw: ['inheritance'],
   programming_sub_plans_raw: [

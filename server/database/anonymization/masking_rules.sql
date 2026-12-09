@@ -95,10 +95,10 @@ SECURITY LABEL FOR anon ON COLUMN analysis_residues.notes_on_contamination_sourc
 SECURITY LABEL FOR anon ON COLUMN analysis_residues.unknown_label
   IS 'MASKED WITH VALUE NULL';
 
-SECURITY LABEL FOR anon ON COLUMN programming_plans.notes
-  IS 'MASKED WITH FUNCTION anon.partial(programming_plans.notes, 0, ''renseigné'', 0)';
-SECURITY LABEL FOR anon ON COLUMN programming_plans.programming_instruction
-  IS 'MASKED WITH FUNCTION anon.partial(programming_plans.programming_instruction, 0, ''renseigné'', 0)';
+SECURITY LABEL FOR anon ON COLUMN programming_plans_raw.notes
+  IS 'MASKED WITH FUNCTION anon.partial(programming_plans_raw.notes, 0, ''renseigné'', 0)';
+SECURITY LABEL FOR anon ON COLUMN programming_plans_raw.programming_instruction
+  IS 'MASKED WITH FUNCTION anon.partial(programming_plans_raw.programming_instruction, 0, ''renseigné'', 0)';
 SECURITY LABEL FOR anon ON COLUMN programming_sub_plans_raw.notes
   IS 'MASKED WITH FUNCTION anon.partial(programming_sub_plans_raw.notes, 0, ''renseigné'', 0)';
 SECURITY LABEL FOR anon ON COLUMN programming_sub_plans_raw.programming_instruction

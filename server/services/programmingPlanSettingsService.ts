@@ -251,6 +251,7 @@ const savePlanSettings = (
       technicalInstructionToCreate
     );
 
+    // FIXME ici on passe en newkysely2 et on insère les samples proprement ?
     const storedSettings = await trx
       .selectFrom('programmingPlans')
       .select(ProgrammingPlanSettingKey.options.map(managedKey))
