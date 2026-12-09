@@ -133,24 +133,6 @@ const duplicateLaboratoryAgreements = async (
       )
       .execute();
   }
-
-  const checks = await trx
-    .selectFrom('laboratoryAgreementChecks')
-    .selectAll()
-    .where('programmingSubPlanId', '=', sourceSubPlanId)
-    .execute();
-
-  if (checks.length > 0) {
-    await trx
-      .insertInto('laboratoryAgreementChecks')
-      .values(
-        checks.map((check) => ({
-          ...check,
-          programmingSubPlanId: copiedSubPlanId
-        }))
-      )
-      .execute();
-  }
 };
 
 const duplicateSubPlanWithin = async (

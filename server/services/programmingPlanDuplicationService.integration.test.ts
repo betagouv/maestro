@@ -17,8 +17,18 @@ import {
   PPVInProgressProgrammingPlanFixture,
   PPVSubmittedProgrammingPlanFixture
 } from 'maestro-shared/test/programmingPlanFixtures';
-import { NationalCoordinatorDaoaFixture } from 'maestro-shared/test/userFixtures';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import {
+  AdminFixture,
+  NationalCoordinatorDaoaFixture
+} from 'maestro-shared/test/userFixtures';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test
+} from 'vitest';
 import { documentRepository } from '../repositories/documentRepository';
 import { kysely } from '../repositories/kysely';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
@@ -276,6 +286,34 @@ describe('duplicateSubPlan', () => {
     await expect(agreementsOf(copiedSubPlanId)).resolves.toStrictEqual(
       await agreementsOf(sourceSubPlanId)
     );
+  });
+
+  test('should not copy the laboratory agreement checks', async () => {
+    await kysely
+      .insertInto('laboratoryAgreementChecks')
+      .values({
+        programmingSubPlanId: sourceSubPlanId,
+        substanceKind: 'Mono',
+        checkedBy: AdminFixture.id,
+        checkedAt: new Date()
+      })
+      .execute();
+    onTestFinished(async () => {
+      await kysely
+        .deleteFrom('laboratoryAgreementChecks')
+        .where('programmingSubPlanId', '=', sourceSubPlanId)
+        .execute();
+    });
+
+    const copiedSubPlanId = await duplicateSubPlan();
+
+    await expect(
+      kysely
+        .selectFrom('laboratoryAgreementChecks')
+        .select('substanceKind')
+        .where('programmingSubPlanId', '=', copiedSubPlanId)
+        .execute()
+    ).resolves.toStrictEqual([]);
   });
 
   test('should give the copy its own empty prescription, leaving the source untouched', async () => {
