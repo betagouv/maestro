@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import type { Insertable } from 'kysely';
 import { isArray, isNil, omit, omitBy, uniqBy } from 'lodash-es';
 import {
   type Department,
@@ -25,16 +26,19 @@ import {
   type ProgrammingSubPlan
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import z from 'zod';
+import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { executeTransaction, newKysely2 } from './kysely';
+import type {
+  ProgrammingPlanLocalStatus,
+  ProgrammingPlansRaw,
+  ProgrammingSubPlansRaw
+} from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
 } from './programmingPlanSettingsRow';
-import {
-  ProgrammingSubPlansRaw,
-  programmingSubPlansTable
-} from './programmingSubPlanRepository';
+import { programmingSubPlansTable } from './programmingSubPlanRepository';
 
 const programmingPlansTableRaw = 'programming_plans_raw';
 export const programmingPlansTableView = 'programming_plans';
@@ -83,11 +87,11 @@ type ProgrammingPlanRow = ProgrammingPlanDbo & {
   subPlans: Pick<ProgrammingSubPlan, 'subPlanNumber' | 'stages'>[];
 };
 
-export const ProgrammingPlans = (transaction = db) =>
+export const ProgrammingPlansOld = (transaction = db) =>
   transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
     programmingPlansTableRaw
   );
-export const ProgrammingPlanLocalStatus = (transaction = db) =>
+export const ProgrammingPlanLocalStatusOld = (transaction = db) =>
   transaction<ProgrammingPlanLocalStatusDbo>(programmingPlanLocalStatusTable);
 export const ProgrammingPlanNationalCoordinators = (transaction = db) =>
   transaction<{ programmingPlanId: string; userId: string }>(
@@ -166,7 +170,7 @@ const needsResendExpression = `(
 const localStatusJsonObject = `json_build_object('status', ${programmingPlanLocalStatusTable}.status, 'region', ${programmingPlanLocalStatusTable}.region, 'department', ${programmingPlanLocalStatusTable}.department, 'sentAt', ${programmingPlanLocalStatusTable}.sent_at, 'lastSentAt', ${programmingPlanLocalStatusTable}.last_sent_at, 'lastModifiedAt', ${programmingPlanLocalStatusTable}.last_modified_at, 'hasPendingChange', ${hasPendingChangeExpression}, 'needsResend', ${needsResendExpression})`;
 
 const ProgrammingPlanQuery = () =>
-  ProgrammingPlans()
+  ProgrammingPlansOld()
     .select(`${programmingPlansTableView}.*`)
     .select(
       db.raw(
@@ -310,41 +314,58 @@ const insert = async (
 ): Promise<void> => {
   console.info('Insert programming plan', programmingPlan.id);
 
-  // FIXME ajoute une fontion qui transforme tout en snake_case (avec typescript)
-  // Utiliser newKysely2 ici
-  await db.transaction(async (transaction) => {
-    await ProgrammingPlans(transaction).insert(
+  await newKysely2.transaction().execute(async (trx) => {
+    const programmingPlanFormated: Insertable<ProgrammingPlansRaw> = toKysely2(
       formatProgrammingPlan(programmingPlan)
     );
+    await trx
+      .insertInto('programming_plans_raw')
+      .values(programmingPlanFormated)
+      .execute();
 
-    await ProgrammingPlanLocalStatus(transaction).insert({
-      ...programmingPlan.nationalStatus,
-      programmingPlanId: programmingPlan.id,
-      region: 'None',
-      department: 'None'
-    });
+    const programmingPlanLocalStatus: Insertable<ProgrammingPlanLocalStatus> =
+      toKysely2({
+        ...programmingPlan.nationalStatus,
+        programmingPlanId: programmingPlan.id,
+        region: 'None' as const,
+        department: 'None' as const
+      });
+    await trx
+      .insertInto('programming_plan_local_status')
+      .values(programmingPlanLocalStatus)
+      .execute();
 
     if (programmingPlan.regionalStatus.length > 0) {
-      await ProgrammingPlanLocalStatus(transaction).insert(
-        programmingPlan.regionalStatus.map((regionalStatus) => ({
-          ...regionalStatus,
-          programmingPlanId: programmingPlan.id,
-          department: 'None'
-        }))
-      );
-    }
+      const programmingPlanLocalStatusRegion: Insertable<ProgrammingPlanLocalStatus>[] =
+        programmingPlan.regionalStatus.map((regionalStatus) =>
+          toKysely2({
+            ...regionalStatus,
+            programmingPlanId: programmingPlan.id,
+            department: 'None' as const
+          })
+        );
 
+      await trx
+        .insertInto('programming_plan_local_status')
+        .values(programmingPlanLocalStatusRegion)
+        .execute();
+    }
     if (programmingPlan.subPlans.length > 0) {
-      await ProgrammingSubPlansRaw(transaction).insert(
-        programmingPlan.subPlans.map((subPlan) => ({
-          ...toProgrammingPlanSettingsRow(subPlan),
-          programmingPlanId: programmingPlan.id,
-          contactListId: subPlan.contactListId ?? null
-        }))
-      );
+      const subPlans: Insertable<ProgrammingSubPlansRaw>[] =
+        programmingPlan.subPlans.map((subPlan) =>
+          toKysely2({
+            ...toProgrammingPlanSettingsRow(subPlan),
+            programmingPlanId: programmingPlan.id,
+            contactListId: subPlan.contactListId ?? null
+          })
+        );
+      await trx
+        .insertInto('programming_sub_plans_raw')
+        .values(subPlans)
+        .execute();
     }
   });
-};
+}
 
 const create = async ({
   domain,
@@ -406,7 +427,7 @@ const update = async (
   programmingPlan: ProgrammingPlanDBChecked
 ): Promise<void> => {
   console.info('Update programming plan with id', programmingPlan.id);
-  await ProgrammingPlans()
+  await ProgrammingPlansOld()
     .where({ id: programmingPlan.id })
     .update(formatProgrammingPlan(programmingPlan));
 };
@@ -416,7 +437,7 @@ const launch = async (
   launchedBy: string
 ): Promise<void> => {
   console.info('Launch programming plans', programmingPlanIds);
-  await ProgrammingPlans()
+  await ProgrammingPlansOld()
     .whereIn('id', programmingPlanIds)
     .whereNull('launchedAt')
     .update({ launchedAt: new Date(), launchedBy });
@@ -492,7 +513,7 @@ const updateNationalStatus = async (
   );
   const isSend = hasSentOnward('National', distributionKind, status);
 
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update({
       status,
@@ -505,7 +526,7 @@ const touchNationalSentAt = async (
   sentAt: Date = new Date()
 ): Promise<void> => {
   console.info('Touch programming plan national sentAt', programmingPlanId);
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update(sendStamps(sentAt));
 };
@@ -520,7 +541,7 @@ const touchRegionalSentAt = async (
     programmingPlanId,
     region
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region, department: 'None' })
     .update(sendStamps(sentAt));
 };
@@ -537,7 +558,7 @@ const touchDepartmentalSentAt = async (
     region,
     department
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region, department })
     .update(sendStamps(sentAt));
 };
@@ -550,7 +571,7 @@ const touchNationalLastModifiedAt = async (
     'Touch programming plan national lastModifiedAt',
     programmingPlanId
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update({ lastModifiedAt });
 };
@@ -579,7 +600,7 @@ const touchLocalStatuses = async (
     [scope.programmingPlanId, 'None', 'None']
   ]);
 
-  await ProgrammingPlanLocalStatus(transaction)
+  await ProgrammingPlanLocalStatusOld(transaction)
     .whereIn(
       ['programmingPlanId', 'region', 'department'],
       uniqBy(rows, (row) => row.join('|'))

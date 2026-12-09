@@ -87,8 +87,8 @@ import prescriptionRepository, {
 } from '../../repositories/prescriptionRepository';
 import programmingPlanRepository, {
   type ProgrammingPlanDBChecked,
-  ProgrammingPlanLocalStatus,
-  ProgrammingPlans
+  ProgrammingPlanLocalStatusOld,
+  ProgrammingPlansOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import {
@@ -352,12 +352,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('should hide a validated plan from samplers until its campaign is launched', async () => {
-      const initial = await ProgrammingPlans()
+      const initial = await ProgrammingPlansOld()
         .where({ id: PPVValidatedProgrammingPlanFixture.id })
         .first();
 
       try {
-        await ProgrammingPlans()
+        await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({ launchedAt: null, launchedBy: null });
 
@@ -391,7 +391,7 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(AdminBGIRFixture))
           .expect(constants.HTTP_STATUS_OK);
 
-        const launched = await ProgrammingPlans()
+        const launched = await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .first();
         expect(launched?.launchedAt).not.toBeNull();
@@ -413,12 +413,12 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(AdminBGIRFixture))
           .expect(constants.HTTP_STATUS_OK);
 
-        const relaunched = await ProgrammingPlans()
+        const relaunched = await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .first();
         expect(relaunched?.launchedAt).toEqual(launched?.launchedAt);
       } finally {
-        await ProgrammingPlans()
+        await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({
             launchedAt: initial?.launchedAt ?? null,
@@ -428,12 +428,12 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('launching a campaign notifies the coordinators and the samplers of the validated scopes', async () => {
-      const initial = await ProgrammingPlans()
+      const initial = await ProgrammingPlansOld()
         .where({ id: PPVValidatedProgrammingPlanFixture.id })
         .first();
 
       try {
-        await ProgrammingPlans()
+        await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({ launchedAt: null, launchedBy: null });
         mockSendNotification.mockClear();
@@ -487,7 +487,7 @@ describe('ProgrammingPlan router', () => {
 
         expect(mockSendNotification).not.toHaveBeenCalled();
       } finally {
-        await ProgrammingPlans()
+        await ProgrammingPlansOld()
           .where({ id: PPVValidatedProgrammingPlanFixture.id })
           .update({
             launchedAt: initial?.launchedAt ?? null,
@@ -530,11 +530,13 @@ describe('ProgrammingPlan router', () => {
           loggedSecrets: [TEST_LOGGED_SECRET]
         };
         await userRepository.insert(userToInsert);
-        await ProgrammingPlanLocalStatus().insert(departmentalStatus);
+        await ProgrammingPlanLocalStatusOld().insert(departmentalStatus);
       });
 
       afterAll(async () => {
-        await ProgrammingPlanLocalStatus().delete().where(departmentalStatus);
+        await ProgrammingPlanLocalStatusOld()
+          .delete()
+          .where(departmentalStatus);
         await UserCompanies().delete().where('userId', multiPlanSampler.id);
         await Users().delete().where('id', multiPlanSampler.id);
       });
@@ -706,7 +708,7 @@ describe('ProgrammingPlan router', () => {
     test('once diffused, a region whose live data outran its own sentAt shows needsResend to everyone, but only the region itself gets folded into hasPendingChange', async () => {
       const targetRegion = RegionalCoordinator.region as Region;
       const originalSentAt = new Date('2020-01-01');
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: targetRegion
@@ -761,7 +763,7 @@ describe('ProgrammingPlan router', () => {
 
       // Cleanup
       await deletePrescription(modifiedPrescription);
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: targetRegion
@@ -773,7 +775,7 @@ describe('ProgrammingPlan router', () => {
       const region = RegionalDaoaCoordinator.region as Region;
       const department = Regions[region].departments[0] as Department;
 
-      await ProgrammingPlanLocalStatus().insert(
+      await ProgrammingPlanLocalStatusOld().insert(
         Regions[region].departments.map((dept) => ({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region,
@@ -823,7 +825,7 @@ describe('ProgrammingPlan router', () => {
 
       // Cleanup
       await deletePrescription(modifiedPrescription);
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region
@@ -930,7 +932,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       await expect(
-        ProgrammingPlanLocalStatus().where({
+        ProgrammingPlanLocalStatusOld().where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id
         })
       ).resolves.toMatchObject(
@@ -946,7 +948,7 @@ describe('ProgrammingPlan router', () => {
         )
       );
       await expect(
-        ProgrammingPlans()
+        ProgrammingPlansOld()
           .where('id', PPVValidatedProgrammingPlanFixture.id)
           .first()
       ).resolves.toMatchObject({
@@ -956,10 +958,10 @@ describe('ProgrammingPlan router', () => {
       });
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVValidatedProgrammingPlanFixture.id)
         .update({ status: 'Validated' });
-      await ProgrammingPlans()
+      await ProgrammingPlansOld()
         .where('id', PPVValidatedProgrammingPlanFixture.id)
         .update({ closedAt: null, closedBy: null });
     });
@@ -1064,7 +1066,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region: programmingPlanLocalStatusList[0].region
@@ -1076,7 +1078,7 @@ describe('ProgrammingPlan router', () => {
       });
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
         .update({ status: 'SubmittedToRegion' });
     });
@@ -1106,7 +1108,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region: programmingPlanLocalStatusList[0].region
@@ -1118,7 +1120,7 @@ describe('ProgrammingPlan router', () => {
       });
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
         .update({ status: 'SubmittedToRegion' });
     });
@@ -1127,7 +1129,7 @@ describe('ProgrammingPlan router', () => {
       const region = DepartmentalCoordinator.region as Region;
       const department = DepartmentalCoordinator.department as Department;
 
-      await ProgrammingPlanLocalStatus().insert(
+      await ProgrammingPlanLocalStatusOld().insert(
         Regions[region].departments.map((dept) => ({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region,
@@ -1147,7 +1149,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(DepartmentalCoordinator))
         .expect(constants.HTTP_STATUS_OK);
 
-      const after = await ProgrammingPlanLocalStatus()
+      const after = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region,
@@ -1159,7 +1161,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       // Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region
@@ -1194,7 +1196,7 @@ describe('ProgrammingPlan router', () => {
         }))
       });
       await programmingPlanRepository.insert(departmentalPlan);
-      await ProgrammingPlanLocalStatus().insert(
+      await ProgrammingPlanLocalStatusOld().insert(
         Regions[region].departments.map((dept) => ({
           programmingPlanId: departmentalPlanId,
           region,
@@ -1216,13 +1218,13 @@ describe('ProgrammingPlan router', () => {
       expect(planDistributionKind(res.body)).toBe('DEPARTMENTAL');
 
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: departmentalPlanId, region, department })
           .first()
       ).resolves.toMatchObject({ status: 'Validated' });
 
       // Cleanup
-      await ProgrammingPlans().where({ id: departmentalPlanId }).delete();
+      await ProgrammingPlansOld().where({ id: departmentalPlanId }).delete();
     });
   });
 
@@ -1240,14 +1242,14 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(NationalCoordinator))
           .expect(constants.HTTP_STATUS_OK);
 
-        const national = await ProgrammingPlanLocalStatus()
+        const national = await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region: 'None' })
           .first();
         expect(national?.status).toBe('InProgress');
         expect(national?.sentAt).toBeNull();
       } finally {
         await deletePrescription(prescription);
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where('programmingPlanId', planId)
           .update({ status: 'InProgress', sentAt: null });
       }
@@ -1258,7 +1260,7 @@ describe('ProgrammingPlan router', () => {
       const prescription = await insertPrescriptionInPlan(planId, 0);
 
       try {
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region: 'None' })
           .update({ status: 'SubmittedToAdmin', sentAt: new Date() });
 
@@ -1268,7 +1270,7 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(AdminBGIRFixture))
           .expect(constants.HTTP_STATUS_OK);
 
-        const regionalRows = await ProgrammingPlanLocalStatus()
+        const regionalRows = await ProgrammingPlanLocalStatusOld()
           .where('programmingPlanId', planId)
           .andWhere('region', '!=', 'None');
         expect(regionalRows.every((row) => row.status === 'InProgress')).toBe(
@@ -1276,7 +1278,7 @@ describe('ProgrammingPlan router', () => {
         );
       } finally {
         await deletePrescription(prescription);
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where('programmingPlanId', planId)
           .update({ status: 'InProgress', sentAt: null });
       }
@@ -1310,7 +1312,7 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(NationalCoordinator))
           .expect(constants.HTTP_STATUS_OK);
 
-        const national = await ProgrammingPlanLocalStatus()
+        const national = await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region: 'None' })
           .first();
         expect(national?.status).toBe('SubmittedToAdmin');
@@ -1319,7 +1321,7 @@ describe('ProgrammingPlan router', () => {
           .where('prescription_id', prescription.id)
           .delete();
         await deletePrescription(prescription);
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where('programmingPlanId', planId)
           .update({ status: 'InProgress', sentAt: null });
       }
@@ -1363,7 +1365,7 @@ describe('ProgrammingPlan router', () => {
       });
 
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVInProgressProgrammingPlanFixture.id,
             region: 'None'
@@ -1374,7 +1376,7 @@ describe('ProgrammingPlan router', () => {
         sentAt: expect.any(Date)
       });
 
-      const regionalRows = await ProgrammingPlanLocalStatus()
+      const regionalRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVInProgressProgrammingPlanFixture.id)
         .andWhere('region', '!=', 'None');
       expect(
@@ -1393,7 +1395,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVInProgressProgrammingPlanFixture.id)
         .update({ status: 'InProgress', sentAt: null });
     });
@@ -1415,7 +1417,7 @@ describe('ProgrammingPlan router', () => {
         })
       });
 
-      const regionalRows = await ProgrammingPlanLocalStatus()
+      const regionalRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVInProgressProgrammingPlanFixture.id)
         .andWhere('region', '!=', 'None');
       expect(
@@ -1444,7 +1446,7 @@ describe('ProgrammingPlan router', () => {
         })
       });
 
-      const regionalRows = await ProgrammingPlanLocalStatus()
+      const regionalRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVInProgressProgrammingPlanFixture.id)
         .andWhere('region', '!=', 'None');
       expect(
@@ -1465,7 +1467,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVInProgressProgrammingPlanFixture.id,
           region: 'None'
@@ -1478,7 +1480,7 @@ describe('ProgrammingPlan router', () => {
         PPVSubmittedProgrammingPlanFixture.regionalStatus[0].region;
       const previousSentAt = new Date('2020-01-01');
 
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: 'None'
@@ -1487,7 +1489,7 @@ describe('ProgrammingPlan router', () => {
           sentAt: previousSentAt,
           lastModifiedAt: new Date('2020-06-01')
         });
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: modifiedRegion
@@ -1502,7 +1504,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(AdminBGIRFixture))
         .expect(constants.HTTP_STATUS_OK);
 
-      const updatedNational = await ProgrammingPlanLocalStatus()
+      const updatedNational = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: 'None'
@@ -1513,7 +1515,7 @@ describe('ProgrammingPlan router', () => {
         new Date(updatedNational?.sentAt as unknown as string).getTime()
       ).toBe(previousSentAt.getTime());
 
-      const regionalRows = await ProgrammingPlanLocalStatus()
+      const regionalRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
         .andWhere('region', '!=', 'None');
       expect(
@@ -1523,7 +1525,7 @@ describe('ProgrammingPlan router', () => {
       expect(mockSendNotification).not.toHaveBeenCalled();
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
         .update({ sentAt: null, lastModifiedAt: null });
     });
@@ -1543,7 +1545,7 @@ describe('ProgrammingPlan router', () => {
         changedAt: new Date('2020-06-01')
       });
 
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: 'None'
@@ -1552,7 +1554,7 @@ describe('ProgrammingPlan router', () => {
           sentAt: previousSentAt,
           lastModifiedAt: new Date('2020-06-01')
         });
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: modifiedRegion
@@ -1572,7 +1574,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(NationalCoordinator))
         .expect(constants.HTTP_STATUS_OK);
 
-      const inProgressRegionalRows = await ProgrammingPlanLocalStatus()
+      const inProgressRegionalRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVInProgressProgrammingPlanFixture.id)
         .andWhere('region', '!=', 'None');
       expect(
@@ -1581,7 +1583,7 @@ describe('ProgrammingPlan router', () => {
         )
       ).toBe(true);
 
-      const inProgressNationalRow = await ProgrammingPlanLocalStatus()
+      const inProgressNationalRow = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVInProgressProgrammingPlanFixture.id,
           region: 'None'
@@ -1592,7 +1594,7 @@ describe('ProgrammingPlan router', () => {
         sentAt: expect.any(Date)
       });
 
-      const updatedNational = await ProgrammingPlanLocalStatus()
+      const updatedNational = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: 'None'
@@ -1624,10 +1626,10 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
         .update({ sentAt: null, lastModifiedAt: null });
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVInProgressProgrammingPlanFixture.id,
           region: 'None'
@@ -1646,7 +1648,7 @@ describe('ProgrammingPlan router', () => {
       const prescription = await insertPrescriptionInPlan(planId);
 
       try {
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region })
           .update({ status: 'SubmittedToRegion', sentAt: null });
         await LocalPrescriptionChanges().insert({
@@ -1672,12 +1674,12 @@ describe('ProgrammingPlan router', () => {
           .use(tokenProvider(RegionalCoordinator))
           .expect(constants.HTTP_STATUS_OK);
 
-        const regional = await ProgrammingPlanLocalStatus()
+        const regional = await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region, department: 'None' })
           .first();
         expect(regional?.status).toBe('SubmittedToDepartments');
 
-        const departmental = await ProgrammingPlanLocalStatus()
+        const departmental = await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region })
           .whereNot({ department: 'None' });
         expect(departmental.length).toBeGreaterThan(0);
@@ -1689,11 +1691,11 @@ describe('ProgrammingPlan router', () => {
           .where('prescription_id', prescription.id)
           .delete();
         await deletePrescription(prescription);
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region })
           .whereNot({ department: 'None' })
           .delete();
-        await ProgrammingPlanLocalStatus()
+        await ProgrammingPlanLocalStatusOld()
           .where({ programmingPlanId: planId, region })
           .update({ status: 'InProgress', sentAt: null });
       }
@@ -1703,7 +1705,7 @@ describe('ProgrammingPlan router', () => {
       const planId = PPVSubmittedProgrammingPlanFixture.id;
       const region = RegionalCoordinator.region as Region;
 
-      const before = await ProgrammingPlanLocalStatus()
+      const before = await ProgrammingPlanLocalStatusOld()
         .where({ programmingPlanId: planId, region, department: 'None' })
         .first();
 
@@ -1713,7 +1715,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(RegionalCoordinator))
         .expect(constants.HTTP_STATUS_OK);
 
-      const after = await ProgrammingPlanLocalStatus()
+      const after = await ProgrammingPlanLocalStatusOld()
         .where({ programmingPlanId: planId, region, department: 'None' })
         .first();
       expect(after?.status).toBe(before?.status);
@@ -1739,7 +1741,7 @@ describe('ProgrammingPlan router', () => {
     });
 
     test('first send cascades every department of the region and sets the regional sentAt', async () => {
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAInProgressProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -1767,7 +1769,7 @@ describe('ProgrammingPlan router', () => {
       });
 
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: DAOAInProgressProgrammingPlanFixture.id,
             region: RegionalCoordinator.region,
@@ -1779,7 +1781,7 @@ describe('ProgrammingPlan router', () => {
         sentAt: expect.any(Date)
       });
 
-      const departmentRows = await ProgrammingPlanLocalStatus()
+      const departmentRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', DAOAInProgressProgrammingPlanFixture.id)
         .andWhere('region', RegionalCoordinator.region)
         .andWhere('department', '!=', 'None');
@@ -1800,12 +1802,12 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', DAOAInProgressProgrammingPlanFixture.id)
         .andWhere('region', RegionalCoordinator.region)
         .andWhere('department', '!=', 'None')
         .delete();
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAInProgressProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -1828,7 +1830,7 @@ describe('ProgrammingPlan router', () => {
     test('resend after modification keeps the regional sentAt and notifies the modified departments', async () => {
       const departments = Regions[RegionalCoordinator.region].departments;
       const modifiedDepartment = departments[0];
-      await ProgrammingPlanLocalStatus().insert(
+      await ProgrammingPlanLocalStatusOld().insert(
         departments.map((department) => ({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region,
@@ -1854,7 +1856,7 @@ describe('ProgrammingPlan router', () => {
 
       const previousSentAt = new Date('2020-01-01');
 
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region,
@@ -1864,7 +1866,7 @@ describe('ProgrammingPlan router', () => {
           sentAt: previousSentAt,
           lastModifiedAt: new Date('2020-06-01')
         });
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region,
@@ -1882,7 +1884,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(RegionalCoordinator))
         .expect(constants.HTTP_STATUS_OK);
 
-      const updatedRegional = await ProgrammingPlanLocalStatus()
+      const updatedRegional = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region,
@@ -1893,7 +1895,7 @@ describe('ProgrammingPlan router', () => {
         new Date(updatedRegional?.sentAt as unknown as string).getTime()
       ).toBe(previousSentAt.getTime());
 
-      const departmentRows = await ProgrammingPlanLocalStatus()
+      const departmentRows = await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', DAOAValidatedProgrammingPlanFixture.id)
         .andWhere('region', RegionalCoordinator.region)
         .andWhere('department', '!=', 'None');
@@ -1913,12 +1915,12 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where('programmingPlanId', DAOAValidatedProgrammingPlanFixture.id)
         .andWhere('region', RegionalCoordinator.region)
         .andWhere('department', '!=', 'None')
         .delete();
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: DAOAValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region,
@@ -1998,7 +2000,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -2024,7 +2026,7 @@ describe('ProgrammingPlan router', () => {
         changedAt: new Date('2020-06-01')
       });
 
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -2057,7 +2059,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -2068,7 +2070,7 @@ describe('ProgrammingPlan router', () => {
 
     test('resend after a NATIONAL correction (not Regional-authored) keeps the first sentAt and notifies', async () => {
       const previousSentAt = new Date('2020-01-01');
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -2103,7 +2105,7 @@ describe('ProgrammingPlan router', () => {
         .use(tokenProvider(RegionalCoordinator))
         .expect(constants.HTTP_STATUS_OK);
 
-      const updatedRegional = await ProgrammingPlanLocalStatus()
+      const updatedRegional = await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region
@@ -2125,7 +2127,7 @@ describe('ProgrammingPlan router', () => {
       );
 
       //Cleanup
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({
           programmingPlanId: PPVValidatedProgrammingPlanFixture.id,
           region: RegionalCoordinator.region

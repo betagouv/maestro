@@ -3,9 +3,9 @@ import { kysely } from '../../repositories/kysely';
 import {
   formatProgrammingPlan,
   type ProgrammingPlanDBChecked,
-  ProgrammingPlanLocalStatus,
+  ProgrammingPlanLocalStatusOld,
   ProgrammingPlanNationalCoordinators,
-  ProgrammingPlans
+  ProgrammingPlansOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -40,20 +40,20 @@ export const seed = async (): Promise<void> => {
     DAOAValidatedProgrammingPlanFixtureDB,
     DAOAInProgressProgrammingPlanFixtureDB
   ];
-  await ProgrammingPlans().insert(
+  await ProgrammingPlansOld().insert(
     defaultProgrammingPlans.map(formatProgrammingPlan)
   );
 
   await Promise.all(
     defaultProgrammingPlans.flatMap((plan) => [
-      ProgrammingPlanLocalStatus().insert({
+      ProgrammingPlanLocalStatusOld().insert({
         ...plan.nationalStatus,
         programmingPlanId: plan.id,
         region: 'None',
         department: 'None'
       }),
       ...plan.regionalStatus.map((regionalStatus) =>
-        ProgrammingPlanLocalStatus().insert({
+        ProgrammingPlanLocalStatusOld().insert({
           ...regionalStatus,
           programmingPlanId: plan.id
         })

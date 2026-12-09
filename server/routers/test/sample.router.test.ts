@@ -65,7 +65,7 @@ import {
 } from '../../repositories/localPrescriptionRepository';
 import { LocalPrescriptionSubstanceKindsLaboratories } from '../../repositories/localPrescriptionSubstanceKindLaboratoryRepository';
 import { Prescriptions } from '../../repositories/prescriptionRepository';
-import { ProgrammingPlans } from '../../repositories/programmingPlanRepository';
+import { ProgrammingPlansOld } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
 import { SampleItems } from '../../repositories/sampleItemRepository';
@@ -399,13 +399,13 @@ describe('Sample router', () => {
     ];
 
     beforeAll(async () => {
-      await ProgrammingPlans()
+      await ProgrammingPlansOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: null, launchedBy: null });
     });
 
     afterAll(async () => {
-      await ProgrammingPlans()
+      await ProgrammingPlansOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: new Date(), launchedBy: NationalCoordinator.id });
     });
