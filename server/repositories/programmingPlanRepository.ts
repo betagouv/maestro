@@ -64,7 +64,8 @@ const ProgrammingPlanDbo = programmingPlanDbChecked.omit({
   nationalStatus: true,
   regionalStatus: true,
   departmentalStatus: true,
-  nationalCoordinators: true
+  nationalCoordinators: true,
+  samples: true
 });
 
 type ProgrammingPlanDbo = z.infer<typeof ProgrammingPlanDbo>;
@@ -365,7 +366,7 @@ const insert = async (
         .execute();
     }
   });
-}
+};
 
 const create = async ({
   domain,
@@ -380,30 +381,35 @@ const create = async ({
 }): Promise<string> => {
   console.info('Create programming plan', title);
 
-  return executeTransaction(async (trx) => {
+  return newKysely2.transaction().execute(async (trx) => {
     const { id } = await trx
-      .insertInto('programmingPlans')
-      .values({
-        ...toProgrammingPlanSettingsRow(emptyProgrammingPlanSettings(false)),
-        domainId: domain.id,
-        year: domain.year,
-        title,
-        settingsCompleted: false,
-        createdAt: new Date(),
-        createdBy
-      })
+      .insertInto('programming_plans_raw')
+      .values(
+        toKysely2({
+          ...toProgrammingPlanSettingsRow(emptyProgrammingPlanSettings(false)),
+          domainId: domain.id,
+          year: domain.year,
+          title,
+          settingsCompleted: false,
+          createdAt: new Date(),
+          createdBy
+        })
+      )
       .returning('id')
       .executeTakeFirstOrThrow();
 
     await trx
-      .insertInto('programmingPlanLocalStatus')
+      .insertInto('programming_plan_local_status')
       .values(
-        [{ region: 'None' }, ...RegionList.map((region) => ({ region }))].map(
-          ({ region }) => ({
+        [
+          { region: 'None' as const },
+          ...RegionList.map((region) => ({ region }))
+        ].map(({ region }) =>
+          toKysely2({
             programmingPlanId: id,
             region,
-            department: 'None',
-            status: 'InProgress',
+            department: 'None' as const,
+            status: 'InProgress' as const,
             sentAt: null,
             lastSentAt: null,
             lastModifiedAt: null
@@ -414,8 +420,8 @@ const create = async ({
 
     if (nationalCoordinatorId) {
       await trx
-        .insertInto('programmingPlanNationalCoordinators')
-        .values({ programmingPlanId: id, userId: nationalCoordinatorId })
+        .insertInto('programming_plan_national_coordinators')
+        .values({ programming_plan_id: id, user_id: nationalCoordinatorId })
         .execute();
     }
 
