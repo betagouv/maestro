@@ -370,7 +370,7 @@ entity "**programming_plan_national_coordinators**" {
   --
 }
 
-entity "**programming_plans**" {
+entity "**programming_plans_raw**" {
   + ""id"": //uuid [PK]//
   --
   ""created_at"": //timestamp with time zone //
@@ -384,7 +384,6 @@ entity "**programming_plans**" {
   *""settings_completed"": //boolean //
   ""substance_kinds"": //text[] //
   *""substance_kinds_managed"": //boolean //
-  ""samples"": //jsonb //
   *""samples_managed"": //boolean //
   ""launched_at"": //timestamp with time zone //
   ""launched_by"": //uuid [FK]//
@@ -405,6 +404,17 @@ entity "**programming_plans**" {
   ""stages"": //jsonb //
   ""delegated"": //boolean //
   *""delegated_managed"": //boolean //
+}
+
+entity "**programming_plans_samples**" {
+  --
+  *""programming_plans_samples_id"": //uuid //
+  *""fk_programming_plans_samples_id_programming_plans_id"": //uuid [FK]//
+  *""programming_plans_samples_substance_kinds"": //text[] //
+  *""programming_plans_samples_copy2_required"": //boolean //
+  *""programming_plans_samples_copy2_recipient_kinds"": //text[] //
+  *""programming_plans_samples_copy3_required"": //boolean //
+  *""programming_plans_samples_copy3_recipient_kinds"": //text[] //
 }
 
 entity "**programming_sub_plan_field_options**" {
@@ -434,7 +444,6 @@ entity "**programming_sub_plans_raw**" {
   *""stages_managed"": //boolean //
   *""settings_completed"": //boolean //
   *""substance_kinds_managed"": //boolean //
-  ""samples"": //jsonb //
   *""samples_managed"": //boolean //
   ""matrices"": //jsonb //
   *""matrices_managed"": //boolean //
@@ -454,6 +463,17 @@ entity "**programming_sub_plans_raw**" {
   ""stages"": //jsonb //
   ""delegated"": //boolean //
   *""delegated_managed"": //boolean //
+}
+
+entity "**programming_sub_plans_samples**" {
+  --
+  *""programming_sub_plans_samples_id"": //uuid //
+  *""fk_programming_sub_plans_samples_id_programming_sub_plans_id"": //uuid [FK]//
+  *""programming_sub_plans_samples_substance_kinds"": //text[] //
+  *""programming_sub_plans_samples_copy2_required"": //boolean //
+  *""programming_sub_plans_samples_copy2_recipient_kinds"": //text[] //
+  *""programming_sub_plans_samples_copy3_required"": //boolean //
+  *""programming_sub_plans_samples_copy3_recipient_kinds"": //text[] //
 }
 
 entity "**residue_analytes**" {
@@ -684,7 +704,7 @@ entity "**users**" {
 
 "**document_programming_plans**"   }--  "**documents**"
 
-"**document_programming_plans**"   }--  "**programming_plans**"
+"**document_programming_plans**"   }--  "**programming_plans_raw**"
 
 "**documents**"   }--  "**users**"
 
@@ -752,25 +772,27 @@ entity "**users**" {
 
 "**programming_plan_fields**"   }--  "**specific_data_fields**"
 
-"**programming_plan_fields**"   }--  "**programming_plans**"
+"**programming_plan_fields**"   }--  "**programming_plans_raw**"
 
-"**programming_plan_local_status**"   }--  "**programming_plans**"
+"**programming_plan_local_status**"   }--  "**programming_plans_raw**"
 
-"**programming_plan_national_coordinators**"   }--  "**programming_plans**"
+"**programming_plan_national_coordinators**"   }--  "**programming_plans_raw**"
 
 "**programming_plan_national_coordinators**"   }--  "**users**"
 
-"**programming_plans**"   }--  "**users**"
+"**programming_plans_raw**"   }--  "**users**"
 
-"**programming_plans**"   }--  "**users**"
+"**programming_plans_raw**"   }--  "**users**"
 
-"**programming_plans**"   }--  "**programming_plan_domains**"
+"**programming_plans_raw**"   }--  "**programming_plan_domains**"
 
-"**programming_plans**"   }--  "**programming_plan_domains**"
+"**programming_plans_raw**"   }--  "**programming_plan_domains**"
 
-"**programming_plans**"   }--  "**programming_plan_domains**"
+"**programming_plans_raw**"   }--  "**programming_plan_domains**"
 
-"**programming_plans**"   }--  "**users**"
+"**programming_plans_raw**"   }--  "**users**"
+
+"**programming_plans_samples**"   }--  "**programming_plans_raw**"
 
 "**programming_sub_plan_field_options**"   }--  "**programming_sub_plan_fields_raw**"
 
@@ -780,7 +802,9 @@ entity "**users**" {
 
 "**programming_sub_plan_fields_raw**"   }--  "**programming_sub_plans_raw**"
 
-"**programming_sub_plans_raw**"   }--  "**programming_plans**"
+"**programming_sub_plans_raw**"   }--  "**programming_plans_raw**"
+
+"**programming_sub_plans_samples**"   }--  "**programming_sub_plans_raw**"
 
 "**residue_analytes**"   }--  "**analysis**"
 
@@ -818,7 +842,7 @@ entity "**users**" {
 
 "**samples**"   }--  "**prescriptions**"
 
-"**samples**"   }--  "**programming_plans**"
+"**samples**"   }--  "**programming_plans_raw**"
 
 "**samples**"   }--  "**programming_sub_plans_raw**"
 
