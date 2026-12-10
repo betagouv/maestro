@@ -103,76 +103,77 @@ export const AppHierarchicalSelectionModal = <
         )
       }
     >
-      {options.map(({ parent, children, matchedByChild }) => {
-        const selected = draft.find((item) => item.parent === parent);
-        const childCount = hierarchy.childrenOf(parent).length;
-        const expanded = matchedByChild || expandedParents.includes(parent);
-        const parentLabel = hierarchy.parentLabel(parent);
-        return (
-          <div key={parent} className="border-bottom">
-            <div className="d-flex-row d-flex-align-center d-flex-justify-between">
-              <Checkbox
-                small
-                className={clsx(cx('fr-my-1w'), 'checkbox-indeterminate')}
-                options={[
-                  {
-                    label: (
-                      <span>
-                        <b>{parentLabel}</b>
-                        {childCount > 0 && ` (${childCount})`}
-                      </span>
-                    ),
-                    nativeInputProps: {
-                      checked: selected?.children.length === 0,
-                      ref: (input: HTMLInputElement | null) => {
-                        if (input) {
-                          input.indeterminate =
-                            (selected?.children.length ?? 0) > 0;
-                        }
-                      },
-                      onChange: () => setDraft(toggleParent(draft, parent))
+      {isOpen &&
+        options.map(({ parent, children, matchedByChild }) => {
+          const selected = draft.find((item) => item.parent === parent);
+          const childCount = hierarchy.childrenOf(parent).length;
+          const expanded = matchedByChild || expandedParents.includes(parent);
+          const parentLabel = hierarchy.parentLabel(parent);
+          return (
+            <div key={parent} className="border-bottom">
+              <div className="d-flex-row d-flex-align-center d-flex-justify-between">
+                <Checkbox
+                  small
+                  className={clsx(cx('fr-my-1w'), 'checkbox-indeterminate')}
+                  options={[
+                    {
+                      label: (
+                        <span>
+                          <b>{parentLabel}</b>
+                          {childCount > 0 && ` (${childCount})`}
+                        </span>
+                      ),
+                      nativeInputProps: {
+                        checked: selected?.children.length === 0,
+                        ref: (input: HTMLInputElement | null) => {
+                          if (input) {
+                            input.indeterminate =
+                              (selected?.children.length ?? 0) > 0;
+                          }
+                        },
+                        onChange: () => setDraft(toggleParent(draft, parent))
+                      }
                     }
-                  }
-                ]}
-              />
-              {childCount > 0 && (
-                <Button
-                  iconId={
-                    expanded
-                      ? 'fr-icon-arrow-up-s-line'
-                      : 'fr-icon-arrow-down-s-line'
-                  }
-                  priority="tertiary no outline"
-                  size="small"
-                  title={
-                    expanded
-                      ? `Replier ${parentLabel}`
-                      : `Déplier ${parentLabel}`
-                  }
-                  onClick={() => toggleExpanded(parent)}
+                  ]}
+                />
+                {childCount > 0 && (
+                  <Button
+                    iconId={
+                      expanded
+                        ? 'fr-icon-arrow-up-s-line'
+                        : 'fr-icon-arrow-down-s-line'
+                    }
+                    priority="tertiary no outline"
+                    size="small"
+                    title={
+                      expanded
+                        ? `Replier ${parentLabel}`
+                        : `Déplier ${parentLabel}`
+                    }
+                    onClick={() => toggleExpanded(parent)}
+                  />
+                )}
+              </div>
+              {expanded && (
+                <Checkbox
+                  small
+                  className={clsx(
+                    cx('fr-ml-3w', 'fr-mb-1w'),
+                    'checkbox-list-compact'
+                  )}
+                  options={children.map((child) => ({
+                    label: hierarchy.childLabel(child),
+                    nativeInputProps: {
+                      checked: isChildSelected(selected, child),
+                      onChange: () =>
+                        setDraft(toggleChild(hierarchy, draft, parent, child))
+                    }
+                  }))}
                 />
               )}
             </div>
-            {expanded && (
-              <Checkbox
-                small
-                className={clsx(
-                  cx('fr-ml-3w', 'fr-mb-1w'),
-                  'checkbox-list-compact'
-                )}
-                options={children.map((child) => ({
-                  label: hierarchy.childLabel(child),
-                  nativeInputProps: {
-                    checked: isChildSelected(selected, child),
-                    onChange: () =>
-                      setDraft(toggleChild(hierarchy, draft, parent, child))
-                  }
-                }))}
-              />
-            )}
-          </div>
-        );
-      })}
+          );
+        })}
     </AppSelectionModal>
   );
 };
