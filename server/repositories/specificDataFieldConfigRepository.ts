@@ -23,7 +23,7 @@ import {
   type SpecificDataFieldOptionId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { kysely } from './kysely';
-import type { DB } from './kysely.type';
+import type { DB as NewDB } from './kysely.types2';
 
 type FieldOption = {
   id: SpecificDataFieldOptionId;
@@ -533,33 +533,33 @@ const findPlanFieldSettings = async (
 };
 
 const findPlanFieldRows = (
-  trx: Transaction<DB>,
+  trx: Transaction<NewDB>,
   programmingPlanId: ProgrammingPlanId
 ): Promise<
   {
     id: ProgrammingPlanFieldId;
-    fieldId: SpecificDataFieldId;
+    field_id: SpecificDataFieldId;
     required: boolean;
   }[]
 > =>
   trx
-    .selectFrom('programmingPlanFields')
-    .select(['id', 'fieldId', 'required'])
-    .where('programmingPlanId', '=', programmingPlanId)
+    .selectFrom('programming_plan_fields')
+    .select(['id', 'field_id', 'required'])
+    .where('programming_plan_id', '=', programmingPlanId)
     .execute();
 
 const replacePlanFields = async (
-  trx: Transaction<DB>,
-  programmingPlanId: ProgrammingPlanId,
+  trx: Transaction<NewDB>,
+  programming_plan_id: ProgrammingPlanId,
   fields: ProgrammingPlanFieldSetting[]
 ): Promise<void> => {
   const keptFieldIds = fields.map(({ fieldId }) => fieldId);
 
   await trx
-    .deleteFrom('programmingPlanFields')
-    .where('programmingPlanId', '=', programmingPlanId)
+    .deleteFrom('programming_plan_fields')
+    .where('programming_plan_id', '=', programming_plan_id)
     .$if(keptFieldIds.length > 0, (qb) =>
-      qb.where('fieldId', 'not in', keptFieldIds)
+      qb.where('field_id', 'not in', keptFieldIds)
     )
     .execute();
 
@@ -568,60 +568,60 @@ const replacePlanFields = async (
   }
 
   const rows = await trx
-    .insertInto('programmingPlanFields')
+    .insertInto('programming_plan_fields')
     .values(
       fields.map((field, index) => ({
-        programmingPlanId,
-        fieldId: field.fieldId,
+        programming_plan_id,
+        field_id: field.fieldId,
         required: field.required,
         order: index
       }))
     )
     .onConflict((oc) =>
-      oc.columns(['programmingPlanId', 'fieldId']).doUpdateSet((eb) => ({
+      oc.columns(['programming_plan_id', 'field_id']).doUpdateSet((eb) => ({
         required: eb.ref('excluded.required'),
         order: eb.ref('excluded.order')
       }))
     )
-    .returning(['id', 'fieldId'])
+    .returning(['id', 'field_id'])
     .execute();
 
   await trx
-    .deleteFrom('programmingPlanFieldOptions')
+    .deleteFrom('programming_plan_field_options')
     .where(
-      'programmingPlanFieldId',
+      'programming_plan_field_id',
       'in',
       rows.map(({ id }) => id)
     )
     .execute();
 
   const optionRows = rows.flatMap((row) =>
-    optionIdsOf(fields, row.fieldId).map((specificDataFieldOptionId) => ({
-      programmingPlanFieldId: row.id,
-      specificDataFieldOptionId
+    optionIdsOf(fields, row.field_id).map((specific_data_field_option_id) => ({
+      programming_plan_field_id: row.id,
+      specific_data_field_option_id
     }))
   );
 
   if (optionRows.length > 0) {
     await trx
-      .insertInto('programmingPlanFieldOptions')
+      .insertInto('programming_plan_field_options')
       .values(optionRows)
       .execute();
   }
 };
 
 const replaceSubPlanFields = async (
-  trx: Transaction<DB>,
-  programmingSubPlanId: ProgrammingSubPlanId,
+  trx: Transaction<NewDB>,
+  programming_sub_plan_id: ProgrammingSubPlanId,
   fields: ProgrammingSubPlanFieldSetting[]
 ): Promise<void> => {
   const keptFieldIds = fields.map(({ fieldId }) => fieldId);
 
   await trx
-    .deleteFrom('programmingSubPlanFieldsRaw')
-    .where('programmingSubPlanId', '=', programmingSubPlanId)
+    .deleteFrom('programming_sub_plan_fields_raw')
+    .where('programming_sub_plan_id', '=', programming_sub_plan_id)
     .$if(keptFieldIds.length > 0, (qb) =>
-      qb.where('fieldId', 'not in', keptFieldIds)
+      qb.where('field_id', 'not in', keptFieldIds)
     )
     .execute();
 
@@ -630,45 +630,45 @@ const replaceSubPlanFields = async (
   }
 
   const rows = await trx
-    .insertInto('programmingSubPlanFieldsRaw')
+    .insertInto('programming_sub_plan_fields_raw')
     .values(
       fields.map((field, index) => ({
-        programmingSubPlanId,
-        fieldId: field.fieldId,
+        programming_sub_plan_id,
+        field_id: field.fieldId,
         required: field.required,
         order: index,
         inheritance: field.inheritance
       }))
     )
     .onConflict((oc) =>
-      oc.columns(['programmingSubPlanId', 'fieldId']).doUpdateSet((eb) => ({
+      oc.columns(['programming_sub_plan_id', 'field_id']).doUpdateSet((eb) => ({
         required: eb.ref('excluded.required'),
         order: eb.ref('excluded.order'),
         inheritance: eb.ref('excluded.inheritance')
       }))
     )
-    .returning(['id', 'fieldId'])
+    .returning(['id', 'field_id'])
     .execute();
 
   await trx
-    .deleteFrom('programmingSubPlanFieldOptions')
+    .deleteFrom('programming_sub_plan_field_options')
     .where(
-      'programmingSubPlanFieldId',
+      'programming_sub_plan_field_id',
       'in',
       rows.map(({ id }) => id)
     )
     .execute();
 
   const optionRows = rows.flatMap((row) =>
-    optionIdsOf(fields, row.fieldId).map((specificDataFieldOptionId) => ({
-      programmingSubPlanFieldId: row.id,
-      specificDataFieldOptionId
+    optionIdsOf(fields, row.field_id).map((specific_data_field_option_id) => ({
+      programming_sub_plan_field_id: row.id,
+      specific_data_field_option_id
     }))
   );
 
   if (optionRows.length > 0) {
     await trx
-      .insertInto('programmingSubPlanFieldOptions')
+      .insertInto('programming_sub_plan_field_options')
       .values(optionRows)
       .execute();
   }

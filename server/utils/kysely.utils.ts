@@ -2,7 +2,9 @@ type CamelToSnakeCase<S extends string> = S extends `${infer T}${infer U}`
   ? `${T extends Capitalize<T> ? '_' : ''}${Lowercase<T>}${CamelToSnakeCase<U>}`
   : S;
 
-const camelToSnake = <T extends string>(value: T): CamelToSnakeCase<T> =>
+export const toKysely2String = <T extends string>(
+  value: T
+): CamelToSnakeCase<T> =>
   (value[0].toLowerCase() +
     value
       .slice(1)
@@ -19,7 +21,7 @@ export const toKysely2 = <T extends Record<string, any>>(
 ): CamelToSnakeObject<T> => {
   return Object.entries(any).reduce(
     (acc, [key, value]) => {
-      acc[camelToSnake(key)] = value;
+      acc[toKysely2String(key)] = value;
       return acc;
     },
     {} as Record<string, any>

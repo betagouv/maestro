@@ -581,7 +581,7 @@ export interface ProgrammingSubPlansRaw {
   context_managed: boolean;
   delegated: boolean | null;
   delegated_managed: boolean;
-  id: Generated<string>;
+  id: Generated<ProgrammingSubPlanId>;
   matrices: SubPlanMatrices | null;
   matrices_managed: boolean;
   mono_substances: SSD2Id[] | null;

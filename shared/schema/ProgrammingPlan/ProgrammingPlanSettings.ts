@@ -25,6 +25,7 @@ export const ProgrammingPlanSettingKey = z.enum([
   'monoSubstances',
   'multiSubstances',
   'sampleProcedure',
+  'samples',
   'delegated'
 ]);
 export type ProgrammingPlanSettingKey = z.infer<

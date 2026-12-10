@@ -7,9 +7,11 @@ import {
   type ProgrammingSubPlanId
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { assertUnreachable } from 'maestro-shared/utils/typescript';
+import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
 import type { KyselyMaestro } from './kysely.type';
+import type { NewKyselyMaestro } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
@@ -119,13 +121,13 @@ const updateSettings = async (
         'settingsCompleted' | 'subPlanNumber' | 'sachaContextSigle'
       >
   >,
-  executor: KyselyMaestro = kysely
+  executor: NewKyselyMaestro
 ): Promise<void> => {
   console.info('Update programming sub-plan settings', id);
 
   await executor
-    .updateTable('programmingSubPlansRaw')
-    .set(toProgrammingPlanSettingsRow(settings))
+    .updateTable('programming_sub_plans_raw')
+    .set(toKysely2(toProgrammingPlanSettingsRow(settings)))
     .where('id', '=', id)
     .execute();
 };

@@ -110,6 +110,7 @@ overrides:
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
     # /!\ DANGER /!\
+    programming_sub_plans_raw.id: Generated<ProgrammingSubPlanId>
     programming_sub_plans_raw.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_sub_plans_raw.substance_kinds: SubstanceKind[] | null
     programming_sub_plans_raw.matrices: SubPlanMatrices | null

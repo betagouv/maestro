@@ -1,4 +1,4 @@
-import type { Transaction } from 'kysely';
+import type { Insertable, Transaction } from 'kysely';
 import { pick } from 'lodash-es';
 import type { DocumentChecked } from 'maestro-shared/schema/Document/Document';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
@@ -22,15 +22,20 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
-import { executeTransaction } from '../repositories/kysely';
-import type { DB } from '../repositories/kysely.type';
+import { newKysely2 } from '../repositories/kysely';
+import type {
+  DB,
+  ProgrammingPlansSamples,
+  ProgrammingSubPlansSamples
+} from '../repositories/kysely.types2';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
+import { toKysely2, toKysely2String } from '../utils/kysely.utils';
 
 type PlanFieldRow = {
   id: ProgrammingPlanFieldId;
-  fieldId: SpecificDataFieldId;
+  field_id: SpecificDataFieldId;
   required: boolean;
 };
 
@@ -44,30 +49,30 @@ const freezePlanFieldOnSubPlanFields = async (
   }
 
   await trx
-    .updateTable('programmingSubPlanFieldsRaw')
+    .updateTable('programming_sub_plan_fields_raw')
     .set({ inheritance: 'Own', required: planField.required })
     .where('id', 'in', programmingSubPlanFieldIds)
     .execute();
 
   await trx
-    .deleteFrom('programmingSubPlanFieldOptions')
-    .where('programmingSubPlanFieldId', 'in', programmingSubPlanFieldIds)
+    .deleteFrom('programming_sub_plan_field_options')
+    .where('programming_sub_plan_field_id', 'in', programmingSubPlanFieldIds)
     .execute();
 
   const planFieldOptions = await trx
-    .selectFrom('programmingPlanFieldOptions')
-    .select('specificDataFieldOptionId')
-    .where('programmingPlanFieldId', '=', planField.id)
+    .selectFrom('programming_plan_field_options')
+    .select('specific_data_field_option_id')
+    .where('programming_plan_field_id', '=', planField.id)
     .execute();
 
   if (planFieldOptions.length > 0) {
     await trx
-      .insertInto('programmingSubPlanFieldOptions')
+      .insertInto('programming_sub_plan_field_options')
       .values(
-        programmingSubPlanFieldIds.flatMap((programmingSubPlanFieldId) =>
-          planFieldOptions.map(({ specificDataFieldOptionId }) => ({
-            programmingSubPlanFieldId,
-            specificDataFieldOptionId
+        programmingSubPlanFieldIds.flatMap((programming_sub_plan_field_id) =>
+          planFieldOptions.map(({ specific_data_field_option_id }) => ({
+            programming_sub_plan_field_id,
+            specific_data_field_option_id
           }))
         )
       )
@@ -82,15 +87,15 @@ const releasePlanFields = async (
 ): Promise<void> => {
   for (const planField of planFields) {
     const subPlanFields = await trx
-      .selectFrom('programmingSubPlanFieldsRaw as spf')
+      .selectFrom('programming_sub_plan_fields_raw as spf')
       .innerJoin(
-        'programmingSubPlansRaw as sp',
+        'programming_sub_plans_raw as sp',
         'sp.id',
-        'spf.programmingSubPlanId'
+        'spf.programming_sub_plan_id'
       )
       .select(['spf.id', 'spf.inheritance'])
-      .where('sp.programmingPlanId', '=', programmingPlanId)
-      .where('spf.fieldId', '=', planField.fieldId)
+      .where('sp.programming_plan_id', '=', programmingPlanId)
+      .where('spf.field_id', '=', planField.field_id)
       .execute();
 
     const excludedIds = subPlanFields
@@ -99,7 +104,7 @@ const releasePlanFields = async (
 
     if (excludedIds.length > 0) {
       await trx
-        .deleteFrom('programmingSubPlanFieldsRaw')
+        .deleteFrom('programming_sub_plan_fields_raw')
         .where('id', 'in', excludedIds)
         .execute();
     }
@@ -124,9 +129,9 @@ const attachPlanFieldsToSubPlans = async (
   }
 
   const subPlans = await trx
-    .selectFrom('programmingSubPlansRaw')
+    .selectFrom('programming_sub_plans_raw')
     .select('id')
-    .where('programmingPlanId', '=', programmingPlanId)
+    .where('programming_plan_id', '=', programmingPlanId)
     .execute();
 
   if (subPlans.length === 0) {
@@ -134,31 +139,31 @@ const attachPlanFieldsToSubPlans = async (
   }
 
   const subPlanFieldOrders = await trx
-    .selectFrom('programmingSubPlanFieldsRaw as spf')
+    .selectFrom('programming_sub_plan_fields_raw as spf')
     .innerJoin(
-      'programmingSubPlansRaw as sp',
+      'programming_sub_plans_raw as sp',
       'sp.id',
-      'spf.programmingSubPlanId'
+      'spf.programming_sub_plan_id'
     )
-    .select(['spf.programmingSubPlanId', 'spf.order'])
-    .where('sp.programmingPlanId', '=', programmingPlanId)
+    .select(['spf.programming_sub_plan_id', 'spf.order'])
+    .where('sp.programming_plan_id', '=', programmingPlanId)
     .execute();
 
   const lastOrderBySubPlanId: Record<string, number> = {};
   for (const row of subPlanFieldOrders) {
-    lastOrderBySubPlanId[row.programmingSubPlanId] = Math.max(
-      lastOrderBySubPlanId[row.programmingSubPlanId] ?? 0,
+    lastOrderBySubPlanId[row.programming_sub_plan_id] = Math.max(
+      lastOrderBySubPlanId[row.programming_sub_plan_id] ?? 0,
       row.order
     );
   }
 
   await trx
-    .insertInto('programmingSubPlanFieldsRaw')
+    .insertInto('programming_sub_plan_fields_raw')
     .values(
       subPlans.flatMap(({ id }) =>
-        fieldIds.map((fieldId, index) => ({
-          programmingSubPlanId: id,
-          fieldId,
+        fieldIds.map((field_id, index) => ({
+          programming_sub_plan_id: id,
+          field_id,
           order: (lastOrderBySubPlanId[id] ?? 0) + index + 1,
           inheritance: 'Inherited' as const
         }))
@@ -166,7 +171,7 @@ const attachPlanFieldsToSubPlans = async (
     )
     .onConflict((oc) =>
       oc
-        .columns(['programmingSubPlanId', 'fieldId'])
+        .columns(['programming_sub_plan_id', 'field_id'])
         .doUpdateSet({ inheritance: 'Inherited' })
     )
     .execute();
@@ -180,17 +185,22 @@ const replaceNationalCoordinators = async (
   const userIds = nationalCoordinators.map(({ id }) => id);
 
   await trx
-    .deleteFrom('programmingPlanNationalCoordinators')
-    .where('programmingPlanId', '=', programmingPlanId)
-    .$if(userIds.length > 0, (qb) => qb.where('userId', 'not in', userIds))
+    .deleteFrom('programming_plan_national_coordinators')
+    .where('programming_plan_id', '=', programmingPlanId)
+    .$if(userIds.length > 0, (qb) => qb.where('user_id', 'not in', userIds))
     .execute();
 
   if (userIds.length > 0) {
     await trx
-      .insertInto('programmingPlanNationalCoordinators')
-      .values(userIds.map((userId) => ({ programmingPlanId, userId })))
+      .insertInto('programming_plan_national_coordinators')
+      .values(
+        userIds.map((userId) => ({
+          programming_plan_id: programmingPlanId,
+          user_id: userId
+        }))
+      )
       .onConflict((oc) =>
-        oc.columns(['programmingPlanId', 'userId']).doNothing()
+        oc.columns(['programming_plan_id', 'user_id']).doNothing()
       )
       .execute();
   }
@@ -203,9 +213,9 @@ const replaceTechnicalInstruction = async (
   technicalInstructionToCreate: DocumentChecked | undefined
 ): Promise<void> => {
   await trx
-    .deleteFrom('documentProgrammingPlans')
-    .where('programmingPlanId', '=', programmingPlanId)
-    .where('documentId', 'in', (eb) =>
+    .deleteFrom('document_programming_plans')
+    .where('programming_plan_id', '=', programmingPlanId)
+    .where('document_id', 'in', (eb) =>
       eb
         .selectFrom('documents')
         .select('id')
@@ -214,13 +224,19 @@ const replaceTechnicalInstruction = async (
     .execute();
 
   if (technicalInstructionToCreate) {
-    await documentRepository.insert(technicalInstructionToCreate, trx);
+    await documentRepository.insertNewKysely2(
+      technicalInstructionToCreate,
+      trx
+    );
   }
 
   if (technicalInstruction) {
     await trx
-      .insertInto('documentProgrammingPlans')
-      .values({ documentId: technicalInstruction.id, programmingPlanId })
+      .insertInto('document_programming_plans')
+      .values({
+        document_id: technicalInstruction.id,
+        programming_plan_id: programmingPlanId
+      })
       .execute();
   }
 };
@@ -235,7 +251,7 @@ const savePlanSettings = (
   }: ProgrammingPlanSettingsForm,
   technicalInstructionToCreate?: DocumentChecked
 ): Promise<void> =>
-  executeTransaction(async (trx) => {
+  newKysely2.transaction().execute(async (trx) => {
     console.info('Update programming plan settings', programmingPlanId);
 
     await replaceNationalCoordinators(
@@ -251,44 +267,124 @@ const savePlanSettings = (
       technicalInstructionToCreate
     );
 
-    // FIXME ici on passe en newkysely2 et on insère les samples proprement ?
     const storedSettings = await trx
-      .selectFrom('programmingPlans')
-      .select(ProgrammingPlanSettingKey.options.map(managedKey))
+      .selectFrom('programming_plans')
+      .select(
+        ProgrammingPlanSettingKey.options
+          .map(managedKey)
+          .map((value) => toKysely2String(value))
+      )
       .where('id', '=', programmingPlanId)
       .executeTakeFirstOrThrow();
 
     await trx
-      .updateTable('programmingPlans')
-      .set(toProgrammingPlanSettingsRow(settings))
+      .updateTable('programming_plans')
+      .set(toKysely2(toProgrammingPlanSettingsRow(settings)))
       .where('id', '=', programmingPlanId)
       .execute();
 
-    for (const settingKey of ProgrammingPlanSettingKey.options) {
-      const managed = settings[managedKey(settingKey)];
+    await trx
+      .deleteFrom('programming_plans_samples')
+      .where(
+        'fk_programming_plans_samples_id_programming_plans_id',
+        '=',
+        programmingPlanId
+      )
+      .execute();
+    if ((settings.samples?.length ?? 0) > 0) {
+      for (const sample of settings.samples ?? []) {
+        const sampleDb: Insertable<ProgrammingPlansSamples> = {
+          fk_programming_plans_samples_id_programming_plans_id:
+            programmingPlanId,
+          programming_plans_samples_substance_kinds: sample.substanceKinds,
+          programming_plans_samples_copy2_required: sample.copies[1].required,
+          programming_plans_samples_copy2_recipient_kinds:
+            sample.copies[1].recipientKinds,
+          programming_plans_samples_copy3_required: sample.copies[2].required,
+          programming_plans_samples_copy3_recipient_kinds:
+            sample.copies[2].recipientKinds
+        };
+        await trx
+          .insertInto('programming_plans_samples')
+          .values(sampleDb)
+          .execute();
+      }
+    }
 
-      if (managed === storedSettings[managedKey(settingKey)]) {
+    for (const settingKey of ProgrammingPlanSettingKey.options) {
+      const managed: boolean = settings[managedKey(settingKey)];
+
+      const managedKeyKysely2 = toKysely2String(managedKey(settingKey));
+      if (managed === storedSettings[managedKeyKysely2]) {
         continue;
       }
 
       if (managed) {
         await trx
-          .updateTable('programmingSubPlansRaw')
-          .set(managedKey(settingKey), false)
-          .where('programmingPlanId', '=', programmingPlanId)
+          .updateTable('programming_sub_plans_raw')
+          .set(managedKeyKysely2, false)
+          .where('programming_plan_id', '=', programmingPlanId)
           .$if(
             SubstanceKindsDependentSettingKey.safeParse(settingKey).success,
-            (qb) => qb.where('substanceKindsManaged', '=', false)
+            (qb) => qb.where('substance_kinds_managed', '=', false)
           )
           .execute();
       } else {
-        await trx
-          .updateTable('programmingSubPlansRaw')
-          .set(toProgrammingPlanSettingsRow(pick(settings, settingKey)))
-          .set(managedKey(settingKey), true)
-          .where('programmingPlanId', '=', programmingPlanId)
-          .where(managedKey(settingKey), '=', false)
-          .execute();
+        if (settingKey !== 'samples') {
+          await trx
+            .updateTable('programming_sub_plans_raw')
+            .set(
+              toKysely2(
+                toProgrammingPlanSettingsRow(pick(settings, settingKey))
+              )
+            )
+            .set(managedKeyKysely2, true)
+            .where('programming_plan_id', '=', programmingPlanId)
+            .where(managedKeyKysely2, '=', false)
+            .execute();
+        } else {
+          const updated = await trx
+            .updateTable('programming_sub_plans_raw')
+            .set('samples_managed', true)
+            .where('programming_plan_id', '=', programmingPlanId)
+            .where('samples_managed', '=', false)
+            .returning('id')
+            .execute();
+          const updatedSubPlanIds = updated.map(({ id }) => id);
+          await trx
+            .deleteFrom('programming_sub_plans_samples')
+            .where(
+              'fk_programming_sub_plans_samples_id_programming_sub_plans_id',
+              'in',
+              updatedSubPlanIds
+            )
+            .execute();
+
+          if ((settings.samples?.length ?? 0) > 0) {
+            for (const subPlanId of updatedSubPlanIds) {
+              for (const sample of settings.samples ?? []) {
+                const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
+                  fk_programming_sub_plans_samples_id_programming_sub_plans_id:
+                    subPlanId,
+                  programming_sub_plans_samples_substance_kinds:
+                    sample.substanceKinds,
+                  programming_sub_plans_samples_copy2_required:
+                    sample.copies[1].required,
+                  programming_sub_plans_samples_copy2_recipient_kinds:
+                    sample.copies[1].recipientKinds,
+                  programming_sub_plans_samples_copy3_required:
+                    sample.copies[2].required,
+                  programming_sub_plans_samples_copy3_recipient_kinds:
+                    sample.copies[2].recipientKinds
+                };
+                await trx
+                  .insertInto('programming_sub_plans_samples')
+                  .values(sampleDb)
+                  .execute();
+              }
+            }
+          }
+        }
       }
     }
 
@@ -296,11 +392,11 @@ const savePlanSettings = (
       for (const { settingKey, substanceKind } of SubstancesSettings) {
         if (!(settings.substanceKinds ?? []).includes(substanceKind)) {
           await trx
-            .updateTable('programmingSubPlansRaw')
-            .set(settingKey, null)
-            .where('programmingPlanId', '=', programmingPlanId)
-            .where('substanceKindsManaged', '=', false)
-            .where(managedKey(settingKey), '=', true)
+            .updateTable('programming_sub_plans_raw')
+            .set(toKysely2String(settingKey), null)
+            .where('programming_plan_id', '=', programmingPlanId)
+            .where('substance_kinds_managed', '=', false)
+            .where(toKysely2String(managedKey(settingKey)), '=', true)
             .execute();
         }
       }
@@ -312,12 +408,14 @@ const savePlanSettings = (
         programmingPlanId
       );
     const nextFieldIds = new Set(fields.map(({ fieldId }) => fieldId));
-    const storedFieldIds = new Set(storedFields.map(({ fieldId }) => fieldId));
+    const storedFieldIds = new Set(
+      storedFields.map(({ field_id }) => field_id)
+    );
 
     await releasePlanFields(
       trx,
       programmingPlanId,
-      storedFields.filter(({ fieldId }) => !nextFieldIds.has(fieldId))
+      storedFields.filter(({ field_id }) => !nextFieldIds.has(field_id))
     );
 
     await specificDataFieldConfigRepository.replacePlanFields(
@@ -340,7 +438,7 @@ const saveSubPlanSettings = (
   programmingSubPlanId: ProgrammingSubPlanId,
   { fields, ...settings }: ProgrammingSubPlanSettingsForm
 ): Promise<void> =>
-  executeTransaction(async (trx) => {
+  newKysely2.transaction().execute(async (trx) => {
     console.info('Update programming sub-plan settings', programmingSubPlanId);
 
     const ownSettings = pick(settings, [
@@ -365,7 +463,7 @@ const saveSubPlanSettings = (
         trx,
         programmingPlanId
       );
-    const planFieldIds = new Set(planFields.map(({ fieldId }) => fieldId));
+    const planFieldIds = new Set(planFields.map(({ field_id }) => field_id));
     const bodyFieldIds = new Set(fields.map(({ fieldId }) => fieldId));
 
     const claimed: ProgrammingSubPlanFieldSetting[] = fields.map((field) => ({
@@ -375,9 +473,9 @@ const saveSubPlanSettings = (
     }));
 
     const omitted: ProgrammingSubPlanFieldSetting[] = planFields
-      .filter(({ fieldId }) => !bodyFieldIds.has(fieldId))
-      .map(({ fieldId, required }) => ({
-        fieldId,
+      .filter(({ field_id }) => !bodyFieldIds.has(field_id))
+      .map(({ field_id, required }) => ({
+        fieldId: field_id,
         required,
         optionIds: [],
         inheritance: 'Inherited',

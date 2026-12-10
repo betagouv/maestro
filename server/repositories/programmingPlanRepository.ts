@@ -405,7 +405,6 @@ const insert = async (
         .insertInto('programming_sub_plans_raw')
         .values(subPlans)
         .execute();
-      // FIXME faire ça dans le code de prod
       for (const subPlan of programmingPlan.subPlans) {
         if ((subPlan.samples?.length ?? 0) > 0) {
           for (const sample of subPlan.samples ?? []) {
