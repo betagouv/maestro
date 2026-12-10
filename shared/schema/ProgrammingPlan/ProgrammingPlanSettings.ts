@@ -18,7 +18,6 @@ import { SubPlanMatrices } from './SubPlanMatrices';
 export const ProgrammingPlanSettingKey = z.enum([
   'stages',
   'substanceKinds',
-  'samples',
   'matrices',
   'context',
   'programmingInstruction',
@@ -77,7 +76,7 @@ export const ProgrammingPlanSettings = z.object({
   delegated: z.boolean().nullable(),
   delegatedManaged: z.boolean()
 } satisfies Record<ProgrammingPlanSettingKey, z.ZodType> &
-  Record<`${ProgrammingPlanSettingKey}Managed`, z.ZodType>);
+  Record<`${ProgrammingPlanSettingKey}Managed`, z.ZodType> & {samplesManaged: z.ZodBoolean, samples: z.ZodType});
 
 export type ProgrammingPlanSettings = z.infer<typeof ProgrammingPlanSettings>;
 
