@@ -1,9 +1,11 @@
 import { isNil, omit, omitBy } from 'lodash-es';
 import { DocumentChecked } from 'maestro-shared/schema/Document/Document';
 import type { FindDocumentOptions } from 'maestro-shared/schema/Document/FindDocumentOptions';
+import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
 import type { KyselyMaestro } from './kysely.type';
+import type { NewKyselyMaestro } from './kysely.types2';
 import { sampleDocumentsTable } from './sampleRepository';
 
 const documentsTable = 'documents';
@@ -103,7 +105,28 @@ const findMany = async (
       )
     );
 };
-
+const insertNewKysely2 = async (
+  document: DocumentChecked,
+  trx: NewKyselyMaestro
+): Promise<void> => {
+  console.info('Insert document', document.id);
+  await trx
+    .insertInto('documents')
+    .values(toKysely2(omit(document, 'programmingPlanIds')))
+    .execute();
+  if (document.programmingPlanIds?.length) {
+    const documentProgrammingPlans = document.programmingPlanIds.map(
+      (programmingPlanId) => ({
+        document_id: document.id,
+        programming_plan_id: programmingPlanId
+      })
+    );
+    await trx
+      .insertInto('document_programming_plans')
+      .values(documentProgrammingPlans)
+      .execute();
+  }
+};
 const insert = async (
   document: DocumentChecked,
   trx: KyselyMaestro = kysely
@@ -162,6 +185,7 @@ const deleteOne = async (id: string): Promise<void> => {
 
 export const documentRepository = {
   insert,
+  insertNewKysely2,
   update,
   findMany,
   findUnique,

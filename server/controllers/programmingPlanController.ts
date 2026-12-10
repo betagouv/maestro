@@ -71,6 +71,7 @@ import {
 import { HttpStatus } from '../constants/httpStatus';
 import { getAndCheckProgrammingPlan } from '../middlewares/checks/programmingPlanCheck';
 import { documentRepository } from '../repositories/documentRepository';
+import { newKysely2 } from '../repositories/kysely.ts';
 import { laboratoryRepository } from '../repositories/laboratoryRepository';
 import localPrescriptionRepository from '../repositories/localPrescriptionRepository';
 import { matrixRepository } from '../repositories/matrixRepository';
@@ -1013,11 +1014,12 @@ Vous pouvez maintenant gérer l’affectation des laboratoires pour ces sous-pla
         )
       );
 
-      await programmingPlanRepository.update({
-        ...programmingPlan,
-        closedAt: new Date(),
-        closedBy: user.id
-      });
+      await newKysely2
+        .updateTable('programming_plans_raw')
+        .set('closed_at', new Date())
+        .set('closed_by', user.id)
+        .where('id', '=', programmingPlan.id)
+        .execute();
 
       await sampleRepository.deleteDraftOnProgrammingPlan(programmingPlan.id);
 
@@ -1275,10 +1277,11 @@ Vous pouvez maintenant gérer l’affectation des laboratoires pour ces sous-pla
       }
 
       if (body.title && body.title !== programmingPlan.title) {
-        await programmingPlanRepository.update({
-          ...programmingPlan,
-          title: body.title
-        });
+        await newKysely2
+          .updateTable('programming_plans_raw')
+          .set('title', body.title)
+          .where('id', '=', programmingPlan.id)
+          .execute();
       }
 
       await programmingPlanSettingsService.savePlanSettings(
