@@ -28,7 +28,7 @@ import {
 } from 'maestro-shared/test/specificDataFixtures';
 import { SamplerDaoaFixture } from 'maestro-shared/test/userFixtures';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { kysely } from '../repositories/kysely';
+import { kysely, newKysely2 } from '../repositories/kysely';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
 import { userRepository } from '../repositories/userRepository';
@@ -67,10 +67,14 @@ describe('ProgrammingPlan settings inheritance', () => {
   afterEach(async () => {
     await savePlanSettings({});
     for (const subPlan of subPlanFixtures) {
-      await programmingSubPlanRepository.updateSettings(subPlan.id, {
-        ...pickProgrammingPlanSettings(subPlan),
-        settingsCompleted: false
-      });
+      await programmingSubPlanRepository.updateSettings(
+        subPlan.id,
+        {
+          ...pickProgrammingPlanSettings(subPlan),
+          settingsCompleted: false
+        },
+        newKysely2
+      );
     }
   });
 
@@ -111,7 +115,8 @@ describe('ProgrammingPlan settings inheritance', () => {
       await managePlanStages([{ stage: 'TRANSFORMATION', subStages: [] }]);
       await programmingSubPlanRepository.updateSettings(
         DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
+        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true },
+        newKysely2
       );
 
       await managePlanStages([{ stage: 'ABATTAGE', subStages: [] }]);
@@ -197,7 +202,8 @@ describe('ProgrammingPlan settings inheritance', () => {
       });
       await programmingSubPlanRepository.updateSettings(
         DAOABovinInProgressSubPlanFixture.id,
-        { monoSubstances: [glyphosate], monoSubstancesManaged: true }
+        { monoSubstances: [glyphosate], monoSubstancesManaged: true },
+        newKysely2
       );
       await programmingSubPlanRepository.updateSettings(
         DAOAVolailleInProgressSubPlanFixture.id,
@@ -206,7 +212,8 @@ describe('ProgrammingPlan settings inheritance', () => {
           substanceKindsManaged: true,
           monoSubstances: [glyphosate],
           monoSubstancesManaged: true
-        }
+        },
+        newKysely2
       );
 
       await savePlanSettings({
@@ -263,7 +270,8 @@ describe('ProgrammingPlan settings inheritance', () => {
           substanceKindsManaged: true,
           samples: [defaultProgrammingPlanSample],
           samplesManaged: true
-        }
+        },
+        newKysely2
       );
 
       await savePlanSamples(true);
@@ -302,7 +310,8 @@ describe('ProgrammingPlan settings inheritance', () => {
 
       await programmingSubPlanRepository.updateSettings(
         DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
+        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true },
+        newKysely2
       );
 
       await expect(
@@ -327,12 +336,14 @@ describe('ProgrammingPlan settings inheritance', () => {
       await managePlanStages([{ stage: 'TRANSFORMATION', subStages: [] }]);
       await programmingSubPlanRepository.updateSettings(
         DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
+        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true },
+        newKysely2
       );
 
       await programmingSubPlanRepository.updateSettings(
         DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: false }
+        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: false },
+        newKysely2
       );
 
       await expect(
@@ -355,10 +366,14 @@ describe('ProgrammingPlan settings inheritance', () => {
     const subPlanIds = subPlanFixtures.map((subPlan) => subPlan.id);
 
     for (const subPlan of subPlanFixtures) {
-      await programmingSubPlanRepository.updateSettings(subPlan.id, {
-        stages: null,
-        stagesManaged: true
-      });
+      await programmingSubPlanRepository.updateSettings(
+        subPlan.id,
+        {
+          stages: null,
+          stagesManaged: true
+        },
+        newKysely2
+      );
     }
 
     await expect(targetedSubPlanIds()).resolves.toEqual(

@@ -60,7 +60,7 @@ import { expectArrayToContainElements } from 'maestro-shared/test/utils';
 import { withISOStringDates } from 'maestro-shared/utils/date';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { kysely, newKysely2 } from '../../repositories/kysely';
+import { kysely } from '../../repositories/kysely';
 import { Laboratories } from '../../repositories/laboratoryRepository';
 import { LocalPrescriptionChanges } from '../../repositories/localPrescriptionChangeRepository';
 import { LocalPrescriptionComments } from '../../repositories/localPrescriptionCommentRepository';
@@ -854,9 +854,8 @@ describe('Local prescriptions router', () => {
           )
         ) as LocalPrescription;
       const subPlanId = validatedControlPrescription.programmingSubPlanId;
-      // FIXME il faudrait reconstruire les samples ici pour ne pas taper sur le plan en utilisant la view
       const { samples, samplesManaged } = await kysely
-        .selectFrom('programmingSubPlansRaw')
+        .selectFrom('programmingSubPlans')
         .select(['samples', 'samplesManaged'])
         .where('id', '=', subPlanId)
         .executeTakeFirstOrThrow();

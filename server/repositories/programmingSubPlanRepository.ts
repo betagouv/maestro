@@ -1,3 +1,4 @@
+import type { Insertable, Transaction } from 'kysely';
 import { isNil } from 'lodash-es';
 import { LaboratoryAgreementSubPlan } from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
 import { FindProgrammingSubPlanOptions } from 'maestro-shared/schema/ProgrammingPlan/FindProgrammingSubPlanOptions';
@@ -11,7 +12,11 @@ import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
 import type { KyselyMaestro } from './kysely.type';
-import type { NewKyselyMaestro } from './kysely.types2';
+import type {
+  DB,
+  NewKyselyMaestro,
+  ProgrammingSubPlansSamples
+} from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
@@ -121,15 +126,42 @@ const updateSettings = async (
         'settingsCompleted' | 'subPlanNumber' | 'sachaContextSigle'
       >
   >,
-  executor: NewKyselyMaestro
+  trx: Transaction<DB>
 ): Promise<void> => {
   console.info('Update programming sub-plan settings', id);
 
-  await executor
+  await trx
     .updateTable('programming_sub_plans_raw')
     .set(toKysely2(toProgrammingPlanSettingsRow(settings)))
     .where('id', '=', id)
     .execute();
+
+  await trx
+    .deleteFrom('programming_sub_plans_samples')
+    .where(
+      'fk_programming_sub_plans_samples_id_programming_sub_plans_id',
+      '=',
+      id
+    )
+    .execute();
+  if ((settings.samples?.length ?? 0) > 0) {
+    for (const sample of settings.samples ?? []) {
+      const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
+        fk_programming_sub_plans_samples_id_programming_sub_plans_id: id,
+        programming_sub_plans_samples_substance_kinds: sample.substanceKinds,
+        programming_sub_plans_samples_copy2_required: sample.copies[1].required,
+        programming_sub_plans_samples_copy2_recipient_kinds:
+          sample.copies[1].recipientKinds,
+        programming_sub_plans_samples_copy3_required: sample.copies[2].required,
+        programming_sub_plans_samples_copy3_recipient_kinds:
+          sample.copies[2].recipientKinds
+      };
+      await trx
+        .insertInto('programming_sub_plans_samples')
+        .values(sampleDb)
+        .execute();
+    }
+  }
 };
 
 const findYearSubPlanNumbers = async (

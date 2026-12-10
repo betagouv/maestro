@@ -30,7 +30,7 @@ import {
   test
 } from 'vitest';
 import { documentRepository } from '../repositories/documentRepository';
-import { kysely } from '../repositories/kysely';
+import { kysely, newKysely2 } from '../repositories/kysely';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { programmingPlanDuplicationService } from './programmingPlanDuplicationService';
 
@@ -119,10 +119,14 @@ const duplicateDomain = async () => {
 };
 
 beforeEach(async () => {
-  await programmingSubPlanRepository.updateSettings(sourceSubPlanId, {
-    samples,
-    samplesManaged: true
-  });
+  await programmingSubPlanRepository.updateSettings(
+    sourceSubPlanId,
+    {
+      samples,
+      samplesManaged: true
+    },
+    newKysely2
+  );
 });
 
 afterEach(async () => {
@@ -176,10 +180,14 @@ afterEach(async () => {
   createdPlanIds.length = 0;
   createdDomainIds.length = 0;
 
-  await programmingSubPlanRepository.updateSettings(sourceSubPlanId, {
-    samples: DAOAVolailleInProgressSubPlanFixture.samples,
-    samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
-  });
+  await programmingSubPlanRepository.updateSettings(
+    sourceSubPlanId,
+    {
+      samples: DAOAVolailleInProgressSubPlanFixture.samples,
+      samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
+    },
+    newKysely2
+  );
 });
 
 describe('duplicateSubPlan', () => {

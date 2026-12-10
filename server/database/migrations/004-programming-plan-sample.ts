@@ -2,6 +2,8 @@ import type { Kysely } from 'kysely';
 import { sql } from 'kysely';
 
 export async function up(db: Kysely<any>): Promise<void> {
+  //FIXME il manque les PK
+  //FIXME peut-être trop tard mais en relisant, on devrait pas renommer les échantillons en autre chose que les samples ?
   await sql`CREATE TABLE programming_sub_plans_samples(
     programming_sub_plans_samples_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
 fk_programming_sub_plans_samples_id_programming_sub_plans_id uuid NOT NULL, 

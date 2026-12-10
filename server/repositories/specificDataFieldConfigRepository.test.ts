@@ -17,7 +17,7 @@ import {
   StageFieldOptions
 } from 'maestro-shared/test/specificDataFixtures';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { executeTransaction, kysely } from './kysely';
+import { executeNewTransaction, kysely, newKysely2 } from './kysely';
 import { specificDataFieldConfigRepository } from './specificDataFieldConfigRepository';
 
 const sachaFieldKeys = [...new Set(SachaFieldConfigs.map((c) => c.field.key))];
@@ -290,7 +290,7 @@ describe('settings form snapshots', () => {
       managedAtPlanLevel: false
     };
 
-    await executeTransaction((trx) =>
+    await executeNewTransaction((trx) =>
       specificDataFieldConfigRepository.replaceSubPlanFields(
         trx,
         DAOAInProgressVolailleSubPlanId,
@@ -311,7 +311,7 @@ describe('settings form snapshots', () => {
     });
     expect(config?.field.options.map((_) => _.value)).toEqual(['OPT1']);
 
-    await executeTransaction((trx) =>
+    await executeNewTransaction((trx) =>
       specificDataFieldConfigRepository.replaceSubPlanFields(
         trx,
         DAOAInProgressVolailleSubPlanId,
@@ -325,25 +325,29 @@ describe('settings form snapshots', () => {
   test('adds and drops a plan descriptor through a whole-form write', async () => {
     const planField = { fieldId, required: true, optionIds: [optionId] };
 
-    await executeTransaction((trx) =>
-      specificDataFieldConfigRepository.replacePlanFields(
-        trx,
-        programmingPlanId,
-        [planField]
-      )
-    );
+    await newKysely2
+      .transaction()
+      .execute((trx) =>
+        specificDataFieldConfigRepository.replacePlanFields(
+          trx,
+          programmingPlanId,
+          [planField]
+        )
+      );
 
     await expect(
       specificDataFieldConfigRepository.findPlanFieldSettings(programmingPlanId)
     ).resolves.toEqual([planField]);
 
-    await executeTransaction((trx) =>
-      specificDataFieldConfigRepository.replacePlanFields(
-        trx,
-        programmingPlanId,
-        []
-      )
-    );
+    await newKysely2
+      .transaction()
+      .execute((trx) =>
+        specificDataFieldConfigRepository.replacePlanFields(
+          trx,
+          programmingPlanId,
+          []
+        )
+      );
 
     await expect(
       specificDataFieldConfigRepository.findPlanFieldSettings(programmingPlanId)
