@@ -9,21 +9,20 @@ import { DashboardNotice } from '../../../components/DashboardNotice/DashboardNo
 import { useForm } from '../../../hooks/useForm';
 import { ApiClientContext } from '../../../services/apiClient';
 
-type Props = Record<never, never>;
+type Props = {
+  notice: Notice;
+};
 export const AdminViewDashboardNotice: FunctionComponent<Props> = ({
+  notice,
   ..._rest
 }) => {
   assert<Equals<keyof typeof _rest, never>>();
 
-  const { useGetNoticeQuery, useUpdateNoticeMutation } =
-    useContext(ApiClientContext);
+  const { useUpdateNoticeMutation } = useContext(ApiClientContext);
 
-  const { data } = useGetNoticeQuery({ type: 'dashboard' });
   const [updateDashboardNotice] = useUpdateNoticeMutation();
 
-  const [dashboardNotice, setDashboardNotice] = useState<Notice>(
-    data ?? { type: 'dashboard', title: null, description: null }
-  );
+  const [dashboardNotice, setDashboardNotice] = useState<Notice>(notice);
 
   const form = useForm(Notice, dashboardNotice);
 

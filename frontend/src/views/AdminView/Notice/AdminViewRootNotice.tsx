@@ -10,19 +10,20 @@ import AppTextInput from '../../../components/_app/AppTextInput/AppTextInput';
 import { RootNoticeComponent } from '../../../components/RootNotice/RootNotice';
 import { useForm } from '../../../hooks/useForm';
 
-type Props = Record<never, never>;
-export const AdminViewRootNotice: FunctionComponent<Props> = ({ ..._rest }) => {
+type Props = {
+  notice: Notice;
+};
+export const AdminViewRootNotice: FunctionComponent<Props> = ({
+  notice,
+  ..._rest
+}) => {
   assert<Equals<keyof typeof _rest, never>>();
 
-  const { useGetNoticeQuery, useUpdateNoticeMutation } =
-    useContext(ApiClientContext);
+  const { useUpdateNoticeMutation } = useContext(ApiClientContext);
 
-  const { data } = useGetNoticeQuery({ type: 'root' });
   const [updateRootNotice] = useUpdateNoticeMutation();
 
-  const [rootNotice, setRootNotice] = useState<Notice>(
-    data ?? { type: 'root', title: null, description: null }
-  );
+  const [rootNotice, setRootNotice] = useState<Notice>(notice);
 
   const form = useForm(Notice, rootNotice);
 
