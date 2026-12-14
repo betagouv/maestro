@@ -2,11 +2,13 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import {
   CamelCasePlugin,
+  type InsertObject,
   Kysely,
   PostgresDialect,
   type Transaction
 } from 'kysely';
 import { FileMigrationProvider, Migrator } from 'kysely/migration';
+import { chunk } from 'lodash-es';
 import pg from 'pg';
 import config from '../utils/config';
 import type { DB, KyselyMaestro } from './kysely.type';
@@ -95,4 +97,14 @@ export const migrateToLatest = async (
     process.exit(1);
   }
   console.info('db migration finished');
+};
+
+export const insertIntoBulk = async <T extends keyof DB>(
+  values: InsertObject<DB, T>[],
+  table: T,
+  db: Transaction<DB>
+): Promise<void> => {
+  for (const data of chunk(values, 1000)) {
+    await db.insertInto(table).values(data).execute();
+  }
 };

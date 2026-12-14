@@ -22,7 +22,7 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
-import { executeTransaction } from '../repositories/kysely';
+import { executeTransaction, insertIntoBulk } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.type';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
@@ -61,17 +61,18 @@ const freezePlanFieldOnSubPlanFields = async (
     .execute();
 
   if (planFieldOptions.length > 0) {
-    await trx
-      .insertInto('programmingSubPlanFieldOptions')
-      .values(
-        programmingSubPlanFieldIds.flatMap((programmingSubPlanFieldId) =>
-          planFieldOptions.map(({ specificDataFieldOptionId }) => ({
-            programmingSubPlanFieldId,
-            specificDataFieldOptionId
-          }))
-        )
-      )
-      .execute();
+    const programmingPlanFieldOptions = programmingSubPlanFieldIds.flatMap(
+      (programmingSubPlanFieldId) =>
+        planFieldOptions.map(({ specificDataFieldOptionId }) => ({
+          programmingSubPlanFieldId,
+          specificDataFieldOptionId
+        }))
+    );
+    await insertIntoBulk(
+      programmingPlanFieldOptions,
+      'programmingSubPlanFieldOptions',
+      trx
+    );
   }
 };
 
