@@ -1,4 +1,5 @@
 import XMLBuilder from 'fast-xml-builder';
+import type { Selectable } from 'kysely';
 import {
   type Department,
   DepartmentLabels
@@ -7,8 +8,9 @@ import type { LaboratoryShortName } from 'maestro-shared/referential/Laboratory'
 import type { LaboratoryWithSacha } from 'maestro-shared/schema/Laboratory/Laboratory';
 import { formatWithTz } from 'maestro-shared/utils/date';
 import { type ZodObject, z } from 'zod';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { SachaConf } from '../../repositories/kysely.types2';
 import config from '../../utils/config';
+import type { SnakeToCamelObject } from '../../utils/kysely.utils';
 import {
   type Acquittement,
   acquittementValidator,
@@ -31,7 +33,7 @@ export const generateXMLAcquitement = async (
   messagesNonAcquittement: Acquittement['MessageNonAcquittement'],
   department: Department,
   dateNow: number,
-  sachaConf: SachaConf,
+  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
   laboratory: LaboratoryWithSacha
 ): Promise<XmlFile> => {
   return generateXML(
@@ -78,7 +80,7 @@ export const generateXML = async <T extends SachaFileType>(
   content: z.infer<(typeof fileTypeConf)[T]['content']>,
   dateNow: number,
   department: Department,
-  sachaConf: SachaConf,
+  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
   laboratory: Pick<LaboratoryWithSacha, 'name' | 'shortName' | 'sacha'>
 ): Promise<XmlFile> => {
   const builder = new XMLBuilder({

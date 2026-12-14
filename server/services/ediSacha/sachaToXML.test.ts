@@ -1,6 +1,8 @@
+import type { Selectable } from 'kysely';
 import type { LaboratoryWithSacha } from 'maestro-shared/schema/Laboratory/Laboratory';
 import { expect, test } from 'vitest';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { SachaConf } from '../../repositories/kysely.types2';
+import type { SnakeToCamelObject } from '../../utils/kysely.utils';
 import {
   generateXMLAcquitement,
   getXmlFileName,
@@ -33,7 +35,9 @@ const laboratory: LaboratoryWithSacha = {
 const sachaConf = {
   versionReferenceStandardisees: 'v12341234',
   versionReferencePrescripteur: 'v234'
-} as const satisfies SachaConf;
+} as const satisfies SnakeToCamelObject<
+  Selectable<Omit<SachaConf, 'singleton'>>
+>;
 
 test(`génère un XML d'acquittement`, async () => {
   expect(

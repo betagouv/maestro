@@ -1,3 +1,4 @@
+import type { Selectable } from 'kysely';
 import type { LaboratoryWithSacha } from 'maestro-shared/schema/Laboratory/Laboratory';
 import type { MatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type {
@@ -21,7 +22,8 @@ import { MatrixReferentialFixture } from 'maestro-shared/test/matrixFixtures';
 import { Sampler1Fixture } from 'maestro-shared/test/userFixtures';
 import type { MaestroDate } from 'maestro-shared/utils/date';
 import { describe, expect, test } from 'vitest';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { SachaConf } from '../../repositories/kysely.types2';
+import type { SnakeToCamelObject } from '../../utils/kysely.utils';
 import { generateXMLDAI, getCommemoratifs } from './sachaDAI';
 
 const laboratory: LaboratoryWithSacha = {
@@ -49,7 +51,9 @@ const laboratory: LaboratoryWithSacha = {
 const sachaConf = {
   versionReferenceStandardisees: 'v12341234',
   versionReferencePrescripteur: 'v234'
-} as const satisfies SachaConf;
+} as const satisfies SnakeToCamelObject<
+  Selectable<Omit<SachaConf, 'singleton'>>
+>;
 
 const sachaCommemoratifSigleEspece = 'ESPECE' as CommemoratifSigle;
 

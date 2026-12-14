@@ -276,13 +276,6 @@ export interface SachaResidueMappings {
 /**
  * @deprecated use types2.ts
  */
-export interface SachaConf {
-  versionReferenceStandardisees: string;
-  versionReferencePrescripteur: string;
-}
-/**
- * @deprecated use types2.ts
- */
 export interface SachaCommemoratifs {
   sigle: CommemoratifSigle;
   libelle: string;
@@ -800,7 +793,6 @@ export interface DB {
   localPrescriptions: LocalPrescriptions;
   residueAnalytes: ResidueAnalytes;
   sachaResidueMappings: SachaResidueMappings;
-  sachaConf: SachaConf;
   sachaCommemoratifs: SachaCommemoratifs;
   sachaCommemoratifValues: SachaCommemoratifValues;
   sachaContexts: SachaContexts;
