@@ -4,8 +4,7 @@ import { AnalysisDaiAdminView } from './AnalysisDaiAdminView/AnalysisDaiAdminVie
 import { AnalysisRaiAdminView } from './AnalysisRaiAdminView/AnalysisRaiAdminView';
 import { LaboratoriesAdminView } from './LaboratoriesAdminView/LaboratoriesAdminView';
 import { LaboratoryResidueMappingsView } from './LaboratoryResidueMappingsView/LaboratoryResidueMappingsView';
-import { AdminViewDashboardNotice } from './Notice/AdminViewDashboardNotice';
-import { AdminViewRootNotice } from './Notice/AdminViewRootNotice';
+import { AdminViewNotices } from './Notice/AdminViewNotices';
 import { SpecificDataFieldsView } from './SpecificDataFields/SpecificDataFieldsView';
 
 export const adminSections = [
@@ -13,12 +12,7 @@ export const adminSections = [
     slug: 'alertes',
     label: 'Alerte et message',
     accountPermission: 'manageNotices',
-    content: (
-      <>
-        <AdminViewRootNotice />
-        <AdminViewDashboardNotice />
-      </>
-    )
+    content: <AdminViewNotices />
   },
   {
     slug: 'descripteurs',
