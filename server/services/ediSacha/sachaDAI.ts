@@ -23,6 +23,7 @@ import { sachaCommemoratifRepository } from '../../repositories/sachaCommemorati
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import { sachaContextRepository } from '../../repositories/sachaContextRepository';
 import { specificDataFieldConfigRepository } from '../../repositories/specificDataFieldConfigRepository';
+import { fromKysely2ToLegacyKysely } from '../../utils/kysely.utils';
 import type { DaiSentResult } from '../daiSendingService';
 import { documentService } from '../documentService';
 import { referencesFromSample, SampleReference } from './sachaReferences';
@@ -303,7 +304,7 @@ export const sendDAIWithEDI = async (
     specificDataRecord,
     sachaCommemoratifRecord,
     sachaContext,
-    sachaConf,
+    fromKysely2ToLegacyKysely(sachaConf),
     laboratory
   );
 

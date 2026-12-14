@@ -18,6 +18,7 @@ import type { SachaConf } from '../../repositories/kysely.type';
 import { laboratoryRepository } from '../../repositories/laboratoryRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import config from '../../utils/config';
+import { fromKysely2ToLegacyKysely } from '../../utils/kysely.utils';
 import { documentService } from '../documentService';
 import { tchapService } from '../tchapService';
 import { RaiLabError } from './sachaErrors';
@@ -284,7 +285,7 @@ export const replayRai = async (
   const response = await processSachaContent(
     content,
     xmlDocument.id,
-    sachaConf,
+    fromKysely2ToLegacyKysely(sachaConf),
     xmlDocument.filename
   );
   await analysisRaiRepository.update(rai.id, {
@@ -387,7 +388,7 @@ export const doSftp = async () => {
         const response = await processSachaContent(
           content,
           xmlDocumentId,
-          sachaConf,
+          fromKysely2ToLegacyKysely(sachaConf),
           xmlFileName
         );
         const raiId = await analysisRaiRepository.insert({

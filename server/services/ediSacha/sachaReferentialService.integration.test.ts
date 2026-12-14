@@ -429,7 +429,7 @@ describe('importSachaReferential (DS01)', () => {
     await importSachaReferential(xml);
     const version = await sachaConfRepository.get();
 
-    expect(version.versionReferenceStandardisees).toEqual(
+    expect(version.version_reference_standardisees).toEqual(
       'DS01DGALDGAL251224111923306'
     );
   });
@@ -478,9 +478,9 @@ describe('importSachaReferential (RP01)', () => {
         { sigle: temperature.sigle, level: 'SampleMatrix' }
       ]
     });
-    expect((await sachaConfRepository.get()).versionReferencePrescripteur).toBe(
-      'RP01DGALDGAL260803195529876'
-    );
+    expect(
+      (await sachaConfRepository.get()).version_reference_prescripteur
+    ).toBe('RP01DGALDGAL260803195529876');
   });
 
   test('keeps a frozen or removed context and its lines as deprecated, and restores them', async () => {

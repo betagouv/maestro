@@ -1,8 +1,9 @@
 import { groupBy } from 'lodash-es';
 import type { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import type { SachaContext } from 'maestro-shared/schema/SachaContext/SachaContext';
+import { toKysely2 } from '../utils/kysely.utils';
 import { kysely } from './kysely';
-import type { KyselyMaestro } from './kysely.type';
+import type { NewKyselyMaestro } from './kysely.types2';
 
 const findUsable = async (
   sigle?: SachaContextSigle
@@ -49,12 +50,12 @@ const findUsableBySigle = async (
 
 const synchronize = async (
   contexts: SachaContext[],
-  trx: KyselyMaestro
+  trx: NewKyselyMaestro
 ): Promise<void> => {
   const sigles = contexts.map(({ sigle }) => sigle);
 
   await trx
-    .insertInto('sachaContexts')
+    .insertInto('sacha_contexts')
     .values(
       contexts.map(({ sigle, libelle }) => ({
         sigle,
@@ -71,7 +72,7 @@ const synchronize = async (
     .execute();
 
   await trx
-    .updateTable('sachaContexts')
+    .updateTable('sacha_contexts')
     .set({ deprecated: true })
     .where('sigle', 'not in', sigles)
     .execute();
@@ -87,25 +88,27 @@ const synchronize = async (
 
   if (lines.length > 0) {
     await trx
-      .insertInto('sachaContextCommemoratifs')
-      .values(lines)
+      .insertInto('sacha_context_commemoratifs')
+      .values(lines.map((line) => toKysely2(line)))
       .onConflict((oc) =>
-        oc.columns(['contextSigle', 'commemoratifSigle']).doUpdateSet((eb) => ({
-          level: eb.ref('excluded.level'),
-          deprecated: false
-        }))
+        oc
+          .columns(['context_sigle', 'commemoratif_sigle'])
+          .doUpdateSet((eb) => ({
+            level: eb.ref('excluded.level'),
+            deprecated: false
+          }))
       )
       .execute();
   }
 
   await trx
-    .updateTable('sachaContextCommemoratifs')
+    .updateTable('sacha_context_commemoratifs')
     .set({ deprecated: true })
-    .where('contextSigle', 'in', sigles)
+    .where('context_sigle', 'in', sigles)
     .$if(lines.length > 0, (qb) =>
       qb.where((eb) =>
         eb(
-          eb.refTuple('contextSigle', 'commemoratifSigle'),
+          eb.refTuple('context_sigle', 'commemoratif_sigle'),
           'not in',
           lines.map(({ contextSigle, commemoratifSigle }) =>
             eb.tuple(contextSigle, commemoratifSigle)
