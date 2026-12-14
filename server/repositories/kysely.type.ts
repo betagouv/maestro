@@ -380,14 +380,6 @@ export interface LaboratoryAgreementChecks {
 /**
  * @deprecated use types2.ts
  */
-export interface Notices {
-  type: 'root' | 'dashboard';
-  title: string | null;
-  description: string | null;
-}
-/**
- * @deprecated use types2.ts
- */
 export interface Prescriptions {
   id: Generated<string>;
   programmingSubPlanId: ProgrammingSubPlanId;
@@ -799,7 +791,6 @@ export interface DB {
   matrices: Matrices;
   matrixKinds: MatrixKinds;
   matrixKindMatrices: MatrixKindMatrices;
-  notices: Notices;
   prescriptions: Prescriptions;
   programmingPlanDomains: ProgrammingPlanDomains;
   programmingSubPlans: ProgrammingSubPlans;
