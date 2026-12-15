@@ -14,6 +14,12 @@ export const isForeignKeyViolation = (error: unknown): boolean =>
   'code' in error &&
   (error.code === '23503' || error.code === '23001');
 
+export const isUniqueViolation = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === '23505';
+
 const submittedToRegionsConflict = () =>
   conflict('Suppression impossible : le plan a été soumis aux régions.');
 

@@ -1,4 +1,5 @@
 import SpecificDataFieldOptionInUseError from 'maestro-shared/errors/specificDataFieldOptionInUseError';
+import SpecificDataFieldOptionValueAlreadyExistsError from 'maestro-shared/errors/specificDataFieldOptionValueAlreadyExistsError';
 import { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import {
   SpecificDataFieldId,
@@ -8,7 +9,10 @@ import { HttpStatus } from '../constants/httpStatus';
 import { sampleSpecificDataRepository } from '../repositories/sampleSpecificDataRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
 import type { ProtectedSubRouter } from '../routers/routes.type';
-import { isForeignKeyViolation } from '../services/programmingPlanDeletionService';
+import {
+  isForeignKeyViolation,
+  isUniqueViolation
+} from '../services/programmingPlanDeletionService';
 
 export const specificDataFieldConfigRouter = {
   '/specific-data-fields': {
@@ -65,10 +69,14 @@ export const specificDataFieldConfigRouter = {
     post: async ({ body }, { fieldId }) => {
       console.info('Create option for specific data field', fieldId);
 
-      const option = await specificDataFieldConfigRepository.createFieldOption(
-        SpecificDataFieldId.parse(fieldId),
-        body
-      );
+      const option = await specificDataFieldConfigRepository
+        .createFieldOption(SpecificDataFieldId.parse(fieldId), body)
+        .catch((error) => {
+          if (!isUniqueViolation(error)) {
+            throw error;
+          }
+          throw new SpecificDataFieldOptionValueAlreadyExistsError(body.value);
+        });
 
       if (!option) {
         return { status: HttpStatus.NOT_FOUND };

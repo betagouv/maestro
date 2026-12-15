@@ -74,6 +74,10 @@ export const FieldOptionFormModal = ({
   const showSachaField =
     selectedSigle !== null && sachaCommemoratifs !== undefined;
 
+  const valueAlreadyExists =
+    optionToEdit === null &&
+    field.options.some((option) => option.value === formData.value);
+
   const form = useForm(CreateFieldOptionInput, {
     value: formData.value,
     label: formData.label,
@@ -107,6 +111,9 @@ export const FieldOptionFormModal = ({
   });
 
   const submit = async (e: React.MouseEvent<HTMLElement>) => {
+    if (valueAlreadyExists) {
+      return;
+    }
     await form.validate(async (valid) => {
       try {
         if (optionToEdit) {
@@ -199,6 +206,9 @@ export const FieldOptionFormModal = ({
             required
             state={sachaValueSigle ? 'default' : 'error'}
           />
+        )}
+        {valueAlreadyExists && (
+          <AppServiceErrorAlert message="Cette valeur existe déjà pour ce champ." />
         )}
         <AppServiceErrorAlert call={createFieldOptionResult} />
         <AppServiceErrorAlert call={updateFieldOptionResult} />
