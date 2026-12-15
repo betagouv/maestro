@@ -317,6 +317,13 @@ describe('analysisDaiRepository', () => {
       expect(result2.analyses[0].analysisId).not.toBe(
         result1.analyses[0].analysisId
       );
+
+      const result3 = await analysisDaiRepository.findManyGrouped({
+        sampleIds: [Sample13Fixture.id, Sample12Fixture.id],
+        page: 3,
+        perPage: 1
+      });
+      expect(result3).toEqual({ analyses: [], total: 2 });
     });
   });
 

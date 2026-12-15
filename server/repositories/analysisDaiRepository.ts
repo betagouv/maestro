@@ -169,6 +169,10 @@ const findManyGrouped = async (
     .offset(offset)
     .execute();
 
+  if (pageRows.length === 0) {
+    return { analyses: [], total };
+  }
+
   const analysisIds = pageRows.map((r) => r.analysisId);
   const latestAttemptAtMap = new Map(
     pageRows.map((r) => [r.analysisId, r.latestAttemptAt])
