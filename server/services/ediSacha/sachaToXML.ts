@@ -10,7 +10,6 @@ import { formatWithTz } from 'maestro-shared/utils/date';
 import { type ZodObject, z } from 'zod';
 import type { SachaConf } from '../../repositories/kysely.types2';
 import config from '../../utils/config';
-import type { SnakeToCamelObject } from '../../utils/kysely.utils';
 import {
   type Acquittement,
   acquittementValidator,
@@ -33,7 +32,7 @@ export const generateXMLAcquitement = async (
   messagesNonAcquittement: Acquittement['MessageNonAcquittement'],
   department: Department,
   dateNow: number,
-  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   laboratory: LaboratoryWithSacha
 ): Promise<XmlFile> => {
   return generateXML(
@@ -80,7 +79,7 @@ export const generateXML = async <T extends SachaFileType>(
   content: z.infer<(typeof fileTypeConf)[T]['content']>,
   dateNow: number,
   department: Department,
-  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   laboratory: Pick<LaboratoryWithSacha, 'name' | 'shortName' | 'sacha'>
 ): Promise<XmlFile> => {
   const builder = new XMLBuilder({
@@ -118,8 +117,9 @@ export const generateXML = async <T extends SachaFileType>(
         VersionScenario: '1.0.1',
         TypeFichier: fileType,
         NomFichier: fileName,
-        VersionReferenceStandardisees: sachaConf.versionReferenceStandardisees,
-        VersionReferencePrescripteur: sachaConf.versionReferencePrescripteur,
+        VersionReferenceStandardisees:
+          sachaConf.version_reference_standardisees,
+        VersionReferencePrescripteur: sachaConf.version_reference_prescripteur,
         NomLogicielCreation: 'SIGAL',
         VersionLogicielCreation: '4.0',
         CodeReferentielPrescripteur: 'SIGAL'

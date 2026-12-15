@@ -41,8 +41,8 @@ const validXml = baseXml.replace(
 const asBuffer = (xml: string): Buffer => Buffer.from(xml);
 
 const sachaConf = {
-  versionReferenceStandardisees: 'v0',
-  versionReferencePrescripteur: 'v0'
+  version_reference_standardisees: 'v0',
+  version_reference_prescripteur: 'v0'
 } as const;
 
 const lastSentFile = () => {

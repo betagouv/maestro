@@ -24,10 +24,6 @@ import { sachaCommemoratifRepository } from '../../repositories/sachaCommemorati
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import { sachaContextRepository } from '../../repositories/sachaContextRepository';
 import { specificDataFieldConfigRepository } from '../../repositories/specificDataFieldConfigRepository';
-import {
-  fromKysely2ToLegacyKysely,
-  type SnakeToCamelObject
-} from '../../utils/kysely.utils';
 import type { DaiSentResult } from '../daiSendingService';
 import { documentService } from '../documentService';
 import { referencesFromSample, SampleReference } from './sachaReferences';
@@ -104,7 +100,7 @@ export const generateXMLDAI = (
   sachaFieldConfigs: SachaFieldConfig[],
   sachaCommemoratifRecord: SachaCommemoratifRecord,
   sachaContext: SachaContext | undefined,
-  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   laboratory: LaboratoryWithSacha,
   withSacha = true
 ): Promise<XmlFile> => {
@@ -308,7 +304,7 @@ export const sendDAIWithEDI = async (
     specificDataRecord,
     sachaCommemoratifRecord,
     sachaContext,
-    fromKysely2ToLegacyKysely(sachaConf),
+    sachaConf,
     laboratory
   );
 

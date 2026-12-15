@@ -23,7 +23,6 @@ import { Sampler1Fixture } from 'maestro-shared/test/userFixtures';
 import type { MaestroDate } from 'maestro-shared/utils/date';
 import { describe, expect, test } from 'vitest';
 import type { SachaConf } from '../../repositories/kysely.types2';
-import type { SnakeToCamelObject } from '../../utils/kysely.utils';
 import { generateXMLDAI, getCommemoratifs } from './sachaDAI';
 
 const laboratory: LaboratoryWithSacha = {
@@ -49,11 +48,9 @@ const laboratory: LaboratoryWithSacha = {
 };
 
 const sachaConf = {
-  versionReferenceStandardisees: 'v12341234',
-  versionReferencePrescripteur: 'v234'
-} as const satisfies SnakeToCamelObject<
-  Selectable<Omit<SachaConf, 'singleton'>>
->;
+  version_reference_standardisees: 'v12341234',
+  version_reference_prescripteur: 'v234'
+} as const satisfies Selectable<Omit<SachaConf, 'singleton'>>;
 
 const sachaCommemoratifSigleEspece = 'ESPECE' as CommemoratifSigle;
 

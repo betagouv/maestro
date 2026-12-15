@@ -29,7 +29,7 @@ type SnakeToCamelCase<S extends string> = S extends `${infer T}_${infer U}`
   ? `${T}${Capitalize<SnakeToCamelCase<U>>}`
   : S;
 
-export type SnakeToCamelObject<M extends Record<string, any>> = {
+type SnakeToCamelObject<M extends Record<string, any>> = {
   [K in keyof M as SnakeToCamelCase<K & string>]: M[K];
 };
 

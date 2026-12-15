@@ -19,10 +19,6 @@ import type { SachaConf } from '../../repositories/kysely.types2';
 import { laboratoryRepository } from '../../repositories/laboratoryRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import config from '../../utils/config';
-import {
-  fromKysely2ToLegacyKysely,
-  type SnakeToCamelObject
-} from '../../utils/kysely.utils';
 import { documentService } from '../documentService';
 import { tchapService } from '../tchapService';
 import { RaiLabError } from './sachaErrors';
@@ -142,7 +138,7 @@ const departmentFromSigle = (sigle: string): Department | null => {
 const respond = async (
   envelope: Envelope,
   outcome: RaiOutcome,
-  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>
 ): Promise<RaiResponse> => {
   switch (outcome.kind) {
     case 'ACK': {
@@ -240,7 +236,7 @@ const respond = async (
 export const processSachaContent = async (
   content: Buffer,
   xmlDocumentId: string,
-  sachaConf: SnakeToCamelObject<Selectable<Omit<SachaConf, 'singleton'>>>,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   fileName: string
 ): Promise<RaiResponse> => {
   const decoded = decodeEnvelope(content.toString(), xmlDocumentId, fileName);
@@ -289,7 +285,7 @@ export const replayRai = async (
   const response = await processSachaContent(
     content,
     xmlDocument.id,
-    fromKysely2ToLegacyKysely(sachaConf),
+    sachaConf,
     xmlDocument.filename
   );
   await analysisRaiRepository.update(rai.id, {
@@ -392,7 +388,7 @@ export const doSftp = async () => {
         const response = await processSachaContent(
           content,
           xmlDocumentId,
-          fromKysely2ToLegacyKysely(sachaConf),
+          sachaConf,
           xmlFileName
         );
         const raiId = await analysisRaiRepository.insert({
