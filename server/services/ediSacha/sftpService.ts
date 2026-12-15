@@ -117,9 +117,10 @@ const processResultats = async (
     );
     return { kind: 'ACK', analysisId, laboratoryId, department };
   } catch (e) {
-    if (e instanceof RaiLabError) {
-      return { kind: 'NACK', motif: e.message };
-    }
+    //FIXME Pour le moment on emet pas de NACK est attendant le module laboratoire
+    //if (e instanceof RaiLabError) {
+    //return { kind: 'NACK', motif: e.message };
+    //}
     return {
       kind: 'INTERNAL_ERROR',
       laboratoryId: null,
