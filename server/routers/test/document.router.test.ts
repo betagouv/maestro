@@ -13,18 +13,13 @@ import {
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
 import {
   AdminFixture,
-  DepartmentalCoordinator,
   LaboratoryUserFixture,
   NationalCoordinator,
   NationalCoordinatorDaoaFixture,
   NationalObserver,
-  RegionalCoordinator,
-  RegionalDaoaCoordinator,
   RegionalDromCoordinator,
-  RegionalObserver,
   Sampler1Fixture,
   Sampler2Fixture,
-  SamplerDaoaFixture,
   SamplerDromFixture
 } from 'maestro-shared/test/userFixtures';
 import { expectArrayToContainElements } from 'maestro-shared/test/utils';
@@ -316,19 +311,10 @@ describe('Document router', () => {
       const [notificationData, recipients, params] =
         mockSendNotification.mock.calls[0];
 
-      expect(recipients).toHaveLength(8);
+      expect(recipients).toHaveLength(1);
       expect(recipients).toMatchObject(
         expect.arrayContaining(
-          [
-            LaboratoryUserFixture,
-            Sampler1Fixture,
-            Sampler2Fixture,
-            SamplerDromFixture,
-            RegionalCoordinator,
-            RegionalDromCoordinator,
-            RegionalObserver,
-            NationalObserver
-          ].map((user) =>
+          [LaboratoryUserFixture].map((user) =>
             expect.objectContaining({
               id: user.id
             })
@@ -373,21 +359,7 @@ describe('Document router', () => {
       const [_notificationData, recipients, _params] =
         mockSendNotification.mock.calls[0];
 
-      expect(recipients).toHaveLength(3);
-
-      expect(recipients).toMatchObject(
-        expect.arrayContaining(
-          [
-            SamplerDaoaFixture,
-            DepartmentalCoordinator,
-            RegionalDaoaCoordinator
-          ].map((user) =>
-            expect.objectContaining({
-              id: user.id
-            })
-          )
-        )
-      );
+      expect(recipients).toHaveLength(0);
 
       await Documents().where({ id: daoaResourceBody.id }).delete();
     });

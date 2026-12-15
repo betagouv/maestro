@@ -3,9 +3,6 @@ import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks
 import type { DocumentChecked } from 'maestro-shared/schema/Document/Document';
 import { ResourceDocumentKindList } from 'maestro-shared/schema/Document/DocumentKind';
 import { buildFindProgrammingPlanOptions } from 'maestro-shared/schema/ProgrammingPlan/FindProgrammingPlanOptions';
-import { stagesFromSubPlans } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
-import { hasPermission } from 'maestro-shared/schema/User/User';
-import { UserRoleList } from 'maestro-shared/schema/User/UserRole';
 import { HttpStatus } from '../constants/httpStatus';
 import { getAndCheckResourceDocument } from '../middlewares/checks/documentCheck';
 import { documentRepository } from '../repositories/documentRepository';
@@ -84,19 +81,21 @@ export const documentsRouter = {
         ids: document.programmingPlanIds
       });
 
-      const otherUserConcernedByProgrammingPlans =
-        await userRepository.findMany({
-          roles: UserRoleList.filter(
-            (role) =>
-              hasPermission(role, 'readDocuments') &&
-              role !== 'LaboratoryUser' &&
-              role !== 'NationalCoordinator'
-          ),
-          stages: stagesFromSubPlans(
-            programmingPlans.flatMap((plan) => plan.subPlans)
-          ),
-          disabled: false
-        });
+      //FIXME ce n'est pas suffisant, c'est pas parce qu'il est dans le bon stage qu'il peut voir le document. Il faut refactorer puis utiliser getAndCheckResourceDocument
+      //Je ne peux pas l'utiliser facilement car je n'ai pas les programmingPlan de chargés dans users.findMany
+      // const otherUserConcernedByProgrammingPlans =
+      //   await userRepository.findMany({
+      //     roles: UserRoleList.filter(
+      //       (role) =>
+      //         hasPermission(role, 'readDocuments') &&
+      //         role !== 'LaboratoryUser' &&
+      //         role !== 'NationalCoordinator'
+      //     ),
+      //     stages: stagesFromSubPlans(
+      //       programmingPlans.flatMap((plan) => plan.subPlans)
+      //     ),
+      //     disabled: false
+      //   });
 
       const nationalCoordinators = await userRepository.findMany({
         ids: programmingPlans.flatMap((plan) =>
@@ -113,7 +112,7 @@ export const documentsRouter = {
         },
         [
           ...laboratoryUsers,
-          ...otherUserConcernedByProgrammingPlans,
+          //    ...otherUserConcernedByProgrammingPlans,
           ...nationalCoordinators
         ].filter((_) => _.id !== user.id),
         {
