@@ -30,7 +30,8 @@ type DaoaResidue = Omit<Insertable<DB['analysisResidues']>, 'analysisId'>;
 const QUALITATIF_RESULT_TO_COMPLIANCE: Partial<
   Record<string, ResidueComplianceDAOA>
 > = {
-  INF_SUSP: 'Compliant'
+  INF_SUSP: 'Compliant',
+  IE_SUSP: 'Compliant'
 };
 
 const CONCLUSION_TO_COMPLIANCE: Partial<Record<string, boolean>> = {
@@ -122,7 +123,7 @@ export const buildDaoaAnalysis = (
           ? QUALITATIF_RESULT_TO_COMPLIANCE[qualitatif]
           : undefined;
         if (!compliance) {
-          throw new RaiLabError(
+          throw new RaiMaestroError(
             `Résultat qualitatif inconnu (${qualitatif}) pour ${SigleAnalyte}`,
             xmlDocumentId
           );

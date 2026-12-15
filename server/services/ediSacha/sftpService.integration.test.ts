@@ -131,7 +131,7 @@ describe('sftpService pipeline (decode, process, respond)', () => {
     expect(response.analysisId).toBe(analysis.id);
   });
 
-  test('faute labo (conclusion inconnue) : REJECTED + AN01 MessageNonAcquittement adressé au bon labo', async () => {
+  test('faute labo (conclusion inconnue) : INTERNAL_ERROR, aucun AN01', async () => {
     const xml = validXml.replace(
       '<SigleConclusion>CONFORM</SigleConclusion>',
       '<SigleConclusion>INCONNU</SigleConclusion>'
@@ -139,22 +139,12 @@ describe('sftpService pipeline (decode, process, respond)', () => {
 
     const response = await run(xml);
 
-    expect(response.state).toBe('REJECTED');
+    expect(response.state).toBe('INTERNAL_ERROR');
     expect(response.analysisId).toBeNull();
-    expect(response.laboratoryId).toBe(LaboratoryFixture.id);
     expect(response.message).toMatch(
       /Conclusion d’échantillon inconnue|Conclusion d'échantillon inconnue/
     );
-    expect(mockSendSachaFile).toHaveBeenCalledTimes(1);
-
-    const { xmlFile, laboratory } = lastSentFile();
-    expect(xmlFile.fileType).toBe('AN01');
-    expect(xmlFile.content).toContain('<MessageNonAcquittement>');
-    expect(xmlFile.content).not.toContain('<MessageAcquittement>');
-    expect(xmlFile.content).toContain('INCONNU');
-    // The recipient of the NACK is resolved from the incoming Emetteur.Sigle.
-    expect(laboratory.id).toBe(LaboratoryFixture.id);
-    expect(laboratory.sacha.sigle).toBe(LAB_SIGLE);
+    expect(mockSendSachaFile).not.toHaveBeenCalled();
   });
 
   test('faute interne (analyte non mappé) : INTERNAL_ERROR, aucun AN01', async () => {
@@ -170,18 +160,14 @@ describe('sftpService pipeline (decode, process, respond)', () => {
     expect(mockSendSachaFile).not.toHaveBeenCalled();
   });
 
-  test('échantillon introuvable : REJECTED adressé via l’enveloppe (indépendant de la résolution)', async () => {
+  test('échantillon introuvable : INTERNAL_ERROR, aucun AN01', async () => {
     const xml = validXml.replace(KNOWN_ETIQUETTE, UNKNOWN_ETIQUETTE);
 
     const response = await run(xml);
 
-    expect(response.state).toBe('REJECTED');
+    expect(response.state).toBe('INTERNAL_ERROR');
     expect(response.message).toMatch(/Échantillon introuvable/);
-    expect(mockSendSachaFile).toHaveBeenCalledTimes(1);
-
-    const { xmlFile, laboratory } = lastSentFile();
-    expect(xmlFile.content).toContain('<MessageNonAcquittement>');
-    expect(laboratory.sacha.sigle).toBe(LAB_SIGLE);
+    expect(mockSendSachaFile).not.toHaveBeenCalled();
   });
 
   test('XSD invalide mais nom de fichier adressable : REJECTED (fichier invalide)', async () => {
@@ -311,13 +297,13 @@ describe('replayRai (SFTP)', () => {
     expect(rai?.analysisId).not.toBeNull();
   });
 
-  test('INTERNAL_ERROR dont la cause est une faute labo : REJECTED', async () => {
+  test('INTERNAL_ERROR dont la cause est une faute labo : reste INTERNAL_ERROR', async () => {
     const xml = validXml.replace(
       '<SigleConclusion>CONFORM</SigleConclusion>',
       '<SigleConclusion>INCONNU</SigleConclusion>'
     );
     const rai = await replayWithContent('INTERNAL_ERROR', xml);
-    expect(rai?.state, JSON.stringify(rai)).toBe('REJECTED');
+    expect(rai?.state, JSON.stringify(rai)).toBe('INTERNAL_ERROR');
     expect(rai?.message).toMatch(/inconnue/);
   });
 });
