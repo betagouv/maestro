@@ -295,14 +295,6 @@ export interface SachaCommemoratifValues {
 /**
  * @deprecated use types2.ts
  */
-export interface SachaContexts {
-  sigle: SachaContextSigle;
-  libelle: string;
-  deprecated: Generated<boolean>;
-}
-/**
- * @deprecated use types2.ts
- */
 export interface SachaContextCommemoratifs {
   contextSigle: SachaContextSigle;
   commemoratifSigle: CommemoratifSigle;
@@ -795,7 +787,6 @@ export interface DB {
   sachaResidueMappings: SachaResidueMappings;
   sachaCommemoratifs: SachaCommemoratifs;
   sachaCommemoratifValues: SachaCommemoratifValues;
-  sachaContexts: SachaContexts;
   sachaContextCommemoratifs: SachaContextCommemoratifs;
   sachaSender: SachaSender;
   sampleDocuments: SampleDocuments;

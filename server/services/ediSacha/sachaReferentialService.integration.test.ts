@@ -4,7 +4,7 @@ import { fakerFR } from '@faker-js/faker';
 import type { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import type { CommemoratifSigle } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
 import { afterEach, describe, expect, test } from 'vitest';
-import { kysely } from '../../repositories/kysely';
+import { newKysely2 } from '../../repositories/kysely';
 import { sachaCommemoratifRepository } from '../../repositories/sachaCommemoratifRepository';
 import {
   genCommemoratif,
@@ -143,25 +143,25 @@ const genContextSigle = () =>
   `PR17_2026_${fakerFR.string.alpha({ length: 8, casing: 'upper' })}` as SachaContextSigle;
 
 const findContextRows = (sigle: SachaContextSigle) =>
-  kysely
-    .selectFrom('sachaContextCommemoratifs')
-    .select(['commemoratifSigle', 'level', 'deprecated'])
-    .where('contextSigle', '=', sigle)
-    .orderBy('commemoratifSigle')
+  newKysely2
+    .selectFrom('sacha_context_commemoratifs')
+    .select(['commemoratif_sigle', 'level', 'deprecated'])
+    .where('context_sigle', '=', sigle)
+    .orderBy('commemoratif_sigle')
     .execute();
 
 afterEach(async () => {
   // Reset sacha mappings on the species field after each test
-  await kysely
-    .updateTable('specificDataFields')
-    .set({ sachaCommemoratifSigle: null })
+  await newKysely2
+    .updateTable('specific_data_fields')
+    .set({ sacha_commemoratif_sigle: null })
     .where('key', '=', FIELD_KEY)
     .execute();
 
-  await kysely
-    .updateTable('specificDataFieldOptions')
-    .set({ sachaCommemoratifValueSigle: null })
-    .where('fieldKey', '=', FIELD_KEY)
+  await newKysely2
+    .updateTable('specific_data_field_options')
+    .set({ sacha_commemoratif_value_sigle: null })
+    .where('field_key', '=', FIELD_KEY)
     .execute();
 });
 
@@ -227,8 +227,8 @@ describe('importSachaReferential (DS01)', () => {
     );
 
     await expect(
-      kysely
-        .selectFrom('sachaCommemoratifs')
+      newKysely2
+        .selectFrom('sacha_commemoratifs')
         .select(['sigle', 'deprecated'])
         .where('sigle', 'in', [unknown.sigle, known.sigle])
         .execute()
@@ -261,10 +261,10 @@ describe('importSachaReferential (DS01)', () => {
     );
 
     await expect(
-      kysely
-        .selectFrom('sachaCommemoratifValues')
+      newKysely2
+        .selectFrom('sacha_commemoratif_values')
         .select(['sigle', 'deprecated'])
-        .where('commemoratifSigle', '=', commemoratif.sigle)
+        .where('commemoratif_sigle', '=', commemoratif.sigle)
         .orderBy('sigle')
         .execute()
     ).resolves.toEqual(
@@ -519,21 +519,21 @@ describe('importSachaReferential (RP01)', () => {
       sachaContextRepository.findUsableBySigle(removed)
     ).resolves.toBeUndefined();
     await expect(findContextRows(removed)).resolves.toEqual([
-      { commemoratifSigle: sex.sigle, level: 'Sample', deprecated: false }
+      { commemoratif_sigle: sex.sigle, level: 'Sample', deprecated: false }
     ]);
     await expect(findContextRows(kept)).resolves.toEqual(
       [
         {
-          commemoratifSigle: animalKind.sigle,
+          commemoratif_sigle: animalKind.sigle,
           level: 'SampleMatrix',
           deprecated: false
         },
         {
-          commemoratifSigle: sex.sigle,
+          commemoratif_sigle: sex.sigle,
           level: 'Sample',
           deprecated: false
         }
-      ].sort((a, b) => a.commemoratifSigle.localeCompare(b.commemoratifSigle))
+      ].sort((a, b) => a.commemoratif_sigle.localeCompare(b.commemoratif_sigle))
     );
 
     await importSachaReferential(
@@ -543,16 +543,16 @@ describe('importSachaReferential (RP01)', () => {
     await expect(findContextRows(kept)).resolves.toEqual(
       [
         {
-          commemoratifSigle: animalKind.sigle,
+          commemoratif_sigle: animalKind.sigle,
           level: 'SampleMatrix',
           deprecated: true
         },
         {
-          commemoratifSigle: sex.sigle,
+          commemoratif_sigle: sex.sigle,
           level: 'Sample',
           deprecated: false
         }
-      ].sort((a, b) => a.commemoratifSigle.localeCompare(b.commemoratifSigle))
+      ].sort((a, b) => a.commemoratif_sigle.localeCompare(b.commemoratif_sigle))
     );
 
     await importSachaReferential(
@@ -575,8 +575,8 @@ describe('importSachaReferential (RP01)', () => {
       'Importer d’abord les données standardisées (DS01) : commémoratif INCONNU_TEST inconnu.'
     );
     await expect(
-      kysely
-        .selectFrom('sachaContexts')
+      newKysely2
+        .selectFrom('sacha_contexts')
         .select('sigle')
         .where('sigle', '=', sigle)
         .executeTakeFirst()

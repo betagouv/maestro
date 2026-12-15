@@ -2,14 +2,14 @@ import { groupBy } from 'lodash-es';
 import type { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import type { SachaContext } from 'maestro-shared/schema/SachaContext/SachaContext';
 import { toKysely2 } from '../utils/kysely.utils';
-import { kysely } from './kysely';
+import { newKysely2 } from './kysely';
 import type { NewKyselyMaestro } from './kysely.types2';
 
 const findUsable = async (
   sigle?: SachaContextSigle
 ): Promise<SachaContext[]> => {
-  const contexts = await kysely
-    .selectFrom('sachaContexts')
+  const contexts = await newKysely2
+    .selectFrom('sacha_contexts')
     .select(['sigle', 'libelle'])
     .where('deprecated', '=', false)
     .$if(sigle !== undefined, (qb) =>
@@ -22,24 +22,28 @@ const findUsable = async (
     return [];
   }
 
-  const commemoratifs = await kysely
-    .selectFrom('sachaContextCommemoratifs as scc')
-    .innerJoin('sachaCommemoratifs as sc', 'sc.sigle', 'scc.commemoratifSigle')
-    .select(['scc.contextSigle', 'scc.commemoratifSigle', 'scc.level'])
+  const commemoratifs = await newKysely2
+    .selectFrom('sacha_context_commemoratifs as scc')
+    .innerJoin(
+      'sacha_commemoratifs as sc',
+      'sc.sigle',
+      'scc.commemoratif_sigle'
+    )
+    .select(['scc.context_sigle', 'scc.commemoratif_sigle', 'scc.level'])
     .where('scc.deprecated', '=', false)
     .where('sc.deprecated', '=', false)
     .$if(sigle !== undefined, (qb) =>
-      qb.where('scc.contextSigle', '=', sigle as SachaContextSigle)
+      qb.where('scc.context_sigle', '=', sigle as SachaContextSigle)
     )
-    .orderBy('scc.commemoratifSigle')
+    .orderBy('scc.commemoratif_sigle')
     .execute();
-  const commemoratifsByContext = groupBy(commemoratifs, 'contextSigle');
+  const commemoratifsByContext = groupBy(commemoratifs, 'context_sigle');
 
   return contexts.map(({ sigle, libelle }) => ({
     sigle,
     libelle,
     commemoratifs: (commemoratifsByContext[sigle] ?? []).map(
-      ({ commemoratifSigle, level }) => ({ sigle: commemoratifSigle, level })
+      ({ commemoratif_sigle, level }) => ({ sigle: commemoratif_sigle, level })
     )
   }));
 };
