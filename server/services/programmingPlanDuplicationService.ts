@@ -112,9 +112,9 @@ const duplicatePlanFields = async (
 };
 
 const duplicateSubPlanEchantillon = async (
-  trx: Transaction<DB>,
-  sourceSubPlanId: ProgrammingSubPlanId,
-  copiedSubPlanId: ProgrammingSubPlanId
+  _trx: Transaction<DB>,
+  _sourceSubPlanId: ProgrammingSubPlanId,
+  _copiedSubPlanId: ProgrammingSubPlanId
 ): Promise<void> => {
   //FIXME, ça me parait ambitieux de tout migrer en kysely2
   // const echantillons = await trx
