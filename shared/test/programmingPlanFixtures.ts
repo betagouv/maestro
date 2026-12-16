@@ -191,11 +191,13 @@ export const genProgrammingSubPlan = (
   sachaContextSigle: null,
   substanceKinds: ['Mono', 'Multi'],
   substanceKindsManaged: true,
-  samples: (data?.substanceKinds ?? ['Mono', 'Multi']).map((substanceKind) => ({
-    ...defaultProgrammingPlanSample,
-    substanceKinds: [substanceKind]
-  })),
-  samplesManaged: true,
+  echantillons: (data?.substanceKinds ?? ['Mono', 'Multi']).map(
+    (substanceKind) => ({
+      ...defaultProgrammingPlanSample,
+      substanceKinds: [substanceKind]
+    })
+  ),
+  echantillonsManaged: true,
   matrices: null,
   matricesManaged: true,
   context: 'Control',
@@ -227,7 +229,7 @@ export const PPVValidatedSubPlanFixture = genProgrammingSubPlan({
   contactListId: 7,
   withSacha: false,
   substanceKinds: ['Mono', 'Multi'],
-  samples: [
+  echantillons: [
     { ...defaultProgrammingPlanSample, substanceKinds: ['Mono', 'Multi'] }
   ],
   matrices: genSubPlanMatrices('A00GY' as MatrixKind),

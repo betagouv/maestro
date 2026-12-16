@@ -25,7 +25,7 @@ export const ProgrammingPlanSettingKey = z.enum([
   'monoSubstances',
   'multiSubstances',
   'sampleProcedure',
-  'samples',
+  'echantillons',
   'delegated'
 ]);
 export type ProgrammingPlanSettingKey = z.infer<
@@ -55,11 +55,11 @@ export const ProgrammingPlanSettings = z.object({
   stagesManaged: z.boolean(),
   substanceKinds: z.array(substanceKindValidator).nullable(),
   substanceKindsManaged: z.boolean(),
-  samples: z
+  echantillons: z
     .array(ProgrammingPlanSampleSetting)
     .max(ProgrammingPlanSampleMaxCount)
     .nullable(),
-  samplesManaged: z.boolean(),
+  echantillonsManaged: z.boolean(),
   matrices: SubPlanMatrices.nullable(),
   matricesManaged: z.boolean(),
   context: ProgrammingPlanContext.nullable(),
@@ -77,7 +77,10 @@ export const ProgrammingPlanSettings = z.object({
   delegated: z.boolean().nullable(),
   delegatedManaged: z.boolean()
 } satisfies Record<ProgrammingPlanSettingKey, z.ZodType> &
-  Record<`${ProgrammingPlanSettingKey}Managed`, z.ZodType> & {samplesManaged: z.ZodBoolean, samples: z.ZodType});
+  Record<`${ProgrammingPlanSettingKey}Managed`, z.ZodType> & {
+    echantillonsManaged: z.ZodBoolean;
+    echantillons: z.ZodType;
+  });
 
 export type ProgrammingPlanSettings = z.infer<typeof ProgrammingPlanSettings>;
 
@@ -120,7 +123,7 @@ export const isMissingSetting = (
 
 export const SubstanceKindsDependentSettingKey =
   ProgrammingPlanSettingKey.extract([
-    'samples',
+    'echantillons',
     'monoSubstances',
     'multiSubstances'
   ]);

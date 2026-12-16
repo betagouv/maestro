@@ -119,14 +119,14 @@ export const completedSubPlanSettingIssues = (
     }
   }
 
-  const { samples, substanceKinds, samplesManaged } = settings;
+  const { echantillons, substanceKinds, echantillonsManaged  } = settings;
   if (
-    samples &&
+    echantillons &&
     substanceKinds &&
-    samplesCoverageIssues(samples, substanceKinds).length > 0
+    samplesCoverageIssues(echantillons, substanceKinds).length > 0
   ) {
     issues.push({
-      settingKey: samplesManaged ? 'substanceKinds' : 'samples',
+      settingKey: echantillonsManaged ? 'substanceKinds' : 'echantillons',
       reason: 'incoherent'
     });
   }

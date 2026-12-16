@@ -134,8 +134,8 @@ describe('ProgrammingPlanSettings', () => {
         withSettingsBelowSubstanceKinds(
           {
             ...emptyProgrammingPlanSettings(false),
-            samples: planSamples,
-            samplesManaged: true,
+            echantillons: planSamples,
+            echantillonsManaged: true,
             monoSubstances: planMonoSubstances,
             monoSubstancesManaged: true
           },
@@ -143,7 +143,7 @@ describe('ProgrammingPlanSettings', () => {
         )
       ).toStrictEqual({
         ...emptyProgrammingPlanSettings(false),
-        samples: planSamples,
+        echantillons: planSamples,
         monoSubstances: planMonoSubstances
       });
     });
@@ -157,15 +157,15 @@ describe('ProgrammingPlanSettings', () => {
           },
           {
             ...emptyProgrammingPlanSettings(true),
-            samples: planSamples,
+            echantillons: planSamples,
             monoSubstances: planMonoSubstances
           }
         )
       ).toStrictEqual({
         ...emptyProgrammingPlanSettings(false),
         substanceKindsManaged: true,
-        samples: planSamples,
-        samplesManaged: true,
+        echantillons: planSamples,
+        echantillonsManaged: true,
         monoSubstances: planMonoSubstances,
         monoSubstancesManaged: true,
         multiSubstancesManaged: true
@@ -185,13 +185,13 @@ describe('ProgrammingPlanSettings', () => {
           },
           {
             ...emptyProgrammingPlanSettings(true),
-            samples: planSamples,
+            echantillons: planSamples,
             monoSubstances: planMonoSubstances
           }
         )
       ).toMatchObject({
-        samples: planSamples,
-        samplesManaged: true,
+        echantillons: planSamples,
+        echantillonsManaged: true,
         monoSubstances: ownMonoSubstances,
         monoSubstancesManaged: true
       });
@@ -203,8 +203,8 @@ describe('ProgrammingPlanSettings', () => {
         'sub-plan',
         {
           ...emptyProgrammingPlanSettings(false),
-          samples: planSamples,
-          samplesManaged: true
+          echantillons: planSamples,
+          echantillonsManaged: true
         },
         emptyProgrammingPlanSettings(true)
       ]

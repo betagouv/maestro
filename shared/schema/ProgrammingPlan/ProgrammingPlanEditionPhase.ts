@@ -45,7 +45,7 @@ export const lockedSettingKeys: Record<
   Submitted: submittedLockedSettingKeys,
   Launched: [
     ...submittedLockedSettingKeys,
-    'samples',
+    'echantillons',
     'monoSubstances',
     'multiSubstances'
   ]

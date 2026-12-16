@@ -36,7 +36,7 @@ const missingSettingMessages: Record<
 > = {
   stages: 'Veuillez renseigner au moins un stade de prélèvement.',
   substanceKinds: 'Veuillez renseigner au moins un analyte.',
-  samples: 'Veuillez configurer au moins un échantillon.',
+  echantillons: 'Veuillez configurer au moins un échantillon.',
   matrices: 'Veuillez renseigner au moins une catégorie de matrice.',
   context: 'Veuillez renseigner le contexte.',
   delegated: 'Veuillez renseigner la délégation.'
@@ -72,17 +72,21 @@ const checkCompleteness =
 const checkSamplesCoverSubstanceKinds =
   (level: 'plan' | 'subPlan') =>
   (ctx: z.core.ParsePayload<z.infer<typeof SettingsFormBase>>) => {
-    const { settingsCompleted, samplesManaged, samples, substanceKinds } =
-      ctx.value;
+    const {
+      settingsCompleted,
+      echantillonsManaged,
+      echantillons,
+      substanceKinds
+    } = ctx.value;
     if (
       !settingsCompleted ||
-      (!samplesManaged && level === 'plan') ||
-      !samples
+      (!echantillonsManaged && level === 'plan') ||
+      !echantillons
     ) {
       return;
     }
     for (const { path, message } of samplesCoverageIssues(
-      samples,
+      echantillons,
       substanceKinds ?? []
     )) {
       ctx.issues.push({ input: ctx.value, code: 'custom', message, path });

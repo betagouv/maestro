@@ -30,8 +30,8 @@ const planSettings: ProgrammingPlanSettings = {
   stagesManaged: true,
   substanceKinds: ['Mono', 'Multi'],
   substanceKindsManaged: true,
-  samples: [sample('Mono', 'Multi')],
-  samplesManaged: true,
+  echantillons: [sample('Mono', 'Multi')],
+  echantillonsManaged: true,
   matrices: genSubPlanMatrices('A00GY' as MatrixKind),
   matricesManaged: true,
   context: 'Surveillance',
@@ -54,7 +54,7 @@ const inheritingSubPlan = {
   ...planSettings,
   stagesManaged: false,
   substanceKindsManaged: false,
-  samplesManaged: false,
+  echantillonsManaged: false,
   matricesManaged: false,
   contextManaged: false,
   programmingInstructionManaged: false,
@@ -72,8 +72,8 @@ const ownSubPlan = {
   stagesManaged: true,
   substanceKinds: ['Copper' as const],
   substanceKindsManaged: true,
-  samples: [sample('Copper')],
-  samplesManaged: true,
+  echantillons: [sample('Copper')],
+  echantillonsManaged: true,
   matrices: genSubPlanMatrices('A01QX' as MatrixKind),
   matricesManaged: true,
   context: 'Control' as const,
@@ -104,7 +104,7 @@ describe('effectiveSubPlanSettings', () => {
     ).toMatchObject({
       stages: [{ stage: 'TRANSFORMATION', subStages: [] }],
       substanceKinds: ['Copper'],
-      samples: [sample('Copper')]
+      echantillons: [sample('Copper')]
     });
   });
 });
@@ -166,11 +166,11 @@ describe('completedSubPlanSettingIssues', () => {
       completedSubPlanSettingIssues({
         ...planSettings,
         stages: [],
-        samples: null
+        echantillons: null
       })
     ).toStrictEqual([
       { settingKey: 'stages', reason: 'missing' },
-      { settingKey: 'samples', reason: 'missing' }
+      { settingKey: 'echantillons', reason: 'missing' }
     ]);
   });
 
@@ -187,10 +187,10 @@ describe('completedSubPlanSettingIssues', () => {
     expect(
       completedSubPlanSettingIssues({
         ...planSettings,
-        samples: [sample('Mono')],
-        samplesManaged: false
+        echantillons: [sample('Mono')],
+        echantillonsManaged: false
       })
-    ).toStrictEqual([{ settingKey: 'samples', reason: 'incoherent' }]);
+    ).toStrictEqual([{ settingKey: 'echantillons', reason: 'incoherent' }]);
   });
 
   test.each([
@@ -256,15 +256,15 @@ describe('planSaveConflicts', () => {
   test('refuse des analytes qui ne correspondent plus aux échantillons d’un sous-plan terminé', () => {
     const subPlan = {
       ...inheritingSubPlan,
-      samplesManaged: true,
-      samples: [sample('Mono'), sample('Multi')]
+      echantillonsManaged: true,
+      echantillons: [sample('Mono'), sample('Multi')]
     };
 
     expect(
       planSaveConflicts([subPlan], planSettings, {
         ...planSettings,
         substanceKinds: ['Mono', 'Multi', 'Copper'],
-        samples: [sample('Mono', 'Multi', 'Copper')]
+        echantillons: [sample('Mono', 'Multi', 'Copper')]
       })
     ).toStrictEqual([
       {
@@ -288,7 +288,7 @@ describe('planSaveConflicts', () => {
   test('ne bloque pas le plan pour un problème qui existait déjà', () => {
     const incoherentSubPlan = {
       ...ownSubPlan,
-      samples: [sample('Mono')]
+      echantillons: [sample('Mono')]
     };
 
     expect(
