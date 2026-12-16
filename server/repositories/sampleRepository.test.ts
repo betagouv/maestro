@@ -592,6 +592,7 @@ describe('findUnique', async () => {
 
     const sample = genCreatedPartialSample({
       sampler: SamplerDaoaFixture,
+      reference: 'TEST',
       company: SlaughterhouseCompanyFixture1,
       programmingPlanId: DAOAInProgressProgrammingPlanFixture.id,
       programmingSubPlanId: DAOAInProgressBovinSubPlanId,
@@ -604,6 +605,7 @@ describe('findUnique', async () => {
         matrixDetails: 'Détail'
       }
     });
+
     await sampleRepository.insert(sample);
 
     await expect(sampleRepository.findUnique(sample.id)).resolves.toMatchObject(
