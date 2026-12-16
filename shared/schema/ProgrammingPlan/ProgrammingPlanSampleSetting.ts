@@ -5,12 +5,10 @@ import {
   substanceKindValidator
 } from '../Substance/SubstanceKind';
 
-export const planEchantillonIdValidator = z.uuidv4().brand('planEchantillonId');
+const planEchantillonIdValidator = z.uuidv4().brand('planEchantillonId');
 export type PlanEchantillonId = z.infer<typeof planEchantillonIdValidator>;
 
-export const subPlanEchantillonIdValidator = z
-  .uuidv4()
-  .brand('subPlanEchantillonId');
+const subPlanEchantillonIdValidator = z.uuidv4().brand('subPlanEchantillonId');
 export type SubPlanEchantillonId = z.infer<
   typeof subPlanEchantillonIdValidator
 >;

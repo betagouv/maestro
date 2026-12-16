@@ -22,7 +22,7 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
-import { newKysely2 } from '../repositories/kysely';
+import { insertIntoBulk, newKysely2 } from '../repositories/kysely';
 import type {
   DB,
   PlansEchantillons,
@@ -66,18 +66,16 @@ const freezePlanFieldOnSubPlanFields = async (
     .execute();
 
   if (planFieldOptions.length > 0) {
-    //FIXME remettre le insertBulk
-    await trx
-      .insertInto('programming_sub_plan_field_options')
-      .values(
-        programmingSubPlanFieldIds.flatMap((programming_sub_plan_field_id) =>
-          planFieldOptions.map(({ specific_data_field_option_id }) => ({
-            programming_sub_plan_field_id,
-            specific_data_field_option_id
-          }))
-        )
-      )
-      .execute();
+    await insertIntoBulk(
+      programmingSubPlanFieldIds.flatMap((programming_sub_plan_field_id) =>
+        planFieldOptions.map(({ specific_data_field_option_id }) => ({
+          programming_sub_plan_field_id,
+          specific_data_field_option_id
+        }))
+      ),
+      'programming_sub_plan_field_options',
+      trx
+    );
   }
 };
 
