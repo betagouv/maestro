@@ -14,7 +14,6 @@ import { kysely } from './kysely';
 import type { KyselyMaestro } from './kysely.type';
 import type {
   DB,
-  NewKyselyMaestro,
   ProgrammingSubPlansSamples
 } from './kysely.types2';
 import {
@@ -137,9 +136,9 @@ const updateSettings = async (
     .execute();
 
   await trx
-    .deleteFrom('programming_sub_plans_samples')
+    .deleteFrom('programming_sub_plans_echantillons')
     .where(
-      'fk_programming_sub_plans_samples_id_programming_sub_plans_id',
+      'fk_programming_sub_plans_echantillons_id_programming_sub_plans_id',
       '=',
       id
     )
@@ -147,17 +146,17 @@ const updateSettings = async (
   if ((settings.samples?.length ?? 0) > 0) {
     for (const sample of settings.samples ?? []) {
       const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
-        fk_programming_sub_plans_samples_id_programming_sub_plans_id: id,
-        programming_sub_plans_samples_substance_kinds: sample.substanceKinds,
-        programming_sub_plans_samples_copy2_required: sample.copies[1].required,
-        programming_sub_plans_samples_copy2_recipient_kinds:
+        fk_programming_sub_plans_echantillons_id_programming_sub_plans_id: id,
+        programming_sub_plans_echantillons_substance_kinds: sample.substanceKinds,
+        programming_sub_plans_echantillons_copy2_required: sample.copies[1].required,
+        programming_sub_plans_echantillons_copy2_recipient_kinds:
           sample.copies[1].recipientKinds,
-        programming_sub_plans_samples_copy3_required: sample.copies[2].required,
-        programming_sub_plans_samples_copy3_recipient_kinds:
+        programming_sub_plans_echantillons_copy3_required: sample.copies[2].required,
+        programming_sub_plans_echantillons_copy3_recipient_kinds:
           sample.copies[2].recipientKinds
       };
       await trx
-        .insertInto('programming_sub_plans_samples')
+        .insertInto('programming_sub_plans_echantillons')
         .values(sampleDb)
         .execute();
     }

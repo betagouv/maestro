@@ -4,33 +4,33 @@ import { sql } from 'kysely';
 export async function up(db: Kysely<any>): Promise<void> {
   //FIXME il manque les PK
   //FIXME peut-être trop tard mais en relisant, on devrait pas renommer les échantillons en autre chose que les samples ?
-  await sql`CREATE TABLE programming_sub_plans_samples(
-    programming_sub_plans_samples_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-fk_programming_sub_plans_samples_id_programming_sub_plans_id uuid NOT NULL, 
-programming_sub_plans_samples_substance_kinds text[] NOT NULL,
-programming_sub_plans_samples_copy2_required boolean NOT NULL DEFAULT false,
-programming_sub_plans_samples_copy2_recipient_kinds text[] NOT NULL ,
-programming_sub_plans_samples_copy3_required boolean NOT NULL DEFAULT false,
-programming_sub_plans_samples_copy3_recipient_kinds text[] NOT NULL)
+  await sql`CREATE TABLE programming_sub_plans_echantillons(
+    programming_sub_plans_echantillons_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
+fk_programming_sub_plans_echantillons_id_programming_sub_plans_id uuid NOT NULL, 
+programming_sub_plans_echantillons_substance_kinds text[] NOT NULL,
+programming_sub_plans_echantillons_copy2_required boolean NOT NULL DEFAULT false,
+programming_sub_plans_echantillons_copy2_recipient_kinds text[] NOT NULL ,
+programming_sub_plans_echantillons_copy3_required boolean NOT NULL DEFAULT false,
+programming_sub_plans_echantillons_copy3_recipient_kinds text[] NOT NULL)
   `.execute(db);
 
-  await sql`ALTER TABLE ONLY public.programming_sub_plans_samples
-    ADD CONSTRAINT fk_programming_sub_plans_samples_id_programming_sub_plans_id_foreign FOREIGN KEY (fk_programming_sub_plans_samples_id_programming_sub_plans_id) REFERENCES public.programming_sub_plans_raw(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
+  await sql`ALTER TABLE ONLY public.programming_sub_plans_echantillons
+    ADD CONSTRAINT fk_programming_sub_plans_echantillons_id_programming_sub_plans_id_foreign FOREIGN KEY (fk_programming_sub_plans_echantillons_id_programming_sub_plans_id) REFERENCES public.programming_sub_plans_raw(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
     db
   );
 
-  await sql`CREATE TABLE programming_plans_samples(
-    programming_plans_samples_id uuid default public.uuid_generate_v4() not null,
-  fk_programming_plans_samples_id_programming_plans_id uuid not null, 
-  programming_plans_samples_substance_kinds text[] not null,
-programming_plans_samples_copy2_required boolean not null default false,
-programming_plans_samples_copy2_recipient_kinds text[] not null ,
-programming_plans_samples_copy3_required boolean not null default false,
-programming_plans_samples_copy3_recipient_kinds text[] not null)
+  await sql`CREATE TABLE programming_plans_echantillons(
+    programming_plans_echantillons_id uuid default public.uuid_generate_v4() not null,
+  fk_programming_plans_echantillons_id_programming_plans_id uuid not null, 
+  programming_plans_echantillons_substance_kinds text[] not null,
+programming_plans_echantillons_copy2_required boolean not null default false,
+programming_plans_echantillons_copy2_recipient_kinds text[] not null ,
+programming_plans_echantillons_copy3_required boolean not null default false,
+programming_plans_echantillons_copy3_recipient_kinds text[] not null)
   `.execute(db);
 
-  await sql`alter table only public.programming_plans_samples
-    add constraint fk_programming_plans_samples_id_programming_plans_id_foreign FOREIGN KEY (fk_programming_plans_samples_id_programming_plans_id) REFERENCES public.programming_plans(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
+  await sql`alter table only public.programming_plans_echantillons
+    add constraint fk_programming_plans_echantillons_id_programming_plans_id_foreign FOREIGN KEY (fk_programming_plans_echantillons_id_programming_plans_id) REFERENCES public.programming_plans(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
     db
   );
 
@@ -48,15 +48,15 @@ programming_plans_samples_copy3_recipient_kinds text[] not null)
     if (planSample.samples) {
       for (const sample of planSample.samples) {
         await db
-          .insertInto('programming_plans_samples')
+          .insertInto('programming_plans_echantillons')
           .values({
-            fk_programming_plans_samples_id_programming_plans_id: planSample.id,
-            programming_plans_samples_substance_kinds: sample.substanceKinds,
-            programming_plans_samples_copy2_required: sample.copies[1].required,
-            programming_plans_samples_copy2_recipient_kinds:
+            fk_programming_plans_echantillons_id_programming_plans_id: planSample.id,
+            programming_plans_echantillons_substance_kinds: sample.substanceKinds,
+            programming_plans_echantillons_copy2_required: sample.copies[1].required,
+            programming_plans_echantillons_copy2_recipient_kinds:
               sample.copies[1].recipientKinds,
-            programming_plans_samples_copy3_required: sample.copies[2].required,
-            programming_plans_samples_copy3_recipient_kinds:
+            programming_plans_echantillons_copy3_required: sample.copies[2].required,
+            programming_plans_echantillons_copy3_recipient_kinds:
               sample.copies[2].recipientKinds
           })
           .execute();
@@ -77,19 +77,19 @@ programming_plans_samples_copy3_recipient_kinds text[] not null)
     if (subplanSample.samples) {
       for (const sample of subplanSample.samples) {
         await db
-          .insertInto('programming_sub_plans_samples')
+          .insertInto('programming_sub_plans_echantillons')
           .values({
-            fk_programming_sub_plans_samples_id_programming_sub_plans_id:
+            fk_programming_sub_plans_echantillons_id_programming_sub_plans_id:
               subplanSample.id,
-            programming_sub_plans_samples_substance_kinds:
+            programming_sub_plans_echantillons_substance_kinds:
               sample.substanceKinds,
-            programming_sub_plans_samples_copy2_required:
+            programming_sub_plans_echantillons_copy2_required:
               sample.copies[1].required,
-            programming_sub_plans_samples_copy2_recipient_kinds:
+            programming_sub_plans_echantillons_copy2_recipient_kinds:
               sample.copies[1].recipientKinds,
-            programming_sub_plans_samples_copy3_required:
+            programming_sub_plans_echantillons_copy3_required:
               sample.copies[2].required,
-            programming_sub_plans_samples_copy3_recipient_kinds:
+            programming_sub_plans_echantillons_copy3_recipient_kinds:
               sample.copies[2].recipientKinds
           })
           .execute();
@@ -109,25 +109,25 @@ CREATE OR REPLACE VIEW public.programming_plans AS
 SELECT pp.*,
 (SELECT jsonb_agg(
 	json_build_object(
-		'substanceKinds', programming_plans_samples_substance_kinds,
+		'substanceKinds', programming_plans_echantillons_substance_kinds,
 		'copies', json_build_array(
 			json_build_object(
 				'required', true, 
 				'recipientKinds', json_build_array('Laboratory')
 			),
 			json_build_object(
-				'required', programming_plans_samples_copy2_required, 
-				'recipientKinds', programming_plans_samples_copy2_recipient_kinds
+				'required', programming_plans_echantillons_copy2_required, 
+				'recipientKinds', programming_plans_echantillons_copy2_recipient_kinds
 			),
 			json_build_object(
-				'required', programming_plans_samples_copy3_required, 
-				'recipientKinds', programming_plans_samples_copy3_recipient_kinds
+				'required', programming_plans_echantillons_copy3_required, 
+				'recipientKinds', programming_plans_echantillons_copy3_recipient_kinds
 			)
 		)
 	)
 )
-FROM programming_plans_samples
-WHERE fk_programming_plans_samples_id_programming_plans_id = pp.id) AS samples
+FROM programming_plans_echantillons
+WHERE fk_programming_plans_echantillons_id_programming_plans_id = pp.id) AS samples
   from programming_plans_raw pp
 `.execute(db);
 
@@ -158,25 +158,25 @@ CREATE OR REPLACE VIEW public.programming_sub_plans AS
         CASE
             WHEN sp.samples_managed THEN (SELECT jsonb_agg(
 	json_build_object(
-		'substanceKinds', programming_sub_plans_samples_substance_kinds,
+		'substanceKinds', programming_sub_plans_echantillons_substance_kinds,
 		'copies', json_build_array(
 			json_build_object(
 				'required', true, 
 				'recipientKinds', json_build_array('Laboratory')
 			),
 			json_build_object(
-				'required', programming_sub_plans_samples_copy2_required, 
-				'recipientKinds', programming_sub_plans_samples_copy2_recipient_kinds
+				'required', programming_sub_plans_echantillons_copy2_required, 
+				'recipientKinds', programming_sub_plans_echantillons_copy2_recipient_kinds
 			),
 			json_build_object(
-				'required', programming_sub_plans_samples_copy3_required, 
-				'recipientKinds', programming_sub_plans_samples_copy3_recipient_kinds
+				'required', programming_sub_plans_echantillons_copy3_required, 
+				'recipientKinds', programming_sub_plans_echantillons_copy3_recipient_kinds
 			)
 		)
 	)
 )
-FROM programming_sub_plans_samples
-WHERE fk_programming_sub_plans_samples_id_programming_sub_plans_id = sp.id)
+FROM programming_sub_plans_echantillons
+WHERE fk_programming_sub_plans_echantillons_id_programming_sub_plans_id = sp.id)
             ELSE pp.samples
         END AS samples,
     sp.samples_managed,

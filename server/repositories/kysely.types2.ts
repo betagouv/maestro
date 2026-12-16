@@ -500,13 +500,13 @@ export interface ProgrammingPlansRaw {
 }
 
 export interface ProgrammingPlansSamples {
-  fk_programming_plans_samples_id_programming_plans_id: ProgrammingPlanId;
-  programming_plans_samples_copy2_recipient_kinds: string[];
-  programming_plans_samples_copy2_required: Generated<boolean>;
-  programming_plans_samples_copy3_recipient_kinds: string[];
-  programming_plans_samples_copy3_required: Generated<boolean>;
-  programming_plans_samples_id: Generated<string>;
-  programming_plans_samples_substance_kinds: string[];
+  fk_programming_plans_echantillons_id_programming_plans_id: ProgrammingPlanId;
+  programming_plans_echantillons_copy2_recipient_kinds: string[];
+  programming_plans_echantillons_copy2_required: Generated<boolean>;
+  programming_plans_echantillons_copy3_recipient_kinds: string[];
+  programming_plans_echantillons_copy3_required: Generated<boolean>;
+  programming_plans_echantillons_id: Generated<string>;
+  programming_plans_echantillons_substance_kinds: string[];
 }
 
 export interface ProgrammingSubPlanFieldOptions {
@@ -607,13 +607,13 @@ export interface ProgrammingSubPlansRaw {
 }
 
 export interface ProgrammingSubPlansSamples {
-  fk_programming_sub_plans_samples_id_programming_sub_plans_id: ProgrammingSubPlanId;
-  programming_sub_plans_samples_copy2_recipient_kinds: string[];
-  programming_sub_plans_samples_copy2_required: Generated<boolean>;
-  programming_sub_plans_samples_copy3_recipient_kinds: string[];
-  programming_sub_plans_samples_copy3_required: Generated<boolean>;
-  programming_sub_plans_samples_id: Generated<string>;
-  programming_sub_plans_samples_substance_kinds: string[];
+  fk_programming_sub_plans_echantillons_id_programming_sub_plans_id: ProgrammingSubPlanId;
+  programming_sub_plans_echantillons_copy2_recipient_kinds: string[];
+  programming_sub_plans_echantillons_copy2_required: Generated<boolean>;
+  programming_sub_plans_echantillons_copy3_recipient_kinds: string[];
+  programming_sub_plans_echantillons_copy3_required: Generated<boolean>;
+  programming_sub_plans_echantillons_id: Generated<string>;
+  programming_sub_plans_echantillons_substance_kinds: string[];
 }
 
 export interface ResidueAnalytes {
@@ -835,14 +835,14 @@ export interface DB {
   programming_plan_national_coordinators: ProgrammingPlanNationalCoordinators;
   programming_plans: ProgrammingPlans;
   programming_plans_raw: ProgrammingPlansRaw;
-  programming_plans_samples: ProgrammingPlansSamples;
+  programming_plans_echantillons: ProgrammingPlansSamples;
   programming_sub_plan_field_options: ProgrammingSubPlanFieldOptions;
   programming_sub_plan_field_settings: ProgrammingSubPlanFieldSettings;
   programming_sub_plan_fields: ProgrammingSubPlanFields;
   programming_sub_plan_fields_raw: ProgrammingSubPlanFieldsRaw;
   programming_sub_plans: ProgrammingSubPlans;
   programming_sub_plans_raw: ProgrammingSubPlansRaw;
-  programming_sub_plans_samples: ProgrammingSubPlansSamples;
+  programming_sub_plans_echantillons: ProgrammingSubPlansSamples;
   residue_analytes: ResidueAnalytes;
   sacha_commemoratif_values: SachaCommemoratifValues;
   sacha_commemoratifs: SachaCommemoratifs;

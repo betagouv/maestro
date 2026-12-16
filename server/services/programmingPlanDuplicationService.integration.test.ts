@@ -119,13 +119,16 @@ const duplicateDomain = async () => {
 };
 
 beforeEach(async () => {
-  await programmingSubPlanRepository.updateSettings(
-    sourceSubPlanId,
-    {
-      samples,
-      samplesManaged: true
-    },
-    newKysely2
+  await newKysely2.transaction().execute(
+    async (trx) =>
+      await programmingSubPlanRepository.updateSettings(
+        sourceSubPlanId,
+        {
+          samples,
+          samplesManaged: true
+        },
+        trx
+      )
   );
 });
 
@@ -180,14 +183,16 @@ afterEach(async () => {
   createdPlanIds.length = 0;
   createdDomainIds.length = 0;
 
-  await programmingSubPlanRepository.updateSettings(
-    sourceSubPlanId,
-    {
-      samples: DAOAVolailleInProgressSubPlanFixture.samples,
-      samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
-    },
-    newKysely2
-  );
+  await newKysely2.transaction().execute(async (trx) => {
+    await programmingSubPlanRepository.updateSettings(
+      sourceSubPlanId,
+      {
+        samples: DAOAVolailleInProgressSubPlanFixture.samples,
+        samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
+      },
+      trx
+    );
+  });
 });
 
 describe('duplicateSubPlan', () => {

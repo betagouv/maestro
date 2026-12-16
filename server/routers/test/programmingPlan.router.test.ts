@@ -154,20 +154,22 @@ describe('ProgrammingPlan router', () => {
         fields: []
       }
     );
-    for (const subPlan of daoaInProgressSubPlanFixtures) {
-      await programmingSubPlanRepository.updateSettings(
-        subPlan.id,
-        {
-          ...pickProgrammingPlanSettings(subPlan),
-          matrices: subPlan.matrices,
-          context: subPlan.context,
-          subPlanNumber: subPlan.subPlanNumber,
-          sachaContextSigle: subPlan.sachaContextSigle,
-          settingsCompleted: false
-        },
-        newKysely2
-      );
-    }
+    await newKysely2.transaction().execute(async (trx) => {
+      for (const subPlan of daoaInProgressSubPlanFixtures) {
+        await programmingSubPlanRepository.updateSettings(
+          subPlan.id,
+          {
+            ...pickProgrammingPlanSettings(subPlan),
+            matrices: subPlan.matrices,
+            context: subPlan.context,
+            subPlanNumber: subPlan.subPlanNumber,
+            sachaContextSigle: subPlan.sachaContextSigle,
+            settingsCompleted: false
+          },
+          trx
+        );
+      }
+    });
   };
 
   const programmingPlansMatch = (programmingPlans: ProgrammingPlanChecked[]) =>
@@ -2766,7 +2768,12 @@ describe('ProgrammingPlan router', () => {
     test('should fail if the user does not coordinate the plan', async () => {
       const tested = await request(app)
         .post(subPlansRoute(inProgressPlan.id))
-        .use(tokenProvider({...NationalCoordinator, id: NationalCoordinatorAlanId}));
+        .use(
+          tokenProvider({
+            ...NationalCoordinator,
+            id: NationalCoordinatorAlanId
+          })
+        );
       expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
         constants.HTTP_STATUS_FORBIDDEN
       );
@@ -2899,7 +2906,12 @@ describe('ProgrammingPlan router', () => {
     test('should fail if the user does not coordinate the plan', async () => {
       const tested = await request(app)
         .delete(planRoute(deletablePlan.id))
-        .use(tokenProvider({...NationalCoordinator, id: NationalCoordinatorAlanId}));
+        .use(
+          tokenProvider({
+            ...NationalCoordinator,
+            id: NationalCoordinatorAlanId
+          })
+        );
       expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
         constants.HTTP_STATUS_FORBIDDEN
       );
@@ -2996,7 +3008,12 @@ describe('ProgrammingPlan router', () => {
     test('should fail if the user does not coordinate the plan', async () => {
       const tested = await request(app)
         .delete(subPlanRoute(deletablePlan.id, deletablePlan.subPlans[0].id))
-        .use(tokenProvider({...NationalCoordinator, id: NationalCoordinatorAlanId}));
+        .use(
+          tokenProvider({
+            ...NationalCoordinator,
+            id: NationalCoordinatorAlanId
+          })
+        );
       expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
         constants.HTTP_STATUS_FORBIDDEN
       );

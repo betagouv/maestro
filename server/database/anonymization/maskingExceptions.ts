@@ -102,15 +102,15 @@ export const maskingExceptions: Record<string, string[]> = {
     'substance_kinds',
     'title'
   ],
-  programming_plans_samples: [
-    'programming_plans_samples_copy2_recipient_kinds',
-    'programming_plans_samples_copy3_recipient_kinds',
-    'programming_plans_samples_substance_kinds'
+  programming_plans_echantillons: [
+    'programming_plans_echantillons_copy2_recipient_kinds',
+    'programming_plans_echantillons_copy3_recipient_kinds',
+    'programming_plans_echantillons_substance_kinds'
   ],
-  programming_sub_plans_samples: [
-    'programming_sub_plans_samples_copy2_recipient_kinds',
-    'programming_sub_plans_samples_copy3_recipient_kinds',
-    'programming_sub_plans_samples_substance_kinds'
+  programming_sub_plans_echantillons: [
+    'programming_sub_plans_echantillons_copy2_recipient_kinds',
+    'programming_sub_plans_echantillons_copy3_recipient_kinds',
+    'programming_sub_plans_echantillons_substance_kinds'
   ],
   programming_sub_plan_fields_raw: ['inheritance'],
   programming_sub_plans_raw: [

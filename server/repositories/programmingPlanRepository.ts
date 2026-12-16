@@ -409,21 +409,21 @@ const insert = async (
         if ((subPlan.samples?.length ?? 0) > 0) {
           for (const sample of subPlan.samples ?? []) {
             const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
-              fk_programming_sub_plans_samples_id_programming_sub_plans_id:
+              fk_programming_sub_plans_echantillons_id_programming_sub_plans_id:
                 subPlan.id,
-              programming_sub_plans_samples_substance_kinds:
+              programming_sub_plans_echantillons_substance_kinds:
                 sample.substanceKinds,
-              programming_sub_plans_samples_copy2_required:
+              programming_sub_plans_echantillons_copy2_required:
                 sample.copies[1].required,
-              programming_sub_plans_samples_copy2_recipient_kinds:
+              programming_sub_plans_echantillons_copy2_recipient_kinds:
                 sample.copies[1].recipientKinds,
-              programming_sub_plans_samples_copy3_required:
+              programming_sub_plans_echantillons_copy3_required:
                 sample.copies[2].required,
-              programming_sub_plans_samples_copy3_recipient_kinds:
+              programming_sub_plans_echantillons_copy3_recipient_kinds:
                 sample.copies[2].recipientKinds
             };
             await trx
-              .insertInto('programming_sub_plans_samples')
+              .insertInto('programming_sub_plans_echantillons')
               .values(sampleDb)
               .execute();
           }
@@ -444,18 +444,18 @@ const insert = async (
     if ((programmingPlan.samples?.length ?? 0) > 0) {
       for (const sample of programmingPlan.samples ?? []) {
         const sampleDb: Insertable<ProgrammingPlansSamples> = {
-          fk_programming_plans_samples_id_programming_plans_id:
+          fk_programming_plans_echantillons_id_programming_plans_id:
             programmingPlan.id,
-          programming_plans_samples_substance_kinds: sample.substanceKinds,
-          programming_plans_samples_copy2_required: sample.copies[1].required,
-          programming_plans_samples_copy2_recipient_kinds:
+          programming_plans_echantillons_substance_kinds: sample.substanceKinds,
+          programming_plans_echantillons_copy2_required: sample.copies[1].required,
+          programming_plans_echantillons_copy2_recipient_kinds:
             sample.copies[1].recipientKinds,
-          programming_plans_samples_copy3_required: sample.copies[2].required,
-          programming_plans_samples_copy3_recipient_kinds:
+          programming_plans_echantillons_copy3_required: sample.copies[2].required,
+          programming_plans_echantillons_copy3_recipient_kinds:
             sample.copies[2].recipientKinds
         };
         await trx
-          .insertInto('programming_plans_samples')
+          .insertInto('programming_plans_echantillons')
           .values(sampleDb)
           .execute();
       }

@@ -285,9 +285,9 @@ const savePlanSettings = (
       .execute();
 
     await trx
-      .deleteFrom('programming_plans_samples')
+      .deleteFrom('programming_plans_echantillons')
       .where(
-        'fk_programming_plans_samples_id_programming_plans_id',
+        'fk_programming_plans_echantillons_id_programming_plans_id',
         '=',
         programmingPlanId
       )
@@ -295,18 +295,18 @@ const savePlanSettings = (
     if ((settings.samples?.length ?? 0) > 0) {
       for (const sample of settings.samples ?? []) {
         const sampleDb: Insertable<ProgrammingPlansSamples> = {
-          fk_programming_plans_samples_id_programming_plans_id:
+          fk_programming_plans_echantillons_id_programming_plans_id:
             programmingPlanId,
-          programming_plans_samples_substance_kinds: sample.substanceKinds,
-          programming_plans_samples_copy2_required: sample.copies[1].required,
-          programming_plans_samples_copy2_recipient_kinds:
+          programming_plans_echantillons_substance_kinds: sample.substanceKinds,
+          programming_plans_echantillons_copy2_required: sample.copies[1].required,
+          programming_plans_echantillons_copy2_recipient_kinds:
             sample.copies[1].recipientKinds,
-          programming_plans_samples_copy3_required: sample.copies[2].required,
-          programming_plans_samples_copy3_recipient_kinds:
+          programming_plans_echantillons_copy3_required: sample.copies[2].required,
+          programming_plans_echantillons_copy3_recipient_kinds:
             sample.copies[2].recipientKinds
         };
         await trx
-          .insertInto('programming_plans_samples')
+          .insertInto('programming_plans_echantillons')
           .values(sampleDb)
           .execute();
       }
@@ -353,9 +353,9 @@ const savePlanSettings = (
             .execute();
           const updatedSubPlanIds = updated.map(({ id }) => id);
           await trx
-            .deleteFrom('programming_sub_plans_samples')
+            .deleteFrom('programming_sub_plans_echantillons')
             .where(
-              'fk_programming_sub_plans_samples_id_programming_sub_plans_id',
+              'fk_programming_sub_plans_echantillons_id_programming_sub_plans_id',
               'in',
               updatedSubPlanIds
             )
@@ -365,21 +365,21 @@ const savePlanSettings = (
             for (const subPlanId of updatedSubPlanIds) {
               for (const sample of settings.samples ?? []) {
                 const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
-                  fk_programming_sub_plans_samples_id_programming_sub_plans_id:
+                  fk_programming_sub_plans_echantillons_id_programming_sub_plans_id:
                     subPlanId,
-                  programming_sub_plans_samples_substance_kinds:
+                  programming_sub_plans_echantillons_substance_kinds:
                     sample.substanceKinds,
-                  programming_sub_plans_samples_copy2_required:
+                  programming_sub_plans_echantillons_copy2_required:
                     sample.copies[1].required,
-                  programming_sub_plans_samples_copy2_recipient_kinds:
+                  programming_sub_plans_echantillons_copy2_recipient_kinds:
                     sample.copies[1].recipientKinds,
-                  programming_sub_plans_samples_copy3_required:
+                  programming_sub_plans_echantillons_copy3_required:
                     sample.copies[2].required,
-                  programming_sub_plans_samples_copy3_recipient_kinds:
+                  programming_sub_plans_echantillons_copy3_recipient_kinds:
                     sample.copies[2].recipientKinds
                 };
                 await trx
-                  .insertInto('programming_sub_plans_samples')
+                  .insertInto('programming_sub_plans_echantillons')
                   .values(sampleDb)
                   .execute();
               }
