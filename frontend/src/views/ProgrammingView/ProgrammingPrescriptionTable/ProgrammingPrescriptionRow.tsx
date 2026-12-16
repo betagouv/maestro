@@ -180,7 +180,7 @@ const ProgrammingPrescriptionRow = ({
       : []
   ).toSorted(bySubstanceKindLabel);
   const rowSampleLaboratories = groupSubstanceKindsLaboratoriesBySample(
-    subPlan?.samples ?? null,
+    subPlan?.echantillons ?? null,
     rowSubstanceKindsLaboratories
   );
   return (

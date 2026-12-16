@@ -178,8 +178,10 @@ const subPlanSettings: Record<string, ProgrammingSubPlanSettingsForm> = {
     stagesManaged: true,
     substanceKinds: ['Mono'],
     substanceKindsManaged: true,
-    samples: [{ ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }],
-    samplesManaged: true,
+    echantillons: [
+      { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }
+    ],
+    echantillonsManaged: true,
     settingsCompleted: false,
     matrices: genSubPlanMatrices('A00GY' as MatrixKind),
     matricesManaged: true,
@@ -210,8 +212,8 @@ const subPlanSettings: Record<string, ProgrammingSubPlanSettingsForm> = {
     stagesManaged: false,
     substanceKinds: ['Mono'],
     substanceKindsManaged: true,
-    samples: null,
-    samplesManaged: true,
+    echantillons: null,
+    echantillonsManaged: true,
     settingsCompleted: false,
     matrices: genSubPlanMatrices('A0DVX' as MatrixKind),
     matricesManaged: true,
@@ -236,8 +238,10 @@ const subPlanSettings: Record<string, ProgrammingSubPlanSettingsForm> = {
     stagesManaged: false,
     substanceKinds: ['Mono'],
     substanceKindsManaged: true,
-    samples: [{ ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }],
-    samplesManaged: true,
+    echantillons: [
+      { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }
+    ],
+    echantillonsManaged: true,
     settingsCompleted: true,
     matrices: genSubPlanMatrices('A00GY' as MatrixKind),
     matricesManaged: true,
@@ -290,8 +294,8 @@ const planSettings: ProgrammingPlanSettingsForm = {
   stagesManaged: true,
   substanceKinds: null,
   substanceKindsManaged: false,
-  samples: null,
-  samplesManaged: false,
+  echantillons: null,
+  echantillonsManaged: false,
   matrices: null,
   matricesManaged: false,
   context: null,
@@ -1843,7 +1847,7 @@ export const PlanMatrices: Story = {
   }
 };
 
-const samplesModal = (canvasElement: HTMLElement) =>
+const echantillonsModal = (canvasElement: HTMLElement) =>
   canvasElement.querySelector(
     '#programming-plan-sample-copy-modal'
   ) as HTMLElement;
@@ -1854,7 +1858,7 @@ export const PlanSamples: Story = {
 
     updateProgrammingPlanSettings.mockClear();
 
-    const samplesSwitch = () =>
+    const echantillonsSwitch = () =>
       canvas.getByTitle(
         'Paramétrer « Échantillons / Exemplaires » au niveau du plan'
       );
@@ -1862,7 +1866,7 @@ export const PlanSamples: Story = {
       canvas.getByTitle('Paramétrer « Analyte(s) » au niveau du plan');
 
     await userEvent.click(canvas.getByRole('tab', { name: 'Échantillons' }));
-    await expect(samplesSwitch()).toBeDisabled();
+    await expect(echantillonsSwitch()).toBeDisabled();
     await expect(
       canvas.getByText('Paramétrez d’abord les analytes au niveau du plan.')
     ).toBeInTheDocument();
@@ -1879,8 +1883,8 @@ export const PlanSamples: Story = {
     }
 
     await userEvent.click(canvas.getByRole('tab', { name: 'Échantillons' }));
-    await expect(samplesSwitch()).toBeEnabled();
-    await userEvent.click(samplesSwitch());
+    await expect(echantillonsSwitch()).toBeEnabled();
+    await userEvent.click(echantillonsSwitch());
 
     const firstSample = within(await canvas.findByTestId('sample-0'));
     await userEvent.click(
@@ -1911,7 +1915,7 @@ export const PlanSamples: Story = {
     await userEvent.click(
       firstSample.getByTitle('Modifier l’exemplaire 2 de l’échantillon 1')
     );
-    const modal = within(samplesModal(canvasElement));
+    const modal = within(echantillonsModal(canvasElement));
     await waitFor(() =>
       expect(modal.getByRole('button', { name: 'Enregistrer' })).toBeVisible()
     );
@@ -1925,7 +1929,9 @@ export const PlanSamples: Story = {
     await userEvent.click(modal.getByLabelText('Détenteur'));
     await userEvent.click(modal.getByLabelText('Obligatoire'));
     await userEvent.click(modal.getByRole('button', { name: 'Enregistrer' }));
-    await waitFor(() => expect(samplesModal(canvasElement)).not.toBeVisible());
+    await waitFor(() =>
+      expect(echantillonsModal(canvasElement)).not.toBeVisible()
+    );
     await expect(
       firstSample.getByTitle('Modifier l’exemplaire 2 de l’échantillon 1')
     ).toHaveTextContent('Détenteur(obligatoire)');
@@ -1957,11 +1963,11 @@ export const PlanSamples: Story = {
         ...planSettings,
         substanceKinds: ['Multi', 'Mono'],
         substanceKindsManaged: true,
-        samples: [
+        echantillons: [
           { substanceKinds: ['Multi'], copies },
           { substanceKinds: ['Mono'], copies }
         ],
-        samplesManaged: true
+        echantillonsManaged: true
       })
     );
 
@@ -1970,8 +1976,8 @@ export const PlanSamples: Story = {
     );
     await userEvent.click(substanceKindsSwitch());
     await userEvent.click(canvas.getByRole('tab', { name: 'Échantillons' }));
-    await expect(samplesSwitch()).not.toBeChecked();
-    await expect(samplesSwitch()).toBeDisabled();
+    await expect(echantillonsSwitch()).not.toBeChecked();
+    await expect(echantillonsSwitch()).toBeDisabled();
   }
 };
 
@@ -2032,7 +2038,7 @@ export const SubPlanSamplesIncompleteCannotComplete: Story = {
         programmingPlanId: PPVPlanId,
         programmingSubPlanId: FruitsSubPlanId,
         ...subPlanSettings[FruitsSubPlanId],
-        samples: [
+        echantillons: [
           { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }
         ],
         settingsCompleted: true
@@ -2055,7 +2061,7 @@ export const SubPlanOverlappingSubstancesCannotComplete: Story = {
         data: {
           ...subPlanSettings[CerealesSubPlanId],
           substanceKinds: ['Mono', 'Multi'],
-          samples: [
+          echantillons: [
             {
               ...defaultProgrammingPlanSample,
               substanceKinds: ['Mono', 'Multi']

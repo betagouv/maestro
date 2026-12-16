@@ -186,7 +186,7 @@ const configuredProgrammingPlan = genProgrammingPlan({
   subPlans: [
     {
       ...programmingPlan.subPlans[0],
-      samples: [
+      echantillons: [
         {
           substanceKinds: ['Mono', 'Multi'],
           copies: [

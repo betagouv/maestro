@@ -74,7 +74,7 @@ export const ProgrammingPlanSampleSettings = <
     copy: defaultProgrammingPlanSample.copies[1]
   });
 
-  const samples = settings.samples ?? [defaultProgrammingPlanSample];
+  const echantillons = settings.echantillons ?? [defaultProgrammingPlanSample];
 
   const [firstSubstanceKind, ...otherSubstanceKinds] = [
     ...(settings.substanceKinds ?? [])
@@ -82,21 +82,21 @@ export const ProgrammingPlanSampleSettings = <
     SubstanceKindLabels[a].localeCompare(SubstanceKindLabels[b])
   );
 
-  const changeSamples = (samples: ProgrammingPlanSampleSetting[]) =>
-    onChange({ ...settings, samples });
+  const changeechantillons = (echantillons: ProgrammingPlanSampleSetting[]) =>
+    onChange({ ...settings, echantillons });
 
   const changeSample = (
     sampleIndex: number,
     sample: ProgrammingPlanSampleSetting
   ) =>
-    changeSamples(
-      samples.map((current, index) =>
+    changeechantillons(
+      echantillons.map((current, index) =>
         index === sampleIndex ? sample : current
       )
     );
 
   const saveCopy = (copy: ProgrammingPlanSampleCopySetting) => {
-    const sample = samples[editedCopy.sampleIndex];
+    const sample = echantillons[editedCopy.sampleIndex];
     const copies: ProgrammingPlanSampleSetting['copies'] = [...sample.copies];
     copies[editedCopy.copyIndex] = copy;
     changeSample(editedCopy.sampleIndex, { ...sample, copies });
@@ -112,7 +112,7 @@ export const ProgrammingPlanSampleSettings = <
 
   const { disabled, isFieldVisible, lockButton, toggle, disabledReasonHint } =
     useSettingInheritance({
-      settingKey: 'samples',
+      settingKey: 'echantillons',
       label: 'Échantillons / Exemplaires',
       settings,
       planSettings,
@@ -143,7 +143,7 @@ export const ProgrammingPlanSampleSettings = <
             <div
               className={clsx('border-bottom', 'border-right', 'border-left')}
             >
-              {samples.map((sample, sampleIndex) => (
+              {echantillons.map((sample, sampleIndex) => (
                 <div
                   key={`sample-${sampleIndex}`}
                   className={clsx('border-top', cx('fr-p-3w'))}
@@ -174,9 +174,9 @@ export const ProgrammingPlanSampleSettings = <
                                 nativeButtonProps: {
                                   disabled,
                                   onClick: () =>
-                                    changeSamples(
+                                    changeechantillons(
                                       toggleSampleSubstanceKind(
-                                        samples,
+                                        echantillons,
                                         sampleIndex,
                                         substanceKind
                                       )
@@ -197,10 +197,12 @@ export const ProgrammingPlanSampleSettings = <
                       iconId="fr-icon-delete-line"
                       title={`Supprimer l’échantillon ${sampleIndex + 1}`}
                       style={{ flexShrink: 0 }}
-                      disabled={disabled || samples.length === 1}
+                      disabled={disabled || echantillons.length === 1}
                       onClick={() =>
-                        changeSamples(
-                          samples.filter((_, index) => index !== sampleIndex)
+                        changeechantillons(
+                          echantillons.filter(
+                            (_, index) => index !== sampleIndex
+                          )
                         )
                       }
                     />
@@ -232,12 +234,12 @@ export const ProgrammingPlanSampleSettings = <
                       </Button>
                     ))}
                   </div>
-                  {inputForm.hasIssue('samples', [
+                  {inputForm.hasIssue('echantillons', [
                     sampleIndex,
                     'substanceKinds'
                   ]) && (
                     <p className={cx('fr-error-text')}>
-                      {inputForm.message('samples', [
+                      {inputForm.message('echantillons', [
                         sampleIndex,
                         'substanceKinds'
                       ])}
@@ -257,23 +259,23 @@ export const ProgrammingPlanSampleSettings = <
                   iconId="fr-icon-add-line"
                   disabled={
                     disabled ||
-                    samples.length >= ProgrammingPlanSampleMaxCount ||
+                    echantillons.length >= ProgrammingPlanSampleMaxCount ||
                     !unassignedSubstanceKinds(
-                      samples,
+                      echantillons,
                       settings.substanceKinds ?? []
                     ).length
                   }
                   onClick={() =>
-                    changeSamples(addProgrammingPlanSample(samples))
+                    changeechantillons(addProgrammingPlanSample(echantillons))
                   }
                 >
                   Ajouter un échantillon
                 </Button>
               </div>
             </div>
-            {inputForm.hasIssue('samples') && (
+            {inputForm.hasIssue('echantillons') && (
               <p className={cx('fr-error-text')}>
-                {inputForm.message('samples')}
+                {inputForm.message('echantillons')}
               </p>
             )}
           </>

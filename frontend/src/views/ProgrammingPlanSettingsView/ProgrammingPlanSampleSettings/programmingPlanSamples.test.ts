@@ -46,12 +46,12 @@ describe('addProgrammingPlanSample', () => {
   });
 
   test('should not add a sample beyond the maximum', () => {
-    const samples = Array.from(
+    const echantillons = Array.from(
       { length: ProgrammingPlanSampleMaxCount },
       () => defaultProgrammingPlanSample
     );
 
-    expect(addProgrammingPlanSample(samples)).toBe(samples);
+    expect(addProgrammingPlanSample(echantillons)).toBe(echantillons);
   });
 });
 
@@ -109,7 +109,7 @@ describe('toggleSampleSubstanceKind', () => {
     ).toStrictEqual([sample('Multi')]);
   });
 
-  test('should move the analyte out of the other samples', () => {
+  test('should move the analyte out of the other echantillons', () => {
     expect(
       toggleSampleSubstanceKind(
         [sample('Mono', 'Copper'), sample('Multi'), sample('Mono')],
@@ -130,13 +130,13 @@ describe('withSingleSubstanceKindSample', () => {
 
   const settings = (
     substanceKinds: ProgrammingPlanSettings['substanceKinds'],
-    samples: ProgrammingPlanSettings['samples'],
-    samplesManaged = true
+    echantillons: ProgrammingPlanSettings['echantillons'],
+    echantillonsManaged = true
   ): ProgrammingPlanSettings => ({
     ...emptyProgrammingPlanSettings(true),
     substanceKinds,
-    samples,
-    samplesManaged
+    echantillons,
+    echantillonsManaged
   });
 
   test('should assign the single analyte to a default sample when there is no sample', () => {
@@ -153,19 +153,19 @@ describe('withSingleSubstanceKindSample', () => {
     ).toStrictEqual(settings(['Mono'], [sample('Multi', 'Mono'), sample()]));
   });
 
-  test('should not change the samples when a sample already has the single analyte', () => {
+  test('should not change the echantillons when a sample already has the single analyte', () => {
     const current = settings(['Mono'], [sample(), sample('Mono')]);
 
     expect(withSingleSubstanceKindSample(current)).toBe(current);
   });
 
-  test('should not change the samples when they are not managed at this level', () => {
+  test('should not change the echantillons when they are not managed at this level', () => {
     const current = settings(['Mono'], null, false);
 
     expect(withSingleSubstanceKindSample(current)).toBe(current);
   });
 
-  test('should not change the samples without exactly one analyte', () => {
+  test('should not change the echantillons without exactly one analyte', () => {
     const withoutAnalyte = settings([], [sample()]);
     const withTwoAnalytes = settings(['Mono', 'Multi'], [sample('Mono')]);
 
