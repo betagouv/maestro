@@ -29,11 +29,11 @@ import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { newKysely2 } from './kysely';
 import type {
+  PlansEchantillons,
   ProgrammingPlanLocalStatus,
   ProgrammingPlansRaw,
-  ProgrammingPlansSamples,
   ProgrammingSubPlansRaw,
-  ProgrammingSubPlansSamples
+  SubPlansEchantillons
 } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
@@ -66,7 +66,7 @@ const ProgrammingPlanDbo = programmingPlanDbChecked.omit({
   regionalStatus: true,
   departmentalStatus: true,
   nationalCoordinators: true,
-  samples: true
+  echantillons: true
 });
 
 type ProgrammingPlanDbo = z.infer<typeof ProgrammingPlanDbo>;
@@ -192,7 +192,7 @@ const ProgrammingPlanQuery = () =>
         `(SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', u.email) ORDER BY coalesce(u.name, u.email), u.id), '[]'::json) FROM ${programmingPlanNationalCoordinatorsTable} ppnc JOIN users u ON u.id = ppnc.user_id WHERE ppnc.programming_plan_id = ${programmingPlansTableRaw}.id) as "national_coordinators"`
       ),
       db.raw(
-        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'samples', sp.samples, 'samplesManaged', sp.samples_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTableRaw}.id) as "sub_plans"`
+        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'echantillons', sp.echantillons, 'echantillonsManaged', sp.echantillons_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTableRaw}.id) as "sub_plans"`
       )
     )
     .join(
@@ -211,15 +211,16 @@ const findUnique = async (
     .first();
 
   if (plan) {
-    const resultSamples: { samples: ProgrammingPlanSampleSetting[] | null } =
-      await newKysely2
-        .selectFrom('programming_plans')
-        .select('samples')
-        .where('programming_plans.id', '=', plan.id)
-        .executeTakeFirstOrThrow();
+    const resultSamples: {
+      echantillons: ProgrammingPlanSampleSetting[] | null;
+    } = await newKysely2
+      .selectFrom('programming_plans')
+      .select('echantillons')
+      .where('programming_plans.id', '=', plan.id)
+      .executeTakeFirstOrThrow();
     return parseProgrammingPlan({
       ...(plan as any),
-      samples: resultSamples.samples ?? []
+      echantillons: resultSamples.echantillons ?? []
     });
   }
   return undefined;
@@ -321,11 +322,11 @@ const findMany = async (
         );
       }
     });
-  const samples =
+  const echantillons =
     plans.length > 0
       ? await newKysely2
           .selectFrom('programming_plans')
-          .select(['samples', 'id'])
+          .select(['echantillons', 'id'])
           .where(
             'programming_plans.id',
             'in',
@@ -333,10 +334,10 @@ const findMany = async (
           )
           .execute()
       : [];
-  const samplesByPlanId = samples.reduce(
+  const samplesByPlanId = echantillons.reduce(
     (acc, planWithSampleAndId) => {
       if (planWithSampleAndId.id !== null) {
-        acc[planWithSampleAndId.id] = planWithSampleAndId.samples ?? [];
+        acc[planWithSampleAndId.id] = planWithSampleAndId.echantillons ?? [];
       }
 
       return acc;
@@ -346,7 +347,7 @@ const findMany = async (
   return plans.map((plan) =>
     parseProgrammingPlan({
       ...(plan as any),
-      samples: samplesByPlanId[plan.id] ?? []
+      echantillons: samplesByPlanId[plan.id] ?? []
     })
   );
 };
@@ -406,24 +407,20 @@ const insert = async (
         .values(subPlans)
         .execute();
       for (const subPlan of programmingPlan.subPlans) {
-        if ((subPlan.samples?.length ?? 0) > 0) {
-          for (const sample of subPlan.samples ?? []) {
-            const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
-              fk_programming_sub_plans_echantillons_id_programming_sub_plans_id:
-                subPlan.id,
-              programming_sub_plans_echantillons_substance_kinds:
-                sample.substanceKinds,
-              programming_sub_plans_echantillons_copy2_required:
-                sample.copies[1].required,
-              programming_sub_plans_echantillons_copy2_recipient_kinds:
+        if ((subPlan.echantillons?.length ?? 0) > 0) {
+          for (const sample of subPlan.echantillons ?? []) {
+            const sampleDb: Insertable<SubPlansEchantillons> = {
+              fk_sub_plans_echantillons_id_sub_plans_id: subPlan.id,
+              sub_plans_echantillons_substance_kinds: sample.substanceKinds,
+              sub_plans_echantillons_copy2_required: sample.copies[1].required,
+              sub_plans_echantillons_copy2_recipient_kinds:
                 sample.copies[1].recipientKinds,
-              programming_sub_plans_echantillons_copy3_required:
-                sample.copies[2].required,
-              programming_sub_plans_echantillons_copy3_recipient_kinds:
+              sub_plans_echantillons_copy3_required: sample.copies[2].required,
+              sub_plans_echantillons_copy3_recipient_kinds:
                 sample.copies[2].recipientKinds
             };
             await trx
-              .insertInto('programming_sub_plans_echantillons')
+              .insertInto('sub_plans_echantillons')
               .values(sampleDb)
               .execute();
           }
@@ -441,23 +438,19 @@ const insert = async (
         )
         .execute();
     }
-    if ((programmingPlan.samples?.length ?? 0) > 0) {
-      for (const sample of programmingPlan.samples ?? []) {
-        const sampleDb: Insertable<ProgrammingPlansSamples> = {
-          fk_programming_plans_echantillons_id_programming_plans_id:
-            programmingPlan.id,
-          programming_plans_echantillons_substance_kinds: sample.substanceKinds,
-          programming_plans_echantillons_copy2_required: sample.copies[1].required,
-          programming_plans_echantillons_copy2_recipient_kinds:
+    if ((programmingPlan.echantillons?.length ?? 0) > 0) {
+      for (const sample of programmingPlan.echantillons ?? []) {
+        const sampleDb: Insertable<PlansEchantillons> = {
+          fk_plans_echantillons_id_plans_id: programmingPlan.id,
+          plans_echantillons_substance_kinds: sample.substanceKinds,
+          plans_echantillons_copy2_required: sample.copies[1].required,
+          plans_echantillons_copy2_recipient_kinds:
             sample.copies[1].recipientKinds,
-          programming_plans_echantillons_copy3_required: sample.copies[2].required,
-          programming_plans_echantillons_copy3_recipient_kinds:
+          plans_echantillons_copy3_required: sample.copies[2].required,
+          plans_echantillons_copy3_recipient_kinds:
             sample.copies[2].recipientKinds
         };
-        await trx
-          .insertInto('programming_plans_echantillons')
-          .values(sampleDb)
-          .execute();
+        await trx.insertInto('plans_echantillons').values(sampleDb).execute();
       }
     }
   });

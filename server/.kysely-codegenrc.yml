@@ -71,7 +71,7 @@ overrides:
     # /!\ DANGER /!\
     programming_plans.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_plans.substance_kinds: SubstanceKind[] | null
-    programming_plans.samples: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
+    programming_plans.echantillons: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
     programming_plans.matrices: SubPlanMatrices | null
     programming_plans.context: ProgrammingPlanContext | null
     programming_plans.mono_substances: SSD2Id[] | null
@@ -98,7 +98,7 @@ overrides:
     # /!\ DANGER /!\
     programming_sub_plans.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_sub_plans.substance_kinds: SubstanceKind[] | null
-    programming_sub_plans.samples: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
+    programming_sub_plans.echantillons: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
     programming_sub_plans.matrices: SubPlanMatrices | null
     programming_sub_plans.context: ProgrammingPlanContext | null
     programming_sub_plans.mono_substances: SSD2Id[] | null
@@ -121,8 +121,8 @@ overrides:
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
     # /!\ DANGER /!\
-    programming_plans_samples.fk_programming_plans_samples_id_programming_plans_id: ProgrammingPlanId
-    programming_sub_plans_samples.fk_programming_sub_plans_samples_id_programming_sub_plans_id: ProgrammingSubPlanId
+    plans_echantillons.fk_plans_echantillons_id_plans_id: ProgrammingPlanId
+    sub_plans_echantillons.fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId
     residue_analytes.reference: SSD2Id | null
     residue_analytes.result_kind: ResultKind | null
     sacha_commemoratifs.sigle: CommemoratifSigle

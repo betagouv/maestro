@@ -37,7 +37,7 @@ import { programmingPlanDuplicationService } from './programmingPlanDuplicationS
 const sourcePlanId = DAOAInProgressProgrammingPlanFixture.id;
 const sourceSubPlanId = DAOAVolailleInProgressSubPlanFixture.id;
 
-const samples: ProgrammingPlanSampleSetting[] = [
+const echantillons: ProgrammingPlanSampleSetting[] = [
   { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }
 ];
 
@@ -124,8 +124,8 @@ beforeEach(async () => {
       await programmingSubPlanRepository.updateSettings(
         sourceSubPlanId,
         {
-          samples,
-          samplesManaged: true
+          echantillons,
+          echantillonsManaged: true
         },
         trx
       )
@@ -187,8 +187,9 @@ afterEach(async () => {
     await programmingSubPlanRepository.updateSettings(
       sourceSubPlanId,
       {
-        samples: DAOAVolailleInProgressSubPlanFixture.samples,
-        samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
+        echantillons: DAOAVolailleInProgressSubPlanFixture.echantillons,
+        echantillonsManaged:
+          DAOAVolailleInProgressSubPlanFixture.echantillonsManaged
       },
       trx
     );
@@ -225,7 +226,7 @@ describe('duplicateSubPlan', () => {
     ).resolves.toMatchObject({ subPlanNumber: 'M04' });
   });
 
-  test('should copy the own settings, samples included', async () => {
+  test('should copy the own settings, echantillons included', async () => {
     const copiedSubPlanId = await duplicateSubPlan();
 
     await expect(findOwnSettings(copiedSubPlanId)).resolves.toStrictEqual(

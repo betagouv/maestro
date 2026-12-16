@@ -21,8 +21,8 @@ export const genProgrammingPlanDB = (
   return {
     substanceKinds: null,
     substanceKindsManaged: false,
-    samples: null,
-    samplesManaged: false,
+    echantillons: null,
+    echantillonsManaged: false,
     matrices: null,
     matricesManaged: false,
     context: null,

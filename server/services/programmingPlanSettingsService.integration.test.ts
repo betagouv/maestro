@@ -237,8 +237,8 @@ describe('ProgrammingPlan settings inheritance', () => {
     });
   });
 
-  describe('when the plan manages the samples', () => {
-    const samples: ProgrammingPlanSampleSetting[] = [
+  describe('when the plan manages the echantillons', () => {
+    const echantillons: ProgrammingPlanSampleSetting[] = [
       { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] },
       {
         substanceKinds: ['Multi', 'Copper'],
@@ -254,8 +254,8 @@ describe('ProgrammingPlan settings inheritance', () => {
       savePlanSettings({
         substanceKinds: ['Mono', 'Multi', 'Copper'],
         substanceKindsManaged: true,
-        samples,
-        samplesManaged: managed
+        echantillons,
+        echantillonsManaged: managed
       });
 
     test('should hand its configuration down to every sub-plan', async () => {
@@ -264,11 +264,11 @@ describe('ProgrammingPlan settings inheritance', () => {
       for (const subPlan of subPlanFixtures) {
         await expect(
           programmingSubPlanRepository.findUnique(subPlan.id)
-        ).resolves.toMatchObject({ samples, samplesManaged: false });
+        ).resolves.toMatchObject({ echantillons, echantillonsManaged: false });
       }
     });
 
-    test('should leave its own samples to a sub-plan managing its own substance kinds', async () => {
+    test('should leave its own echantillons to a sub-plan managing its own substance kinds', async () => {
       await savePlanSamples(false);
       await newKysely2.transaction().execute(async (trx) => {
         await programmingSubPlanRepository.updateSettings(
@@ -276,8 +276,8 @@ describe('ProgrammingPlan settings inheritance', () => {
           {
             substanceKinds: ['Copper'],
             substanceKindsManaged: true,
-            samples: [defaultProgrammingPlanSample],
-            samplesManaged: true
+            echantillons: [defaultProgrammingPlanSample],
+            echantillonsManaged: true
           },
           trx
         );
@@ -290,14 +290,14 @@ describe('ProgrammingPlan settings inheritance', () => {
           DAOAVolailleInProgressSubPlanFixture.id
         )
       ).resolves.toMatchObject({
-        samples: [defaultProgrammingPlanSample],
-        samplesManaged: true
+        echantillons: [defaultProgrammingPlanSample],
+        echantillonsManaged: true
       });
       await expect(
         programmingSubPlanRepository.findUnique(
           DAOABovinInProgressSubPlanFixture.id
         )
-      ).resolves.toMatchObject({ samples, samplesManaged: false });
+      ).resolves.toMatchObject({ echantillons, echantillonsManaged: false });
     });
 
     test('should freeze the inherited configuration once the plan stops managing it', async () => {
@@ -306,8 +306,8 @@ describe('ProgrammingPlan settings inheritance', () => {
 
       for (const subPlan of subPlanFixtures) {
         await expect(findOwnSettings(subPlan.id)).resolves.toMatchObject({
-          samples,
-          samplesManaged: true
+          echantillons,
+          echantillonsManaged: true
         });
       }
     });

@@ -854,22 +854,22 @@ describe('Local prescriptions router', () => {
           )
         ) as LocalPrescription;
       const subPlanId = validatedControlPrescription.programmingSubPlanId;
-      const { samples, samplesManaged } = await kysely
+      const { echantillons, echantillonsManaged } = await kysely
         .selectFrom('programmingSubPlans')
-        .select(['samples', 'samplesManaged'])
+        .select(['echantillons', 'echantillonsManaged'])
         .where('id', '=', subPlanId)
         .executeTakeFirstOrThrow();
       await ProgrammingSubPlansRaw()
         .where({ id: subPlanId })
         .update(
           toProgrammingPlanSettingsRow({
-            samples: [
+            echantillons: [
               {
                 ...defaultProgrammingPlanSample,
                 substanceKinds: ['Mono', 'Multi']
               }
             ],
-            samplesManaged: true
+            echantillonsManaged: true
           })
         );
 
@@ -899,7 +899,9 @@ describe('Local prescriptions router', () => {
       } finally {
         await ProgrammingSubPlansRaw()
           .where({ id: subPlanId })
-          .update(toProgrammingPlanSettingsRow({ samples, samplesManaged }));
+          .update(
+            toProgrammingPlanSettingsRow({ echantillons, echantillonsManaged })
+          );
       }
     });
 

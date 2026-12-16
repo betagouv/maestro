@@ -63,7 +63,7 @@ const hasSampleWithSeveralLaboratories = (
   (
     programmingPlan.subPlans.find(
       (subPlan) => subPlan.id === prescription.programmingSubPlanId
-    )?.samples ?? []
+    )?.echantillons ?? []
   ).some(
     (sample) =>
       uniq(

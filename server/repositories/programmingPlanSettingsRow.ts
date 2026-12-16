@@ -8,11 +8,13 @@ export type ProgrammingPlanStagesJson = string & {
   __brand: 'ProgrammingPlanStagesJson';
 };
 
-type JsonArraySettings = Partial<Pick<ProgrammingPlanSettings,'samples' | 'stages'>>;
+type JsonArraySettings = Partial<
+  Pick<ProgrammingPlanSettings, 'echantillons' | 'stages'>
+>;
 
 export const toProgrammingPlanSettingsRow = <T extends JsonArraySettings>({
   stages,
-  samples : _samples,
+  echantillons: _echantillons,
   ...row
 }: T) => ({
   ...row,

@@ -12,10 +12,7 @@ import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
 import type { KyselyMaestro } from './kysely.type';
-import type {
-  DB,
-  ProgrammingSubPlansSamples
-} from './kysely.types2';
+import type { DB, SubPlansEchantillons } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
@@ -136,29 +133,22 @@ const updateSettings = async (
     .execute();
 
   await trx
-    .deleteFrom('programming_sub_plans_echantillons')
-    .where(
-      'fk_programming_sub_plans_echantillons_id_programming_sub_plans_id',
-      '=',
-      id
-    )
+    .deleteFrom('sub_plans_echantillons')
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', id)
     .execute();
-  if ((settings.samples?.length ?? 0) > 0) {
-    for (const sample of settings.samples ?? []) {
-      const sampleDb: Insertable<ProgrammingSubPlansSamples> = {
-        fk_programming_sub_plans_echantillons_id_programming_sub_plans_id: id,
-        programming_sub_plans_echantillons_substance_kinds: sample.substanceKinds,
-        programming_sub_plans_echantillons_copy2_required: sample.copies[1].required,
-        programming_sub_plans_echantillons_copy2_recipient_kinds:
+  if ((settings.echantillons?.length ?? 0) > 0) {
+    for (const sample of settings.echantillons ?? []) {
+      const sampleDb: Insertable<SubPlansEchantillons> = {
+        fk_sub_plans_echantillons_id_sub_plans_id: id,
+        sub_plans_echantillons_substance_kinds: sample.substanceKinds,
+        sub_plans_echantillons_copy2_required: sample.copies[1].required,
+        sub_plans_echantillons_copy2_recipient_kinds:
           sample.copies[1].recipientKinds,
-        programming_sub_plans_echantillons_copy3_required: sample.copies[2].required,
-        programming_sub_plans_echantillons_copy3_recipient_kinds:
+        sub_plans_echantillons_copy3_required: sample.copies[2].required,
+        sub_plans_echantillons_copy3_recipient_kinds:
           sample.copies[2].recipientKinds
       };
-      await trx
-        .insertInto('programming_sub_plans_echantillons')
-        .values(sampleDb)
-        .execute();
+      await trx.insertInto('sub_plans_echantillons').values(sampleDb).execute();
     }
   }
 };

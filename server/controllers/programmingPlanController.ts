@@ -428,7 +428,7 @@ export const programmingPlanRouter = {
               subPlans: plan.subPlans.map((subplan) => ({
                 ...subplan,
                 samples:
-                  subplan.samples
+                  subplan.echantillons
                     ?.map((sample) => ({
                       ...sample,
                       substanceKinds: sample.substanceKinds.toSorted()
