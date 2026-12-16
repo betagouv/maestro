@@ -248,7 +248,7 @@ describe('ProgrammingPlanSettingsForm', () => {
         ...inheritedSettings,
         substanceKinds: ['Mono', 'Multi', 'Copper'],
         substanceKindsManaged: true,
-        samplesManaged: true,
+        echantillonsManaged: true,
         ...settings,
         fields: []
       });
@@ -286,7 +286,7 @@ describe('ProgrammingPlanSettingsForm', () => {
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples', 1, 'substanceKinds'],
+          path: ['echantillons', 1, 'substanceKinds'],
           message: 'Veuillez choisir au moins un analyte pour l’échantillon 2.'
         })
       ]);
@@ -300,7 +300,7 @@ describe('ProgrammingPlanSettingsForm', () => {
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples', 1, 'substanceKinds'],
+          path: ['echantillons', 1, 'substanceKinds'],
           message:
             'L’analyte « Nitrites » de l’échantillon 2 ne fait pas partie des analytes.'
         })
@@ -315,7 +315,7 @@ describe('ProgrammingPlanSettingsForm', () => {
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples'],
+          path: ['echantillons'],
           message:
             'L’analyte « Multi-résidus » n’est affecté à aucun échantillon.'
         })
@@ -330,7 +330,7 @@ describe('ProgrammingPlanSettingsForm', () => {
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples'],
+          path: ['echantillons'],
           message:
             'L’analyte « Multi-résidus » est affecté à plusieurs échantillons.'
         })
