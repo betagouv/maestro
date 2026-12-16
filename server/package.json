@@ -58,7 +58,7 @@
     "openid-client": "^6.9.1",
     "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
-    "puppeteer-core": "^26.0.0",
+    "puppeteer-core": "^26.1.0",
     "sanitize-html": "^2.18.2",
     "ssh2-sftp-client": "^13.0.1",
     "unpdf": "^3.0.0"
