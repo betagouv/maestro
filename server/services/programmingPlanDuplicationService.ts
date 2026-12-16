@@ -111,6 +111,31 @@ const duplicatePlanFields = async (
   }
 };
 
+const duplicateSubPlanEchantillon = async (
+  trx: Transaction<DB>,
+  sourceSubPlanId: ProgrammingSubPlanId,
+  copiedSubPlanId: ProgrammingSubPlanId
+): Promise<void> => {
+  //FIXME, ça me parait ambitieux de tout migrer en kysely2
+  // const echantillons = await trx
+  //   .selectFrom('')
+  //   .selectAll()
+  //   .where('programmingSubPlanId', '=', sourceSubPlanId)
+  //   .execute();
+  //
+  // if (agreements.length > 0) {
+  //   await trx
+  //     .insertInto('laboratoryAgreements')
+  //     .values(
+  //       agreements.map((agreement) => ({
+  //         ...agreement,
+  //         programmingSubPlanId: copiedSubPlanId
+  //       }))
+  //     )
+  //     .execute();
+  // }
+};
+
 const duplicateLaboratoryAgreements = async (
   trx: Transaction<DB>,
   sourceSubPlanId: ProgrammingSubPlanId,
@@ -161,6 +186,7 @@ const duplicateSubPlanWithin = async (
     .execute();
 
   await duplicateSubPlanFields(trx, id, copiedSubPlanId);
+  await duplicateSubPlanEchantillon(trx, id, copiedSubPlanId);
   await duplicateLaboratoryAgreements(trx, id, copiedSubPlanId);
   await prescriptionRepository.insertEmpty(
     { id: copiedSubPlanId, subPlanNumber },
@@ -269,6 +295,8 @@ const duplicatePlanWithin = async (
   }
 
   await duplicatePlanFields(trx, id, copiedPlanId);
+
+  //FIXME dupliquer les échantillons
 
   const subPlans = await trx
     .selectFrom('programmingSubPlansRaw')

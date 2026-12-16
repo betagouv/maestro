@@ -32,7 +32,7 @@ import type {
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
-import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import type { ProgrammingPlanSampleSetting, PlanEchantillonId, SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type {
   ProgrammingSubPlanId,
   SachaContextSigle
@@ -379,12 +379,12 @@ export interface Notifications {
 
 export interface PlansEchantillons {
   fk_plans_echantillons_id_plans_id: ProgrammingPlanId;
-  plans_echantillons_copy2_recipient_kinds: string[];
+  plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
   plans_echantillons_copy2_required: Generated<boolean>;
-  plans_echantillons_copy3_recipient_kinds: string[];
+  plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
   plans_echantillons_copy3_required: Generated<boolean>;
-  plans_echantillons_id: Generated<string>;
-  plans_echantillons_substance_kinds: string[];
+  plans_echantillons_id: Generated<PlanEchantillonId>;
+  plans_echantillons_substance_kinds: SubstanceKind[];
 }
 
 export interface PrescriptionChanges {
@@ -770,12 +770,12 @@ export interface SpecificDataFields {
 
 export interface SubPlansEchantillons {
   fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId;
-  sub_plans_echantillons_copy2_recipient_kinds: string[];
+  sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
   sub_plans_echantillons_copy2_required: Generated<boolean>;
-  sub_plans_echantillons_copy3_recipient_kinds: string[];
+  sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
   sub_plans_echantillons_copy3_required: Generated<boolean>;
-  sub_plans_echantillons_id: Generated<string>;
-  sub_plans_echantillons_substance_kinds: string[];
+  sub_plans_echantillons_id: Generated<SubPlanEchantillonId>;
+  sub_plans_echantillons_substance_kinds: SubstanceKind[];
 }
 
 export interface UserCompanies {

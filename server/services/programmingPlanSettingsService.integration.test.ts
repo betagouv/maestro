@@ -39,11 +39,49 @@ const findOwnSettings = async (
 ): Promise<ProgrammingPlanSettings | undefined> => {
   const ownSettings = await kysely
     .selectFrom('programmingSubPlansRaw')
-    .select(ProgrammingPlanSettings.keyof().options)
+    .select(
+      ProgrammingPlanSettings.keyof().options.filter(
+        (o) => !['echantillons'].includes(o)
+      )
+    )
     .where('id', '=', id)
     .executeTakeFirst();
 
-  return ownSettings ? ProgrammingPlanSettings.parse(ownSettings) : undefined;
+  const echantillonsBdd = await newKysely2
+    .selectFrom('sub_plans_echantillons')
+    .selectAll()
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', id)
+    .execute();
+
+  const echantillons: ProgrammingPlanSampleSetting[] = echantillonsBdd.reduce(
+    (acc, e) => {
+      acc.push({
+        substanceKinds: e.sub_plans_echantillons_substance_kinds,
+        copies: [
+          {
+            required: true,
+            recipientKinds: ['Laboratory']
+          },
+          {
+            required: e.sub_plans_echantillons_copy2_required,
+            recipientKinds: e.sub_plans_echantillons_copy2_recipient_kinds
+          },
+          {
+            required: e.sub_plans_echantillons_copy3_required,
+            recipientKinds: e.sub_plans_echantillons_copy3_recipient_kinds
+          }
+        ]
+      });
+      return acc;
+    },
+    [] as ProgrammingPlanSampleSetting[]
+  );
+  return ownSettings
+    ? ProgrammingPlanSettings.parse({
+        ...ownSettings,
+        echantillons
+      })
+    : undefined;
 };
 
 describe('ProgrammingPlan settings inheritance', () => {

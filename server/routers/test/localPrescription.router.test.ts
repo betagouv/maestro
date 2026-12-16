@@ -60,7 +60,7 @@ import { expectArrayToContainElements } from 'maestro-shared/test/utils';
 import { withISOStringDates } from 'maestro-shared/utils/date';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { kysely } from '../../repositories/kysely';
+import { kysely, newKysely2 } from '../../repositories/kysely';
 import { Laboratories } from '../../repositories/laboratoryRepository';
 import { LocalPrescriptionChanges } from '../../repositories/localPrescriptionChangeRepository';
 import { LocalPrescriptionComments } from '../../repositories/localPrescriptionCommentRepository';
@@ -859,19 +859,21 @@ describe('Local prescriptions router', () => {
         .select(['echantillons', 'echantillonsManaged'])
         .where('id', '=', subPlanId)
         .executeTakeFirstOrThrow();
-      await ProgrammingSubPlansRaw()
-        .where({ id: subPlanId })
-        .update(
-          toProgrammingPlanSettingsRow({
-            echantillons: [
-              {
-                ...defaultProgrammingPlanSample,
-                substanceKinds: ['Mono', 'Multi']
-              }
-            ],
-            echantillonsManaged: true
-          })
-        );
+      await ProgrammingSubPlansRaw().where({ id: subPlanId }).update({
+        echantillonsManaged: true
+      });
+
+      await newKysely2
+        .insertInto('sub_plans_echantillons')
+        .values({
+          fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
+          sub_plans_echantillons_substance_kinds: ['Mono', 'Multi'],
+          sub_plans_echantillons_copy2_recipient_kinds: ['Sampler', 'Operator'],
+          sub_plans_echantillons_copy2_required: false,
+          sub_plans_echantillons_copy3_recipient_kinds: ['Sampler', 'Operator'],
+          sub_plans_echantillons_copy3_required: false
+        })
+        .execute();
 
       const sendLaboratories = (multiLaboratoryId: string) =>
         request(app)

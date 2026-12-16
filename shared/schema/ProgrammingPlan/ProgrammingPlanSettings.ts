@@ -10,7 +10,7 @@ import {
 import { ProgrammingPlanContext } from './Context';
 import {
   ProgrammingPlanSampleMaxCount,
-  ProgrammingPlanSampleSetting
+  programmingPlanEchantillonSettingValidator
 } from './ProgrammingPlanSampleSetting';
 import { SampleProcedure } from './SampleProcedure';
 import { SubPlanMatrices } from './SubPlanMatrices';
@@ -56,7 +56,7 @@ export const ProgrammingPlanSettings = z.object({
   substanceKinds: z.array(substanceKindValidator).nullable(),
   substanceKindsManaged: z.boolean(),
   echantillons: z
-    .array(ProgrammingPlanSampleSetting)
+    .array(programmingPlanEchantillonSettingValidator)
     .max(ProgrammingPlanSampleMaxCount)
     .nullable(),
   echantillonsManaged: z.boolean(),

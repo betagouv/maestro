@@ -2153,8 +2153,8 @@ describe('ProgrammingPlan router', () => {
       stages: [
         { stage: 'TRANSFORMATION', subStages: [] }
       ] satisfies SubPlanStages,
-      samples: [],
       stagesManaged: true,
+      echantillons: [],
       settingsCompleted: false,
       nationalCoordinators: [
         {
@@ -2556,7 +2556,7 @@ describe('ProgrammingPlan router', () => {
         .put(daoaVolailleRoute)
         .send({
           ...body,
-          samples: [
+          echantillons: [
             {
               ...defaultProgrammingPlanSample,
               substanceKinds: body.substanceKinds
@@ -2917,7 +2917,7 @@ describe('ProgrammingPlan router', () => {
       );
     });
 
-    test('should refuse to delete a plan carrying samples', async () => {
+    test('should refuse to delete a plan carrying echantillons', async () => {
       const res = await request(app)
         .delete(planRoute(DAOAInProgressProgrammingPlanFixture.id))
         .use(tokenProvider(AdminFixture))
