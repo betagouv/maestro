@@ -117,7 +117,7 @@ const processResultats = async (
     );
     return { kind: 'ACK', analysisId, laboratoryId, department };
   } catch (e) {
-    //FIXME Pour le moment on emet pas de NACK est attendant le module laboratoire
+    //TODO 2026-12-17 Pour le moment on emet pas de NACK est attendant le module laboratoire
     //if (e instanceof RaiLabError) {
     //return { kind: 'NACK', motif: e.message };
     //}

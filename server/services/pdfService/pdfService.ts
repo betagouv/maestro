@@ -480,7 +480,6 @@ const generateSampleSupportPDF = (
 };
 
 const generateSampleEmptyFormPDF = async (sample: PartialSample) => {
-  //FIXME on devrait pas ajouter les modalités d'échantillonnages ?
   return generateSamplePDF(sample, [], undefined, 1, true, 'sampleEmptyForm');
 };
 

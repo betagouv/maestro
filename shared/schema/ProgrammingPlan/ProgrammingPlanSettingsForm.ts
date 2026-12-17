@@ -113,7 +113,7 @@ const checkSubstancesOverlap =
     }
   };
 
-// FIXME DOMAIN à décommenter quand tous les plans de la bdd de prod auront un coord et supprimer le .fail sur le test
+// TODO 2026-12-17 DOMAIN à décommenter quand tous les plans de la bdd de prod auront un coord et supprimer le .fail sur le test
 // const checkNationalCoordinators = (
 //   ctx: z.core.ParsePayload<{
 //     settingsCompleted: boolean;

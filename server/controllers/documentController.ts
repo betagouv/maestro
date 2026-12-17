@@ -81,7 +81,7 @@ export const documentsRouter = {
         ids: document.programmingPlanIds
       });
 
-      //FIXME ce n'est pas suffisant, c'est pas parce qu'il est dans le bon stage qu'il peut voir le document. Il faut refactorer puis utiliser getAndCheckResourceDocument
+      //TODO 2026-12-17 ce n'est pas suffisant, c'est pas parce qu'il est dans le bon stage qu'il peut voir le document. Il faut refactorer puis utiliser getAndCheckResourceDocument
       //Je ne peux pas l'utiliser facilement car je n'ai pas les programmingPlan de chargés dans users.findMany
       // const otherUserConcernedByProgrammingPlans =
       //   await userRepository.findMany({

@@ -66,8 +66,6 @@ export const useAuthentication = () => {
     return (
       isAuthenticated &&
       authUser &&
-      //FIXME pour moi la notion de sample ne devrait pas être présente ici.
-      // Au début j'avais juste mis isDepartementalRole, mais lors de ma review j'ai vu que j'avais surement introduit une régression
       (isDepartmentalRole(authUser.userRole) || authUser.userRole === 'Sampler')
     );
   }, [authUser, isAuthenticated]);
