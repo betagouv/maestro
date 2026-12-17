@@ -64,7 +64,7 @@ export const agreementLabels: Record<LaboratoryAgreementField, string> = {
 
 export type AgreementSubPlan = Pick<
   ProgrammingSubPlan,
-  'id' | 'subPlanNumber' | 'samples' | 'substanceKinds'
+  'id' | 'subPlanNumber' | 'echantillons' | 'substanceKinds'
 >;
 
 export const LaboratoryAgreementSubPlan = ProgrammingSubPlan.extend({
@@ -86,7 +86,7 @@ export const laboratoryAgreementRows = <T extends AgreementSubPlan>(
 }[] =>
   subPlans.flatMap((subPlan) =>
     groupSubstanceKindsBySample(
-      subPlan.samples,
+      subPlan.echantillons,
       subPlan.substanceKinds ?? []
     ).map((substanceKinds) => ({
       subPlan,

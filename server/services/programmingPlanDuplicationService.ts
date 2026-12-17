@@ -5,8 +5,8 @@ import {
   programmingPlanIdValidator
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
-import { executeTransaction } from '../repositories/kysely';
-import type { DB } from '../repositories/kysely.type';
+import { newKysely2 } from '../repositories/kysely';
+import type { DB } from '../repositories/kysely.types2';
 import prescriptionRepository from '../repositories/prescriptionRepository';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
@@ -41,31 +41,31 @@ const duplicateSubPlanFields = async (
   copiedSubPlanId: ProgrammingSubPlanId
 ): Promise<void> => {
   const fields = await trx
-    .selectFrom('programmingSubPlanFieldsRaw')
+    .selectFrom('programming_sub_plan_fields_raw')
     .selectAll()
-    .where('programmingSubPlanId', '=', sourceSubPlanId)
+    .where('programming_sub_plan_id', '=', sourceSubPlanId)
     .execute();
 
   for (const { id, ...field } of fields) {
     const { id: copiedFieldId } = await trx
-      .insertInto('programmingSubPlanFieldsRaw')
-      .values({ ...field, programmingSubPlanId: copiedSubPlanId })
+      .insertInto('programming_sub_plan_fields_raw')
+      .values({ ...field, programming_sub_plan_id: copiedSubPlanId })
       .returning('id')
       .executeTakeFirstOrThrow();
 
     const options = await trx
-      .selectFrom('programmingSubPlanFieldOptions')
+      .selectFrom('programming_sub_plan_field_options')
       .selectAll()
-      .where('programmingSubPlanFieldId', '=', id)
+      .where('programming_sub_plan_field_id', '=', id)
       .execute();
 
     if (options.length > 0) {
       await trx
-        .insertInto('programmingSubPlanFieldOptions')
+        .insertInto('programming_sub_plan_field_options')
         .values(
           options.map((option) => ({
             ...option,
-            programmingSubPlanFieldId: copiedFieldId
+            programming_sub_plan_field_id: copiedFieldId
           }))
         )
         .execute();
@@ -79,27 +79,27 @@ const duplicatePlanFields = async (
   copiedPlanId: ProgrammingPlanId
 ): Promise<void> => {
   const fields = await trx
-    .selectFrom('programmingPlanFields')
+    .selectFrom('programming_plan_fields')
     .selectAll()
-    .where('programmingPlanId', '=', sourcePlanId)
+    .where('programming_plan_id', '=', sourcePlanId)
     .execute();
 
   for (const { id, ...field } of fields) {
     const { id: copiedFieldId } = await trx
-      .insertInto('programmingPlanFields')
-      .values({ ...field, programmingPlanId: copiedPlanId })
+      .insertInto('programming_plan_fields')
+      .values({ ...field, programming_plan_id: copiedPlanId })
       .returning('id')
       .executeTakeFirstOrThrow();
 
     const options = await trx
-      .selectFrom('programmingPlanFieldOptions')
+      .selectFrom('programming_plan_field_options')
       .selectAll()
-      .where('programmingPlanFieldId', '=', id)
+      .where('programming_plan_field_id', '=', id)
       .execute();
 
     if (options.length > 0) {
       await trx
-        .insertInto('programmingPlanFieldOptions')
+        .insertInto('programming_plan_field_options')
         .values(
           options.map((option) => ({
             ...option,
@@ -111,24 +111,72 @@ const duplicatePlanFields = async (
   }
 };
 
+const duplicateSubPlanEchantillon = async (
+  trx: Transaction<DB>,
+  sourceSubPlanId: ProgrammingSubPlanId,
+  copiedSubPlanId: ProgrammingSubPlanId
+): Promise<void> => {
+  const echantillons = await trx
+    .selectFrom('sub_plans_echantillons')
+    .selectAll()
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', sourceSubPlanId)
+    .execute();
+
+  if (echantillons.length > 0) {
+    await trx
+      .insertInto('sub_plans_echantillons')
+      .values(
+        echantillons.map((echantillon) => ({
+          ...echantillon,
+          fk_sub_plans_echantillons_id_sub_plans_id: copiedSubPlanId
+        }))
+      )
+      .execute();
+  }
+};
+
+const duplicatePlanEchantillon = async (
+  trx: Transaction<DB>,
+  sourcePlanId: ProgrammingPlanId,
+  copiedPlanId: ProgrammingPlanId
+): Promise<void> => {
+  const echantillons = await trx
+    .selectFrom('plans_echantillons')
+    .selectAll()
+    .where('fk_plans_echantillons_id_plans_id', '=', sourcePlanId)
+    .execute();
+
+  if (echantillons.length > 0) {
+    await trx
+      .insertInto('plans_echantillons')
+      .values(
+        echantillons.map((echantillon) => ({
+          ...echantillon,
+          fk_plans_echantillons_id_plans_id: copiedPlanId
+        }))
+      )
+      .execute();
+  }
+};
+
 const duplicateLaboratoryAgreements = async (
   trx: Transaction<DB>,
   sourceSubPlanId: ProgrammingSubPlanId,
   copiedSubPlanId: ProgrammingSubPlanId
 ): Promise<void> => {
   const agreements = await trx
-    .selectFrom('laboratoryAgreements')
+    .selectFrom('laboratory_agreements')
     .selectAll()
-    .where('programmingSubPlanId', '=', sourceSubPlanId)
+    .where('programming_sub_plan_id', '=', sourceSubPlanId)
     .execute();
 
   if (agreements.length > 0) {
     await trx
-      .insertInto('laboratoryAgreements')
+      .insertInto('laboratory_agreements')
       .values(
         agreements.map((agreement) => ({
           ...agreement,
-          programmingSubPlanId: copiedSubPlanId
+          programming_sub_plan_id: copiedSubPlanId
         }))
       )
       .execute();
@@ -139,10 +187,10 @@ const duplicateSubPlanWithin = async (
   trx: Transaction<DB>,
   sourceSubPlanId: ProgrammingSubPlanId,
   targetPlanId: ProgrammingPlanId,
-  subPlanNumber: string
+  sub_plan_number: string
 ): Promise<ProgrammingSubPlanId> => {
   const { id, ...sourceSubPlan } = await trx
-    .selectFrom('programmingSubPlansRaw')
+    .selectFrom('programming_sub_plans_raw')
     .selectAll()
     .where('id', '=', sourceSubPlanId)
     .executeTakeFirstOrThrow();
@@ -150,20 +198,21 @@ const duplicateSubPlanWithin = async (
   const copiedSubPlanId = crypto.randomUUID() as ProgrammingSubPlanId;
 
   await trx
-    .insertInto('programmingSubPlansRaw')
+    .insertInto('programming_sub_plans_raw')
     .values({
       ...toProgrammingPlanSettingsRow(sourceSubPlan),
       id: copiedSubPlanId,
-      programmingPlanId: targetPlanId,
-      subPlanNumber,
-      settingsCompleted: false
+      programming_plan_id: targetPlanId,
+      sub_plan_number,
+      settings_completed: false
     })
     .execute();
 
   await duplicateSubPlanFields(trx, id, copiedSubPlanId);
+  await duplicateSubPlanEchantillon(trx, id, copiedSubPlanId);
   await duplicateLaboratoryAgreements(trx, id, copiedSubPlanId);
   await prescriptionRepository.insertEmpty(
-    { id: copiedSubPlanId, subPlanNumber },
+    { id: copiedSubPlanId, subPlanNumber: sub_plan_number },
     trx
   );
 
@@ -176,18 +225,18 @@ const duplicateDocumentLinks = async (
   copiedPlanId: ProgrammingPlanId
 ): Promise<void> => {
   const links = await trx
-    .selectFrom('documentProgrammingPlans')
-    .select('documentId')
-    .where('programmingPlanId', '=', sourcePlanId)
+    .selectFrom('document_programming_plans')
+    .select('document_id')
+    .where('programming_plan_id', '=', sourcePlanId)
     .execute();
 
   if (links.length > 0) {
     await trx
-      .insertInto('documentProgrammingPlans')
+      .insertInto('document_programming_plans')
       .values(
-        links.map(({ documentId }) => ({
-          documentId,
-          programmingPlanId: copiedPlanId
+        links.map(({ document_id }) => ({
+          document_id,
+          programming_plan_id: copiedPlanId
         }))
       )
       .execute();
@@ -198,15 +247,15 @@ const duplicatePlanWithin = async (
   trx: Transaction<DB>,
   sourcePlanId: ProgrammingPlanId,
   target: {
-    domainId: ProgrammingPlanDomainId;
+    domain_id: ProgrammingPlanDomainId;
     year: number;
     title: string;
-    createdBy: string;
+    created_by: string;
   },
   renumberSubPlans: boolean
 ): Promise<ProgrammingPlanId> => {
   const { id, ...sourcePlan } = await trx
-    .selectFrom('programmingPlans')
+    .selectFrom('programming_plans')
     .selectAll()
     .where('id', '=', sourcePlanId)
     .executeTakeFirstOrThrow();
@@ -214,66 +263,67 @@ const duplicatePlanWithin = async (
   const copiedPlanId = programmingPlanIdValidator.parse(crypto.randomUUID());
 
   await trx
-    .insertInto('programmingPlans')
+    .insertInto('programming_plans')
     .values({
       ...toProgrammingPlanSettingsRow(sourcePlan),
       ...target,
       id: copiedPlanId,
-      settingsCompleted: false,
-      createdAt: new Date(),
-      launchedAt: null,
-      launchedBy: null,
-      closedAt: null,
-      closedBy: null
+      settings_completed: false,
+      created_at: new Date(),
+      launched_at: null,
+      launched_by: null,
+      closed_at: null,
+      closed_by: null
     })
     .execute();
 
   const localStatus = await trx
-    .selectFrom('programmingPlanLocalStatus')
+    .selectFrom('programming_plan_local_status')
     .selectAll()
-    .where('programmingPlanId', '=', sourcePlanId)
+    .where('programming_plan_id', '=', sourcePlanId)
     .execute();
 
   if (localStatus.length > 0) {
     await trx
-      .insertInto('programmingPlanLocalStatus')
+      .insertInto('programming_plan_local_status')
       .values(
         localStatus.map((status) => ({
           ...status,
-          programmingPlanId: copiedPlanId,
+          programming_plan_id: copiedPlanId,
           status: 'InProgress',
-          sentAt: null,
-          lastSentAt: null,
-          lastModifiedAt: null
+          sent_at: null,
+          last_sent_at: null,
+          last_modified_at: null
         }))
       )
       .execute();
   }
 
   const coordinators = await trx
-    .selectFrom('programmingPlanNationalCoordinators')
+    .selectFrom('programming_plan_national_coordinators')
     .selectAll()
-    .where('programmingPlanId', '=', sourcePlanId)
+    .where('programming_plan_id', '=', sourcePlanId)
     .execute();
 
   if (coordinators.length > 0) {
     await trx
-      .insertInto('programmingPlanNationalCoordinators')
+      .insertInto('programming_plan_national_coordinators')
       .values(
         coordinators.map((coordinator) => ({
           ...coordinator,
-          programmingPlanId: copiedPlanId
+          programming_plan_id: copiedPlanId
         }))
       )
       .execute();
   }
 
   await duplicatePlanFields(trx, id, copiedPlanId);
+  await duplicatePlanEchantillon(trx, id, copiedPlanId);
 
   const subPlans = await trx
-    .selectFrom('programmingSubPlansRaw')
-    .select(['id', 'subPlanNumber'])
-    .where('programmingPlanId', '=', sourcePlanId)
+    .selectFrom('programming_sub_plans_raw')
+    .select(['id', 'sub_plan_number'])
+    .where('programming_plan_id', '=', sourcePlanId)
     .execute();
 
   for (const subPlan of subPlans) {
@@ -283,13 +333,13 @@ const duplicatePlanWithin = async (
       copiedPlanId,
       renumberSubPlans
         ? nextSubPlanNumber(
-            subPlan.subPlanNumber,
+            subPlan.sub_plan_number,
             await programmingSubPlanRepository.findYearSubPlanNumbers(
               target.year,
               trx
             )
           )
-        : subPlan.subPlanNumber
+        : subPlan.sub_plan_number
     );
   }
 
@@ -302,15 +352,15 @@ const duplicateSubPlan = async (
   programmingSubPlanId: ProgrammingSubPlanId,
   programmingPlanId: ProgrammingPlanId
 ): Promise<ProgrammingSubPlanId> =>
-  executeTransaction(async (trx) => {
-    const { subPlanNumber } = await trx
-      .selectFrom('programmingSubPlansRaw')
-      .select('subPlanNumber')
+  newKysely2.transaction().execute(async (trx) => {
+    const { sub_plan_number } = await trx
+      .selectFrom('programming_sub_plans_raw')
+      .select('sub_plan_number')
       .where('id', '=', programmingSubPlanId)
       .executeTakeFirstOrThrow();
 
     const { year } = await trx
-      .selectFrom('programmingPlans')
+      .selectFrom('programming_plans_raw')
       .select('year')
       .where('id', '=', programmingPlanId)
       .executeTakeFirstOrThrow();
@@ -320,7 +370,7 @@ const duplicateSubPlan = async (
       programmingSubPlanId,
       programmingPlanId,
       nextSubPlanNumber(
-        subPlanNumber,
+        sub_plan_number,
         await programmingSubPlanRepository.findYearSubPlanNumbers(year, trx)
       )
     );
@@ -328,12 +378,12 @@ const duplicateSubPlan = async (
 
 const duplicatePlan = async (
   programmingPlanId: ProgrammingPlanId,
-  createdBy: string
+  created_by: string
 ): Promise<ProgrammingPlanId> =>
-  executeTransaction(async (trx) => {
-    const { domainId, year, title } = await trx
-      .selectFrom('programmingPlans')
-      .select(['domainId', 'year', 'title'])
+  newKysely2.transaction().execute(async (trx) => {
+    const { domain_id, year, title } = await trx
+      .selectFrom('programming_plans_raw')
+      .select(['domain_id', 'year', 'title'])
       .where('id', '=', programmingPlanId)
       .executeTakeFirstOrThrow();
 
@@ -341,10 +391,10 @@ const duplicatePlan = async (
       trx,
       programmingPlanId,
       {
-        domainId,
+        domain_id,
         year,
         title: copiedLabel(title),
-        createdBy
+        created_by
       },
       true
     );
@@ -356,21 +406,21 @@ const duplicateDomainWithin = async (
   target: {
     year: number;
     label: string;
-    createdBy: string;
+    created_by: string;
   },
   renumberSubPlans: boolean
 ): Promise<ProgrammingPlanDomainId> => {
   const copiedDomainId = crypto.randomUUID() as ProgrammingPlanDomainId;
 
   await trx
-    .insertInto('programmingPlanDomains')
+    .insertInto('programming_plan_domains')
     .values({ id: copiedDomainId, year: target.year, label: target.label })
     .execute();
 
   const plans = await trx
-    .selectFrom('programmingPlans')
+    .selectFrom('programming_plans_raw')
     .select(['id', 'title'])
-    .where('domainId', '=', sourceDomainId)
+    .where('domain_id', '=', sourceDomainId)
     .execute();
 
   for (const plan of plans) {
@@ -378,10 +428,10 @@ const duplicateDomainWithin = async (
       trx,
       plan.id,
       {
-        domainId: copiedDomainId,
+        domain_id: copiedDomainId,
         year: target.year,
         title: plan.title,
-        createdBy: target.createdBy
+        created_by: target.created_by
       },
       renumberSubPlans
     );
@@ -392,11 +442,11 @@ const duplicateDomainWithin = async (
 
 const duplicateDomain = async (
   programmingPlanDomainId: ProgrammingPlanDomainId,
-  createdBy: string
+  created_by: string
 ): Promise<ProgrammingPlanDomainId> =>
-  executeTransaction(async (trx) => {
+  newKysely2.transaction().execute(async (trx) => {
     const { year, label } = await trx
-      .selectFrom('programmingPlanDomains')
+      .selectFrom('programming_plan_domains')
       .select(['year', 'label'])
       .where('id', '=', programmingPlanDomainId)
       .executeTakeFirstOrThrow();
@@ -404,18 +454,18 @@ const duplicateDomain = async (
     return duplicateDomainWithin(
       trx,
       programmingPlanDomainId,
-      { year, label: copiedLabel(label), createdBy },
+      { year, label: copiedLabel(label), created_by },
       true
     );
   });
 
 const duplicateCampaign = async (
   year: number,
-  createdBy: string
+  created_by: string
 ): Promise<void> =>
-  executeTransaction(async (trx) => {
+  newKysely2.transaction().execute(async (trx) => {
     const domains = await trx
-      .selectFrom('programmingPlanDomains')
+      .selectFrom('programming_plan_domains')
       .select(['id', 'label'])
       .where('year', '=', year)
       .execute();
@@ -424,7 +474,7 @@ const duplicateCampaign = async (
       await duplicateDomainWithin(
         trx,
         domain.id,
-        { year: year + 1, label: domain.label, createdBy },
+        { year: year + 1, label: domain.label, created_by },
         false
       );
     }

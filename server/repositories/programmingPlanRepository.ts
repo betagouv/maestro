@@ -1,4 +1,5 @@
 import type { Knex } from 'knex';
+import type { Insertable } from 'kysely';
 import { isArray, isNil, omit, omitBy, uniqBy } from 'lodash-es';
 import {
   type Department,
@@ -11,32 +12,39 @@ import { hasSentOnward } from 'maestro-shared/schema/ProgrammingPlan/Programming
 import type { ProgrammingPlanDomain } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { ProgrammingPlanLocalStatus as ProgrammingPlanLocalStatusType } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanLocalStatus';
+import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import {
   emptyProgrammingPlanSettings,
   ProgrammingPlanSettings
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSettings';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
-import {
-  ProgrammingPlanChecked,
-  ProgrammingPlanSort
-} from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
+import { ProgrammingPlanChecked } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlans';
 import {
   PPVSubPlanNumberPrefix,
   type ProgrammingSubPlan
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
+import type { PartialRecord } from 'maestro-shared/utils/typescript';
 import z from 'zod';
+import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
-import { executeTransaction, newKysely2 } from './kysely';
+import {
+  insertPlanEchantillons,
+  insertSubPlanEchantillon
+} from './echantillonsRepository';
+import { newKysely2 } from './kysely';
+import type {
+  ProgrammingPlanLocalStatus,
+  ProgrammingPlansRaw,
+  ProgrammingSubPlansRaw
+} from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
 } from './programmingPlanSettingsRow';
-import {
-  ProgrammingSubPlansRaw,
-  programmingSubPlansTable
-} from './programmingSubPlanRepository';
+import { programmingSubPlansTable } from './programmingSubPlanRepository';
 
-export const programmingPlansTable = 'programming_plans';
+const programmingPlansTableRaw = 'programming_plans_raw';
+export const programmingPlansTableView = 'programming_plans';
 const programmingPlanLocalStatusTable = 'programming_plan_local_status';
 const programmingPlanNationalCoordinatorsTable =
   'programming_plan_national_coordinators';
@@ -59,7 +67,8 @@ const ProgrammingPlanDbo = programmingPlanDbChecked.omit({
   nationalStatus: true,
   regionalStatus: true,
   departmentalStatus: true,
-  nationalCoordinators: true
+  nationalCoordinators: true,
+  echantillons: true
 });
 
 type ProgrammingPlanDbo = z.infer<typeof ProgrammingPlanDbo>;
@@ -82,11 +91,15 @@ type ProgrammingPlanRow = ProgrammingPlanDbo & {
   subPlans: Pick<ProgrammingSubPlan, 'subPlanNumber' | 'stages'>[];
 };
 
-export const ProgrammingPlans = (transaction = db) =>
+export const ProgrammingPlansRawOld = (transaction = db) =>
   transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
-    programmingPlansTable
+    programmingPlansTableRaw
   );
-export const ProgrammingPlanLocalStatus = (transaction = db) =>
+export const ProgrammingPlansViewOld = (transaction = db) =>
+  transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
+    programmingPlansTableView
+  );
+export const ProgrammingPlanLocalStatusOld = (transaction = db) =>
   transaction<ProgrammingPlanLocalStatusDbo>(programmingPlanLocalStatusTable);
 export const ProgrammingPlanNationalCoordinators = (transaction = db) =>
   transaction<{ programmingPlanId: string; userId: string }>(
@@ -100,14 +113,14 @@ const hasPendingChangeExpression = `(
         select 1 from prescription_changes pc
         join prescriptions p on p.id = pc.prescription_id
         join programming_sub_plans_raw sp on sp.id = p.programming_sub_plan_id
-        where sp.programming_plan_id = ${programmingPlansTable}.id
+        where sp.programming_plan_id = ${programmingPlansTableRaw}.id
           and pc.diffused_at is null
       )
       or exists (
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTable}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'National'
           and lpc.diffused_at is null
       )
@@ -116,7 +129,7 @@ const hasPendingChangeExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTable}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'Regional'
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.diffused_at is null
@@ -126,7 +139,7 @@ const hasPendingChangeExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTable}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.echelon = 'Departmental'
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.department = ${programmingPlanLocalStatusTable}.department
@@ -143,7 +156,7 @@ const needsResendExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTable}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.diffused_at is not null
           and lpc.diffused_at > coalesce(${programmingPlanLocalStatusTable}.last_sent_at, ${programmingPlanLocalStatusTable}.sent_at)
@@ -153,7 +166,7 @@ const needsResendExpression = `(
         select 1 from local_prescription_changes lpc
         join prescriptions p2 on p2.id = lpc.prescription_id
         join programming_sub_plans_raw sp2 on sp2.id = p2.programming_sub_plan_id
-        where sp2.programming_plan_id = ${programmingPlansTable}.id
+        where sp2.programming_plan_id = ${programmingPlansTableRaw}.id
           and lpc.region = ${programmingPlanLocalStatusTable}.region
           and lpc.department = ${programmingPlanLocalStatusTable}.department
           and lpc.diffused_at is not null
@@ -165,8 +178,8 @@ const needsResendExpression = `(
 const localStatusJsonObject = `json_build_object('status', ${programmingPlanLocalStatusTable}.status, 'region', ${programmingPlanLocalStatusTable}.region, 'department', ${programmingPlanLocalStatusTable}.department, 'sentAt', ${programmingPlanLocalStatusTable}.sent_at, 'lastSentAt', ${programmingPlanLocalStatusTable}.last_sent_at, 'lastModifiedAt', ${programmingPlanLocalStatusTable}.last_modified_at, 'hasPendingChange', ${hasPendingChangeExpression}, 'needsResend', ${needsResendExpression})`;
 
 const ProgrammingPlanQuery = () =>
-  ProgrammingPlans()
-    .select(`${programmingPlansTable}.*`)
+  ProgrammingPlansRawOld()
+    .select(`${programmingPlansTableRaw}.*`)
     .select(
       db.raw(
         `coalesce(array_agg(${localStatusJsonObject}) filter (where ${programmingPlanLocalStatusTable}.region = 'None'), '{}') as "national_status"`
@@ -178,27 +191,41 @@ const ProgrammingPlanQuery = () =>
         `coalesce(array_agg(${localStatusJsonObject} order by ${programmingPlanLocalStatusTable}.region, ${programmingPlanLocalStatusTable}.department) filter (where ${programmingPlanLocalStatusTable}.department != 'None'), '{}') as "departmental_status"`
       ),
       db.raw(
-        `(SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', u.email) ORDER BY coalesce(u.name, u.email), u.id), '[]'::json) FROM ${programmingPlanNationalCoordinatorsTable} ppnc JOIN users u ON u.id = ppnc.user_id WHERE ppnc.programming_plan_id = ${programmingPlansTable}.id) as "national_coordinators"`
+        `(SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', u.email) ORDER BY coalesce(u.name, u.email), u.id), '[]'::json) FROM ${programmingPlanNationalCoordinatorsTable} ppnc JOIN users u ON u.id = ppnc.user_id WHERE ppnc.programming_plan_id = ${programmingPlansTableRaw}.id) as "national_coordinators"`
       ),
       db.raw(
-        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'samples', sp.samples, 'samplesManaged', sp.samples_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTable}.id) as "sub_plans"`
+        `(SELECT coalesce(json_agg(json_build_object('id', sp.id, 'programmingPlanId', sp.programming_plan_id, 'subPlanNumber', sp.sub_plan_number, 'stages', sp.stages, 'stagesManaged', sp.stages_managed, 'settingsCompleted', sp.settings_completed, 'contactListId', sp.contact_list_id, 'withSacha', sp.with_sacha, 'sachaContextSigle', sp.sacha_context_sigle, 'substanceKinds', sp.substance_kinds, 'substanceKindsManaged', sp.substance_kinds_managed, 'echantillons', sp.echantillons, 'echantillonsManaged', sp.echantillons_managed, 'matrices', sp.matrices, 'matricesManaged', sp.matrices_managed, 'context', sp.context, 'contextManaged', sp.context_managed, 'programmingInstruction', sp.programming_instruction, 'programmingInstructionManaged', sp.programming_instruction_managed, 'notes', sp.notes, 'notesManaged', sp.notes_managed, 'monoSubstances', sp.mono_substances, 'monoSubstancesManaged', sp.mono_substances_managed, 'multiSubstances', sp.multi_substances, 'multiSubstancesManaged', sp.multi_substances_managed, 'sampleProcedure', sp.sample_procedure, 'sampleProcedureManaged', sp.sample_procedure_managed, 'delegated', sp.delegated, 'delegatedManaged', sp.delegated_managed) ORDER BY sp.sub_plan_number), '[]'::json) FROM ${programmingSubPlansTable} sp WHERE sp.programming_plan_id = ${programmingPlansTableRaw}.id) as "sub_plans"`
       )
     )
     .join(
       programmingPlanLocalStatusTable,
-      `${programmingPlansTable}.id`,
+      `${programmingPlansTableRaw}.id`,
       `${programmingPlanLocalStatusTable}.programming_plan_id`
     )
-    .groupBy(`${programmingPlansTable}.id`);
+    .groupBy(`${programmingPlansTableRaw}.id`);
 
 const findUnique = async (
   id: string
 ): Promise<ProgrammingPlanDBChecked | undefined> => {
   console.info('Find programming plan', id);
-  return ProgrammingPlanQuery()
+  const plan: { id: ProgrammingPlanId } | null = await ProgrammingPlanQuery()
     .where({ id })
-    .first()
-    .then((_) => _ && parseProgrammingPlan(_));
+    .first();
+
+  if (plan) {
+    const resultSamples: {
+      echantillons: ProgrammingPlanSampleSetting[] | null;
+    } = await newKysely2
+      .selectFrom('programming_plans')
+      .select('echantillons')
+      .where('programming_plans.id', '=', plan.id)
+      .executeTakeFirstOrThrow();
+    return parseProgrammingPlan({
+      ...(plan as any),
+      echantillons: resultSamples.echantillons ?? []
+    });
+  }
+  return undefined;
 };
 
 const whereDepartmentOrRegionalDistribution = (
@@ -211,7 +238,7 @@ const whereDepartmentOrRegionalDistribution = (
       .orWhere((regional) =>
         regional
           .whereRaw(
-            `exists (select 1 from ${programmingSubPlansTable} sp where sp.programming_plan_id = ${programmingPlansTable}.id and sp.sub_plan_number like '${PPVSubPlanNumberPrefix}%')`
+            `exists (select 1 from ${programmingSubPlansTable} sp where sp.programming_plan_id = ${programmingPlansTableRaw}.id and sp.sub_plan_number like '${PPVSubPlanNumberPrefix}%')`
           )
           .where(`${programmingPlanLocalStatusTable}.department`, 'None')
       )
@@ -221,7 +248,7 @@ const findMany = async (
   findOptions: FindProgrammingPlanOptions
 ): Promise<ProgrammingPlanChecked[]> => {
   console.info('Find programming plans', omitBy(findOptions, isNil));
-  return ProgrammingPlanQuery()
+  const plans: { id: ProgrammingPlanId }[] = await ProgrammingPlanQuery()
     .where(
       omitBy(
         omit(
@@ -239,7 +266,7 @@ const findMany = async (
     )
     .modify((builder) => {
       if (findOptions.launchedOnly) {
-        builder.whereNotNull(`${programmingPlansTable}.launched_at`);
+        builder.whereNotNull(`${programmingPlansTableRaw}.launched_at`);
       }
       if (isArray(findOptions.ids)) {
         builder.whereIn('id', findOptions.ids);
@@ -249,7 +276,7 @@ const findMany = async (
           db(programmingSubPlansTable)
             .whereIn(`${programmingSubPlansTable}.id`, findOptions.subPlanIds)
             .whereRaw(
-              `${programmingSubPlansTable}.programming_plan_id = ${programmingPlansTable}.id`
+              `${programmingSubPlansTable}.programming_plan_id = ${programmingPlansTableRaw}.id`
             )
         );
       }
@@ -278,7 +305,7 @@ const findMany = async (
         builder.whereExists(
           db(programmingPlanLocalStatusTable)
             .whereRaw(
-              `${programmingPlanLocalStatusTable}.programming_plan_id = ${programmingPlansTable}.id`
+              `${programmingPlanLocalStatusTable}.programming_plan_id = ${programmingPlansTableRaw}.id`
             )
             .modify((qb3) => {
               if (findOptions.region) {
@@ -296,12 +323,35 @@ const findMany = async (
             })
         );
       }
+    });
+  const echantillons =
+    plans.length > 0
+      ? await newKysely2
+          .selectFrom('programming_plans')
+          .select(['echantillons', 'id'])
+          .where(
+            'programming_plans.id',
+            'in',
+            plans.map(({ id }) => id)
+          )
+          .execute()
+      : [];
+  const samplesByPlanId = echantillons.reduce(
+    (acc, planWithSampleAndId) => {
+      if (planWithSampleAndId.id !== null) {
+        acc[planWithSampleAndId.id] = planWithSampleAndId.echantillons ?? [];
+      }
+
+      return acc;
+    },
+    {} as PartialRecord<ProgrammingPlanId, ProgrammingPlanSampleSetting[]>
+  );
+  return plans.map((plan) =>
+    parseProgrammingPlan({
+      ...(plan as any),
+      echantillons: samplesByPlanId[plan.id] ?? []
     })
-    .then((programmingPlans) =>
-      [...programmingPlans].sort(ProgrammingPlanSort).map((_: any) => {
-        return parseProgrammingPlan(_);
-      })
-    );
+  );
 };
 
 const insert = async (
@@ -309,37 +359,79 @@ const insert = async (
 ): Promise<void> => {
   console.info('Insert programming plan', programmingPlan.id);
 
-  await db.transaction(async (transaction) => {
-    await ProgrammingPlans(transaction).insert(
+  await newKysely2.transaction().execute(async (trx) => {
+    const programmingPlanFormated: Insertable<ProgrammingPlansRaw> = toKysely2(
       formatProgrammingPlan(programmingPlan)
     );
+    await trx
+      .insertInto('programming_plans_raw')
+      .values(programmingPlanFormated)
+      .execute();
 
-    await ProgrammingPlanLocalStatus(transaction).insert({
-      ...programmingPlan.nationalStatus,
-      programmingPlanId: programmingPlan.id,
-      region: 'None',
-      department: 'None'
-    });
+    const programmingPlanLocalStatus: Insertable<ProgrammingPlanLocalStatus> =
+      toKysely2({
+        ...programmingPlan.nationalStatus,
+        programmingPlanId: programmingPlan.id,
+        region: 'None' as const,
+        department: 'None' as const
+      });
+    await trx
+      .insertInto('programming_plan_local_status')
+      .values(programmingPlanLocalStatus)
+      .execute();
 
     if (programmingPlan.regionalStatus.length > 0) {
-      await ProgrammingPlanLocalStatus(transaction).insert(
-        programmingPlan.regionalStatus.map((regionalStatus) => ({
-          ...regionalStatus,
-          programmingPlanId: programmingPlan.id,
-          department: 'None'
-        }))
-      );
-    }
+      const programmingPlanLocalStatusRegion: Insertable<ProgrammingPlanLocalStatus>[] =
+        programmingPlan.regionalStatus.map((regionalStatus) =>
+          toKysely2({
+            ...regionalStatus,
+            programmingPlanId: programmingPlan.id,
+            department: 'None' as const
+          })
+        );
 
-    if (programmingPlan.subPlans.length > 0) {
-      await ProgrammingSubPlansRaw(transaction).insert(
-        programmingPlan.subPlans.map((subPlan) => ({
-          ...toProgrammingPlanSettingsRow(subPlan),
-          programmingPlanId: programmingPlan.id,
-          contactListId: subPlan.contactListId ?? null
-        }))
-      );
+      await trx
+        .insertInto('programming_plan_local_status')
+        .values(programmingPlanLocalStatusRegion)
+        .execute();
     }
+    if (programmingPlan.subPlans.length > 0) {
+      const subPlans: Insertable<ProgrammingSubPlansRaw>[] =
+        programmingPlan.subPlans.map((subPlan) =>
+          toKysely2({
+            ...toProgrammingPlanSettingsRow(subPlan),
+            programmingPlanId: programmingPlan.id,
+            contactListId: subPlan.contactListId ?? null
+          })
+        );
+      await trx
+        .insertInto('programming_sub_plans_raw')
+        .values(subPlans)
+        .execute();
+      for (const subPlan of programmingPlan.subPlans) {
+        await insertSubPlanEchantillon(
+          subPlan.id,
+          subPlan.echantillons ?? [],
+          trx
+        );
+      }
+    }
+    if (programmingPlan.nationalCoordinators.length > 0) {
+      await trx
+        .insertInto('programming_plan_national_coordinators')
+        .values(
+          programmingPlan.nationalCoordinators.map(({ id }) => ({
+            programming_plan_id: programmingPlan.id,
+            user_id: id
+          }))
+        )
+        .execute();
+    }
+    await insertPlanEchantillons(
+      programmingPlan.id,
+      programmingPlan.echantillons ?? [],
+      trx
+    );
   });
 };
 
@@ -356,30 +448,35 @@ const create = async ({
 }): Promise<string> => {
   console.info('Create programming plan', title);
 
-  return executeTransaction(async (trx) => {
+  return newKysely2.transaction().execute(async (trx) => {
     const { id } = await trx
-      .insertInto('programmingPlans')
-      .values({
-        ...toProgrammingPlanSettingsRow(emptyProgrammingPlanSettings(false)),
-        domainId: domain.id,
-        year: domain.year,
-        title,
-        settingsCompleted: false,
-        createdAt: new Date(),
-        createdBy
-      })
+      .insertInto('programming_plans_raw')
+      .values(
+        toKysely2({
+          ...toProgrammingPlanSettingsRow(emptyProgrammingPlanSettings(false)),
+          domainId: domain.id,
+          year: domain.year,
+          title,
+          settingsCompleted: false,
+          createdAt: new Date(),
+          createdBy
+        })
+      )
       .returning('id')
       .executeTakeFirstOrThrow();
 
     await trx
-      .insertInto('programmingPlanLocalStatus')
+      .insertInto('programming_plan_local_status')
       .values(
-        [{ region: 'None' }, ...RegionList.map((region) => ({ region }))].map(
-          ({ region }) => ({
+        [
+          { region: 'None' as const },
+          ...RegionList.map((region) => ({ region }))
+        ].map(({ region }) =>
+          toKysely2({
             programmingPlanId: id,
             region,
-            department: 'None',
-            status: 'InProgress',
+            department: 'None' as const,
+            status: 'InProgress' as const,
             sentAt: null,
             lastSentAt: null,
             lastModifiedAt: null
@@ -390,8 +487,8 @@ const create = async ({
 
     if (nationalCoordinatorId) {
       await trx
-        .insertInto('programmingPlanNationalCoordinators')
-        .values({ programmingPlanId: id, userId: nationalCoordinatorId })
+        .insertInto('programming_plan_national_coordinators')
+        .values({ programming_plan_id: id, user_id: nationalCoordinatorId })
         .execute();
     }
 
@@ -403,7 +500,7 @@ const update = async (
   programmingPlan: ProgrammingPlanDBChecked
 ): Promise<void> => {
   console.info('Update programming plan with id', programmingPlan.id);
-  await ProgrammingPlans()
+  await ProgrammingPlansRawOld()
     .where({ id: programmingPlan.id })
     .update(formatProgrammingPlan(programmingPlan));
 };
@@ -413,7 +510,7 @@ const launch = async (
   launchedBy: string
 ): Promise<void> => {
   console.info('Launch programming plans', programmingPlanIds);
-  await ProgrammingPlans()
+  await ProgrammingPlansRawOld()
     .whereIn('id', programmingPlanIds)
     .whereNull('launchedAt')
     .update({ launchedAt: new Date(), launchedBy });
@@ -489,7 +586,7 @@ const updateNationalStatus = async (
   );
   const isSend = hasSentOnward('National', distributionKind, status);
 
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update({
       status,
@@ -502,7 +599,7 @@ const touchNationalSentAt = async (
   sentAt: Date = new Date()
 ): Promise<void> => {
   console.info('Touch programming plan national sentAt', programmingPlanId);
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update(sendStamps(sentAt));
 };
@@ -517,7 +614,7 @@ const touchRegionalSentAt = async (
     programmingPlanId,
     region
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region, department: 'None' })
     .update(sendStamps(sentAt));
 };
@@ -534,7 +631,7 @@ const touchDepartmentalSentAt = async (
     region,
     department
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region, department })
     .update(sendStamps(sentAt));
 };
@@ -547,7 +644,7 @@ const touchNationalLastModifiedAt = async (
     'Touch programming plan national lastModifiedAt',
     programmingPlanId
   );
-  await ProgrammingPlanLocalStatus()
+  await ProgrammingPlanLocalStatusOld()
     .where({ programmingPlanId, region: 'None', department: 'None' })
     .update({ lastModifiedAt });
 };
@@ -576,7 +673,7 @@ const touchLocalStatuses = async (
     [scope.programmingPlanId, 'None', 'None']
   ]);
 
-  await ProgrammingPlanLocalStatus(transaction)
+  await ProgrammingPlanLocalStatusOld(transaction)
     .whereIn(
       ['programmingPlanId', 'region', 'department'],
       uniqBy(rows, (row) => row.join('|'))

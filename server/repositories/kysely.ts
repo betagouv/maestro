@@ -99,10 +99,10 @@ export const migrateToLatest = async (
   console.info('db migration finished');
 };
 
-export const insertIntoBulk = async <T extends keyof DB>(
-  values: InsertObject<DB, T>[],
+export const insertIntoBulk = async <T extends keyof NewDB>(
+  values: InsertObject<NewDB, T>[],
   table: T,
-  db: Transaction<DB>
+  db: Transaction<NewDB>
 ): Promise<void> => {
   for (const data of chunk(values, 1000)) {
     await db.insertInto(table).values(data).execute();

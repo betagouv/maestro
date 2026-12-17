@@ -307,9 +307,13 @@ const generateSamplePDF = async (
     ? await userRepository.findUnique(sample.additionalSampler.id)
     : null;
 
-  const emptySampleItems = buildSampleItems(sample.id, subPlan?.samples ?? [], {
-    withOptionalCopies: true
-  });
+  const emptySampleItems = buildSampleItems(
+    sample.id,
+    subPlan?.echantillons ?? [],
+    {
+      withOptionalCopies: true
+    }
+  );
 
   const sampleDocuments = await documentRepository.findMany({
     sampleId: sample.id
@@ -476,7 +480,6 @@ const generateSampleSupportPDF = (
 };
 
 const generateSampleEmptyFormPDF = async (sample: PartialSample) => {
-  //FIXME on devrait pas ajouter les modalités d'échantillonnages ?
   return generateSamplePDF(sample, [], undefined, 1, true, 'sampleEmptyForm');
 };
 

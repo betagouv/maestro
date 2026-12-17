@@ -65,7 +65,7 @@ import {
 } from '../../repositories/localPrescriptionRepository';
 import { LocalPrescriptionSubstanceKindsLaboratories } from '../../repositories/localPrescriptionSubstanceKindLaboratoryRepository';
 import { Prescriptions } from '../../repositories/prescriptionRepository';
-import { ProgrammingPlans } from '../../repositories/programmingPlanRepository';
+import { ProgrammingPlansRawOld } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
 import { SampleItems } from '../../repositories/sampleItemRepository';
@@ -399,13 +399,13 @@ describe('Sample router', () => {
     ];
 
     beforeAll(async () => {
-      await ProgrammingPlans()
+      await ProgrammingPlansRawOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: null, launchedBy: null });
     });
 
     afterAll(async () => {
-      await ProgrammingPlans()
+      await ProgrammingPlansRawOld()
         .whereIn('id', laterPlanIds)
         .update({ launchedAt: new Date(), launchedBy: NationalCoordinator.id });
     });
@@ -693,8 +693,11 @@ describe('Sample router', () => {
       const res = await request(app)
         .put(`${testRoute(Sample11Fixture.id)}`)
         .send({ ...Sample11Fixture, step: 'DraftItems', items: [] })
-        .use(tokenProvider(Sampler1Fixture))
-        .expect(constants.HTTP_STATUS_OK);
+        .use(tokenProvider(Sampler1Fixture));
+
+      expect(res.statusCode, JSON.stringify(res.body)).toBe(
+        constants.HTTP_STATUS_OK
+      );
 
       const expectedItems = [
         {
@@ -928,14 +931,17 @@ describe('Sample router', () => {
             sentAt: null
           });
 
-        await request(app)
+        const tested = await request(app)
           .put(`${testRoute(Sample11Fixture.id)}`)
           .send({
             ...Sample11Fixture,
             step: 'Sent'
           })
-          .use(tokenProvider(user))
-          .expect(constants.HTTP_STATUS_OK);
+          .use(tokenProvider(user));
+
+        expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+          constants.HTTP_STATUS_OK
+        );
 
         await expect(
           Samples()

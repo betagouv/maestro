@@ -1,14 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import {
   defaultProgrammingPlanSample,
-  ProgrammingPlanSampleSetting
-} from './ProgrammingPlanSampleSetting';
+  programmingPlanEchantillonSettingValidator
+} from './ProgrammingPlanSampleSetting.ts';
 
-describe('ProgrammingPlanSampleSetting', () => {
+describe('programmingPlanEchantillonSettingValidator', () => {
   test('should accept the default sample', () => {
     expect(
-      ProgrammingPlanSampleSetting.safeParse(defaultProgrammingPlanSample)
-        .success
+      programmingPlanEchantillonSettingValidator.safeParse(
+        defaultProgrammingPlanSample
+      ).success
     ).toBe(true);
   });
 
@@ -20,7 +21,7 @@ describe('ProgrammingPlanSampleSetting', () => {
     'should refuse a first copy other than a required laboratory copy: %j',
     (firstCopy) => {
       expect(
-        ProgrammingPlanSampleSetting.safeParse({
+        programmingPlanEchantillonSettingValidator.safeParse({
           ...defaultProgrammingPlanSample,
           copies: [firstCopy, ...defaultProgrammingPlanSample.copies.slice(1)]
         }).success
@@ -32,7 +33,7 @@ describe('ProgrammingPlanSampleSetting', () => {
     const [laboratoryCopy, secondCopy] = defaultProgrammingPlanSample.copies;
 
     expect(
-      ProgrammingPlanSampleSetting.safeParse({
+      programmingPlanEchantillonSettingValidator.safeParse({
         ...defaultProgrammingPlanSample,
         copies: [
           laboratoryCopy,
@@ -45,7 +46,7 @@ describe('ProgrammingPlanSampleSetting', () => {
 
   test.each([2, 4])('should refuse %i copies', (copyCount) => {
     expect(
-      ProgrammingPlanSampleSetting.safeParse({
+      programmingPlanEchantillonSettingValidator.safeParse({
         ...defaultProgrammingPlanSample,
         copies: Array.from(
           { length: copyCount },

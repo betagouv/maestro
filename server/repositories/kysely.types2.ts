@@ -33,7 +33,11 @@ import type {
 import type { ProgrammingPlanContext } from 'maestro-shared/schema/ProgrammingPlan/Context';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
-import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import type {
+  PlanEchantillonId,
+  ProgrammingPlanSampleSetting,
+  SubPlanEchantillonId
+} from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
 import type {
   ProgrammingSubPlanId,
@@ -379,6 +383,16 @@ export interface Notifications {
   recipient_id: string | null;
 }
 
+export interface PlansEchantillons {
+  fk_plans_echantillons_id_plans_id: ProgrammingPlanId;
+  plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
+  plans_echantillons_copy2_required: Generated<boolean>;
+  plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
+  plans_echantillons_copy3_required: Generated<boolean>;
+  plans_echantillons_id: Generated<PlanEchantillonId>;
+  plans_echantillons_substance_kinds: SubstanceKind[];
+}
+
 export interface PrescriptionChanges {
   changed_at: Generated<Timestamp>;
   changes_viewed_at: Timestamp | null;
@@ -397,7 +411,7 @@ export interface Prescriptions {
 }
 
 export interface ProgrammingPlanDomains {
-  id: Generated<string>;
+  id: Generated<ProgrammingPlanDomainId>;
   label: string;
   year: number;
 }
@@ -434,13 +448,58 @@ export interface ProgrammingPlans {
   closed_at: Timestamp | null;
   closed_by: string | null;
   context: ProgrammingPlanContext | null;
+  context_managed: boolean | null;
+  created_at: Timestamp | null;
+  created_by: string | null;
+  delegated: boolean | null;
+  delegated_managed: boolean | null;
+  domain_id: ProgrammingPlanDomainId;
+  echantillons: ColumnType<
+    ProgrammingPlanSampleSetting[] | null,
+    ProgrammingPlanSamplesJson | null | undefined,
+    ProgrammingPlanSamplesJson | null
+  >;
+  echantillons_managed: boolean | null;
+  id: ProgrammingPlanId;
+  launched_at: Timestamp | null;
+  launched_by: string | null;
+  matrices: SubPlanMatrices | null;
+  matrices_managed: boolean | null;
+  mono_substances: SSD2Id[] | null;
+  mono_substances_managed: boolean | null;
+  multi_substances: SSD2Id[] | null;
+  multi_substances_managed: boolean | null;
+  notes: string | null;
+  notes_managed: boolean | null;
+  programming_instruction: string | null;
+  programming_instruction_managed: boolean | null;
+  sample_procedure: SampleProcedure | null;
+  sample_procedure_managed: boolean | null;
+  settings_completed: boolean | null;
+  stages: ColumnType<
+    SubPlanStages | null,
+    ProgrammingPlanStagesJson | null | undefined,
+    ProgrammingPlanStagesJson | null
+  >;
+  stages_managed: boolean | null;
+  substance_kinds: SubstanceKind[] | null;
+  substance_kinds_managed: boolean | null;
+  title: string | null;
+  year: number | null;
+}
+
+export interface ProgrammingPlansRaw {
+  closed_at: Timestamp | null;
+  closed_by: string | null;
+  context: ProgrammingPlanContext | null;
   context_managed: Generated<boolean>;
   created_at: Generated<Timestamp | null>;
   created_by: string | null;
   delegated: boolean | null;
   delegated_managed: Generated<boolean>;
   domain_id: ProgrammingPlanDomainId;
-  id: Generated<string>;
+  echantillons_managed: Generated<boolean>;
+  id: Generated<ProgrammingPlanId>;
   launched_at: Timestamp | null;
   launched_by: string | null;
   matrices: SubPlanMatrices | null;
@@ -455,12 +514,6 @@ export interface ProgrammingPlans {
   programming_instruction_managed: Generated<boolean>;
   sample_procedure: SampleProcedure | null;
   sample_procedure_managed: Generated<boolean>;
-  samples: ColumnType<
-    ProgrammingPlanSampleSetting[] | null,
-    ProgrammingPlanSamplesJson | null | undefined,
-    ProgrammingPlanSamplesJson | null
-  >;
-  samples_managed: Generated<boolean>;
   settings_completed: Generated<boolean>;
   stages: ColumnType<
     SubPlanStages | null,
@@ -514,6 +567,12 @@ export interface ProgrammingSubPlans {
   context_managed: boolean | null;
   delegated: boolean | null;
   delegated_managed: boolean | null;
+  echantillons: ColumnType<
+    ProgrammingPlanSampleSetting[] | null,
+    ProgrammingPlanSamplesJson | null | undefined,
+    ProgrammingPlanSamplesJson | null
+  >;
+  echantillons_managed: boolean | null;
   id: ProgrammingSubPlanId;
   matrices: SubPlanMatrices | null;
   matrices_managed: boolean | null;
@@ -529,12 +588,6 @@ export interface ProgrammingSubPlans {
   sacha_context_sigle: SachaContextSigle | null;
   sample_procedure: SampleProcedure | null;
   sample_procedure_managed: boolean | null;
-  samples: ColumnType<
-    ProgrammingPlanSampleSetting[] | null,
-    ProgrammingPlanSamplesJson | null | undefined,
-    ProgrammingPlanSamplesJson | null
-  >;
-  samples_managed: boolean | null;
   settings_completed: boolean | null;
   stages: ColumnType<
     SubPlanStages | null,
@@ -554,7 +607,8 @@ export interface ProgrammingSubPlansRaw {
   context_managed: boolean;
   delegated: boolean | null;
   delegated_managed: boolean;
-  id: Generated<string>;
+  echantillons_managed: boolean;
+  id: Generated<ProgrammingSubPlanId>;
   matrices: SubPlanMatrices | null;
   matrices_managed: boolean;
   mono_substances: SSD2Id[] | null;
@@ -569,12 +623,6 @@ export interface ProgrammingSubPlansRaw {
   sacha_context_sigle: string | null;
   sample_procedure: SampleProcedure | null;
   sample_procedure_managed: boolean;
-  samples: ColumnType<
-    ProgrammingPlanSampleSetting[] | null,
-    ProgrammingPlanSamplesJson | null | undefined,
-    ProgrammingPlanSamplesJson | null
-  >;
-  samples_managed: boolean;
   settings_completed: Generated<boolean>;
   stages: ColumnType<
     SubPlanStages | null,
@@ -754,6 +802,16 @@ export interface SpecificDataFields {
   sacha_commemoratif_sigle: CommemoratifSigle | null;
 }
 
+export interface SubPlansEchantillons {
+  fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId;
+  sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
+  sub_plans_echantillons_copy2_required: Generated<boolean>;
+  sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
+  sub_plans_echantillons_copy3_required: Generated<boolean>;
+  sub_plans_echantillons_id: Generated<SubPlanEchantillonId>;
+  sub_plans_echantillons_substance_kinds: SubstanceKind[];
+}
+
 export interface UserCompanies {
   company_siret: string;
   user_id: string;
@@ -802,6 +860,7 @@ export interface DB {
   matrix_kinds: MatrixKinds;
   notices: Notices;
   notifications: Notifications;
+  plans_echantillons: PlansEchantillons;
   prescription_changes: PrescriptionChanges;
   prescriptions: Prescriptions;
   programming_plan_domains: ProgrammingPlanDomains;
@@ -810,6 +869,7 @@ export interface DB {
   programming_plan_local_status: ProgrammingPlanLocalStatus;
   programming_plan_national_coordinators: ProgrammingPlanNationalCoordinators;
   programming_plans: ProgrammingPlans;
+  programming_plans_raw: ProgrammingPlansRaw;
   programming_sub_plan_field_options: ProgrammingSubPlanFieldOptions;
   programming_sub_plan_field_settings: ProgrammingSubPlanFieldSettings;
   programming_sub_plan_fields: ProgrammingSubPlanFields;
@@ -832,6 +892,7 @@ export interface DB {
   samples: Samples;
   specific_data_field_options: SpecificDataFieldOptions;
   specific_data_fields: SpecificDataFields;
+  sub_plans_echantillons: SubPlansEchantillons;
   user_companies: UserCompanies;
   users: Users;
 }

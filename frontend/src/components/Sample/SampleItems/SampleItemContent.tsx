@@ -78,7 +78,7 @@ const SampleItemContent = ({
 
   const form = itemsForm ?? fakeForm;
   const recipientKinds = copyRecipientKinds(
-    programmingSubPlan?.samples ?? [],
+    programmingSubPlan?.echantillons ?? [],
     item
   );
   const readonly = useMemo(

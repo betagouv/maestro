@@ -36,7 +36,7 @@ const SampleItemsContent = ({
   form
 }: Props) => {
   const { programmingSubPlan } = usePartialSample(partialSample);
-  const samples = programmingSubPlan?.samples ?? [];
+  const samples = programmingSubPlan?.echantillons ?? [];
   const itemNumber = items[0]?.itemNumber;
   const addedCopyNumber = itemNumber && nextCopyNumber(items, itemNumber);
 

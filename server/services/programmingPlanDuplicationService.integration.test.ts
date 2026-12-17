@@ -30,20 +30,20 @@ import {
   test
 } from 'vitest';
 import { documentRepository } from '../repositories/documentRepository';
-import { kysely } from '../repositories/kysely';
+import { kysely, newKysely2 } from '../repositories/kysely';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { programmingPlanDuplicationService } from './programmingPlanDuplicationService';
 
 const sourcePlanId = DAOAInProgressProgrammingPlanFixture.id;
 const sourceSubPlanId = DAOAVolailleInProgressSubPlanFixture.id;
 
-const samples: ProgrammingPlanSampleSetting[] = [
+const echantillons: ProgrammingPlanSampleSetting[] = [
   { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }
 ];
 
 const findOwnSettings = (id: ProgrammingSubPlanId) =>
   kysely
-    .selectFrom('programmingSubPlansRaw')
+    .selectFrom('programmingSubPlans')
     .select(ProgrammingPlanSettings.keyof().options)
     .where('id', '=', id)
     .executeTakeFirstOrThrow();
@@ -119,10 +119,17 @@ const duplicateDomain = async () => {
 };
 
 beforeEach(async () => {
-  await programmingSubPlanRepository.updateSettings(sourceSubPlanId, {
-    samples,
-    samplesManaged: true
-  });
+  await newKysely2.transaction().execute(
+    async (trx) =>
+      await programmingSubPlanRepository.updateSettings(
+        sourceSubPlanId,
+        {
+          echantillons,
+          echantillonsManaged: true
+        },
+        trx
+      )
+  );
 });
 
 afterEach(async () => {
@@ -176,9 +183,16 @@ afterEach(async () => {
   createdPlanIds.length = 0;
   createdDomainIds.length = 0;
 
-  await programmingSubPlanRepository.updateSettings(sourceSubPlanId, {
-    samples: DAOAVolailleInProgressSubPlanFixture.samples,
-    samplesManaged: DAOAVolailleInProgressSubPlanFixture.samplesManaged
+  await newKysely2.transaction().execute(async (trx) => {
+    await programmingSubPlanRepository.updateSettings(
+      sourceSubPlanId,
+      {
+        echantillons: DAOAVolailleInProgressSubPlanFixture.echantillons,
+        echantillonsManaged:
+          DAOAVolailleInProgressSubPlanFixture.echantillonsManaged
+      },
+      trx
+    );
   });
 });
 
@@ -212,7 +226,7 @@ describe('duplicateSubPlan', () => {
     ).resolves.toMatchObject({ subPlanNumber: 'M04' });
   });
 
-  test('should copy the own settings, samples included', async () => {
+  test('should copy the own settings, echantillons included', async () => {
     const copiedSubPlanId = await duplicateSubPlan();
 
     await expect(findOwnSettings(copiedSubPlanId)).resolves.toStrictEqual(

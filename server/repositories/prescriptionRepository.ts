@@ -20,10 +20,11 @@ import {
 } from 'maestro-shared/schema/ProgrammingPlan/SubPlanMatrices';
 import type { PendingChangeVisibility } from 'maestro-shared/schema/User/UserRole';
 import { knexInstance as db } from './db';
-import { kysely } from './kysely';
-import { type KyselyMaestro, toSqlArray } from './kysely.type';
+import { kysely, newKysely2 } from './kysely';
+import { toSqlArray } from './kysely.type';
+import type { NewKyselyMaestro } from './kysely.types2';
 import { localPrescriptionSubstanceKindsLaboratoriesTable } from './localPrescriptionSubstanceKindLaboratoryRepository';
-import { programmingPlansTable } from './programmingPlanRepository';
+import { programmingPlansTableView } from './programmingPlanRepository';
 import { programmingSubPlansTable } from './programmingSubPlanRepository';
 import { userRepository } from './userRepository';
 
@@ -482,17 +483,17 @@ const buildFindQuery = (
       }
       if (findOptions.year || findOptions.programmingPlanDomainIds) {
         builder.join(
-          programmingPlansTable,
+          programmingPlansTableView,
           programmingPlanIdColumn,
-          `${programmingPlansTable}.id`
+          `${programmingPlansTableView}.id`
         );
       }
       if (findOptions.year) {
-        builder.where(`${programmingPlansTable}.year`, findOptions.year);
+        builder.where(`${programmingPlansTableView}.year`, findOptions.year);
       }
       if (findOptions.programmingPlanDomainIds) {
         builder.whereIn(
-          `${programmingPlansTable}.domain_id`,
+          `${programmingPlansTableView}.domain_id`,
           findOptions.programmingPlanDomainIds
         );
       }
@@ -678,32 +679,32 @@ const findCounts = async (
 
 const insertEmpty = async (
   subPlan: Pick<ProgrammingSubPlan, 'id' | 'subPlanNumber'>,
-  executor: KyselyMaestro = kysely
+  executor: NewKyselyMaestro = newKysely2
 ): Promise<void> => {
   console.info('Insert empty prescription for sub-plan', subPlan.id);
 
   const { id } = await executor
     .insertInto('prescriptions')
-    .values({ programmingSubPlanId: subPlan.id, sampleCount: 0 })
+    .values({ programming_sub_plan_id: subPlan.id, sample_count: 0 })
     .returning('id')
     .executeTakeFirstOrThrow();
 
   await executor
-    .insertInto('localPrescriptions')
+    .insertInto('local_prescriptions')
     .values([
       ...RegionList.map((region) => ({
-        prescriptionId: id,
+        prescription_id: id,
         region,
-        sampleCount: 0
+        sample_count: 0
       })),
       ...(isPPVSubPlan(subPlan)
         ? []
         : RegionList.flatMap((region) =>
             Regions[region].departments.map((department) => ({
-              prescriptionId: id,
+              prescription_id: id,
               region,
               department,
-              sampleCount: 0
+              sample_count: 0
             }))
           ))
     ])

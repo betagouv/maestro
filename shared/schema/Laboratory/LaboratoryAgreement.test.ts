@@ -15,7 +15,7 @@ const subPlan = (
   id: ProgrammingSubPlanId.parse(crypto.randomUUID()),
   subPlanNumber,
   substanceKinds,
-  samples: substanceKinds.map((substanceKind) => ({
+  echantillons: substanceKinds.map((substanceKind) => ({
     ...defaultProgrammingPlanSample,
     substanceKinds: [substanceKind]
   }))

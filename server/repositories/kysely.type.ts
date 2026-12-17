@@ -405,12 +405,12 @@ interface ProgrammingPlanSettings {
   stagesManaged: Generated<boolean>;
   substanceKinds: SubstanceKind[] | null;
   substanceKindsManaged: Generated<boolean>;
-  samples: ColumnType<
+  echantillons: ColumnType<
     ProgrammingPlanSampleSetting[] | null,
     ProgrammingPlanSamplesJson | null | undefined,
     ProgrammingPlanSamplesJson | null
   >;
-  samplesManaged: Generated<boolean>;
+  echantillonsManaged: Generated<boolean>;
   matrices: SubPlanMatrices | null;
   matricesManaged: Generated<boolean>;
   context: ProgrammingPlanContext | null;

@@ -8,34 +8,37 @@ import type { ProgrammingPlanSettings } from 'maestro-shared/schema/ProgrammingP
 import type { SubstanceKind } from 'maestro-shared/schema/Substance/SubstanceKind';
 
 export const addProgrammingPlanSample = (
-  samples: ProgrammingPlanSampleSetting[]
+  echantillons: ProgrammingPlanSampleSetting[]
 ): ProgrammingPlanSampleSetting[] =>
-  samples.length >= ProgrammingPlanSampleMaxCount
-    ? samples
+  echantillons.length >= ProgrammingPlanSampleMaxCount
+    ? echantillons
     : [
-        ...samples,
+        ...echantillons,
         {
           substanceKinds: [],
-          copies: (last(samples) ?? defaultProgrammingPlanSample).copies
+          copies: (last(echantillons) ?? defaultProgrammingPlanSample).copies
         }
       ];
 
 export const unassignedSubstanceKinds = (
-  samples: ProgrammingPlanSampleSetting[],
+  echantillons: ProgrammingPlanSampleSetting[],
   substanceKinds: SubstanceKind[]
 ): SubstanceKind[] =>
   substanceKinds.filter(
     (substanceKind) =>
-      !samples.some((sample) => sample.substanceKinds.includes(substanceKind))
+      !echantillons.some((sample) =>
+        sample.substanceKinds.includes(substanceKind)
+      )
   );
 
 export const toggleSampleSubstanceKind = (
-  samples: ProgrammingPlanSampleSetting[],
+  echantillons: ProgrammingPlanSampleSetting[],
   sampleIndex: number,
   substanceKind: SubstanceKind
 ): ProgrammingPlanSampleSetting[] => {
-  const selected = !samples[sampleIndex].substanceKinds.includes(substanceKind);
-  return samples.map((sample, index) => ({
+  const selected =
+    !echantillons[sampleIndex].substanceKinds.includes(substanceKind);
+  return echantillons.map((sample, index) => ({
     ...sample,
     substanceKinds: [
       ...sample.substanceKinds.filter((current) => current !== substanceKind),
@@ -50,11 +53,11 @@ export const withSingleSubstanceKindSample = <
   settings: T
 ): T => {
   const [substanceKind, ...otherSubstanceKinds] = settings.substanceKinds ?? [];
-  const [firstSample, ...otherSamples] = settings.samples?.length
-    ? settings.samples
+  const [firstSample, ...otherSamples] = settings.echantillons?.length
+    ? settings.echantillons
     : [defaultProgrammingPlanSample];
   if (
-    !settings.samplesManaged ||
+    !settings.echantillonsManaged ||
     !substanceKind ||
     otherSubstanceKinds.length > 0 ||
     [firstSample, ...otherSamples].some((sample) =>
@@ -65,7 +68,7 @@ export const withSingleSubstanceKindSample = <
   }
   return {
     ...settings,
-    samples: [
+    echantillons: [
       {
         ...firstSample,
         substanceKinds: [...firstSample.substanceKinds, substanceKind]

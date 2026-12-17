@@ -61,7 +61,7 @@ const frenchDateToMaestroDate = (
   return parsed.data;
 };
 
-// FIXME RAI multi-analytes : une analyse par analyte plutôt qu'une méthode par exemplaire ?
+// TODO 2026-12-17 RAI multi-analytes : une analyse par analyte plutôt qu'une méthode par exemplaire ?
 export const getAnalysisMethod = (
   substanceKinds: SubstanceKind[]
 ): AnalysisMethod =>

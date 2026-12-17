@@ -273,7 +273,7 @@ export const sampleRouter = {
       const pdfBuffers = await Promise.all(
         (sampleItems?.length
           ? [...sampleItems].sort(SampleItemSort)
-          : buildSampleItems(sample.id, subPlan?.samples ?? [], {
+          : buildSampleItems(sample.id, subPlan?.echantillons ?? [], {
               withOptionalCopies: true
             })
         ).map(({ itemNumber, copyNumber }) =>
@@ -549,20 +549,26 @@ export const sampleRouter = {
         const subPlan = await programmingSubPlanRepository.findUnique(
           sampleUpdate.programmingSubPlanId
         );
-        if (!subPlan?.samples?.length) {
+        if (!subPlan?.echantillons?.length) {
           return { status: HttpStatus.BAD_REQUEST };
         }
         if (sampleUpdate.step === 'DraftItems' && !sampleUpdate.items?.length) {
-          sampleUpdate.items = buildSampleItems(sample.id, subPlan.samples, {
-            withOptionalCopies: false
-          }).map((item) => ({
+          sampleUpdate.items = buildSampleItems(
+            sample.id,
+            subPlan.echantillons,
+            {
+              withOptionalCopies: false
+            }
+          ).map((item) => ({
             ...item,
             compliance200263: isPPVSubPlan(subPlan) ? undefined : true
           }));
         }
         if (
-          sampleItemsSettingsIssues(sampleUpdate.items ?? [], subPlan.samples)
-            .length > 0
+          sampleItemsSettingsIssues(
+            sampleUpdate.items ?? [],
+            subPlan.echantillons
+          ).length > 0
         ) {
           return { status: HttpStatus.BAD_REQUEST };
         }

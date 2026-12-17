@@ -76,7 +76,7 @@ const ItemsStep = ({ partialSample }: Props) => {
   const FormChecked = checkSchema(Form, sampleItemSealIdCheck, (ctx) => {
     sampleItemsSettingsIssues(
       ctx.value.items,
-      programmingSubPlan?.samples ?? []
+      programmingSubPlan?.echantillons ?? []
     ).forEach(({ path, message }) => {
       ctx.issues.push({
         code: 'custom' as const,
@@ -165,7 +165,7 @@ const ItemsStep = ({ partialSample }: Props) => {
           ? {
               ..._,
               recipientKind: defaultCopyRecipientKind(
-                programmingSubPlan?.samples ?? [],
+                programmingSubPlan?.echantillons ?? [],
                 changedItems,
                 _
               )
