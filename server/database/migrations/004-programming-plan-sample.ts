@@ -2,7 +2,6 @@ import type { Kysely } from 'kysely';
 import { sql } from 'kysely';
 
 export async function up(db: Kysely<any>): Promise<void> {
-  //FIXME il manque les PK
   await sql`CREATE TABLE sub_plans_echantillons(
     sub_plans_echantillons_id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
 fk_sub_plans_echantillons_id_sub_plans_id uuid NOT NULL, 
@@ -12,6 +11,10 @@ sub_plans_echantillons_copy2_recipient_kinds text[] NOT NULL ,
 sub_plans_echantillons_copy3_required boolean NOT NULL DEFAULT false,
 sub_plans_echantillons_copy3_recipient_kinds text[] NOT NULL)
   `.execute(db);
+
+  await sql`
+    ALTER TABLE ONLY public.sub_plans_echantillons ADD CONSTRAINT sub_plans_echantillons_pkey PRIMARY KEY (sub_plans_echantillons_id);
+  `;
 
   await sql`ALTER TABLE ONLY public.sub_plans_echantillons
     ADD CONSTRAINT fk_sub_plans_echantillons_id_sub_plans_id_foreign FOREIGN KEY (fk_sub_plans_echantillons_id_sub_plans_id) REFERENCES public.programming_sub_plans_raw(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
@@ -27,6 +30,10 @@ plans_echantillons_copy2_recipient_kinds text[] not null ,
 plans_echantillons_copy3_required boolean not null default false,
 plans_echantillons_copy3_recipient_kinds text[] not null)
   `.execute(db);
+
+  await sql`
+    ALTER TABLE ONLY public.plans_echantillons ADD CONSTRAINT plans_echantillons_pkey PRIMARY KEY (plans_echantillons_id);
+  `;
 
   await sql`alter table only public.plans_echantillons
     add constraint fk_plans_echantillons_id_plans_id_foreign FOREIGN KEY (fk_plans_echantillons_id_plans_id) REFERENCES public.programming_plans(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
