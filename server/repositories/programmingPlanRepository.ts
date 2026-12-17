@@ -27,13 +27,15 @@ import type { PartialRecord } from 'maestro-shared/utils/typescript';
 import z from 'zod';
 import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
+import {
+  insertPlanEchantillons,
+  insertSubPlanEchantillon
+} from './echantillonsRepository';
 import { newKysely2 } from './kysely';
 import type {
-  PlansEchantillons,
   ProgrammingPlanLocalStatus,
   ProgrammingPlansRaw,
-  ProgrammingSubPlansRaw,
-  SubPlansEchantillons
+  ProgrammingSubPlansRaw
 } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
@@ -407,24 +409,11 @@ const insert = async (
         .values(subPlans)
         .execute();
       for (const subPlan of programmingPlan.subPlans) {
-        if ((subPlan.echantillons?.length ?? 0) > 0) {
-          for (const sample of subPlan.echantillons ?? []) {
-            const sampleDb: Insertable<SubPlansEchantillons> = {
-              fk_sub_plans_echantillons_id_sub_plans_id: subPlan.id,
-              sub_plans_echantillons_substance_kinds: sample.substanceKinds,
-              sub_plans_echantillons_copy2_required: sample.copies[1].required,
-              sub_plans_echantillons_copy2_recipient_kinds:
-                sample.copies[1].recipientKinds,
-              sub_plans_echantillons_copy3_required: sample.copies[2].required,
-              sub_plans_echantillons_copy3_recipient_kinds:
-                sample.copies[2].recipientKinds
-            };
-            await trx
-              .insertInto('sub_plans_echantillons')
-              .values(sampleDb)
-              .execute();
-          }
-        }
+        await insertSubPlanEchantillon(
+          subPlan.id,
+          subPlan.echantillons ?? [],
+          trx
+        );
       }
     }
     if (programmingPlan.nationalCoordinators.length > 0) {
@@ -438,21 +427,11 @@ const insert = async (
         )
         .execute();
     }
-    if ((programmingPlan.echantillons?.length ?? 0) > 0) {
-      for (const sample of programmingPlan.echantillons ?? []) {
-        const sampleDb: Insertable<PlansEchantillons> = {
-          fk_plans_echantillons_id_plans_id: programmingPlan.id,
-          plans_echantillons_substance_kinds: sample.substanceKinds,
-          plans_echantillons_copy2_required: sample.copies[1].required,
-          plans_echantillons_copy2_recipient_kinds:
-            sample.copies[1].recipientKinds,
-          plans_echantillons_copy3_required: sample.copies[2].required,
-          plans_echantillons_copy3_recipient_kinds:
-            sample.copies[2].recipientKinds
-        };
-        await trx.insertInto('plans_echantillons').values(sampleDb).execute();
-      }
-    }
+    await insertPlanEchantillons(
+      programmingPlan.id,
+      programmingPlan.echantillons ?? [],
+      trx
+    );
   });
 };
 

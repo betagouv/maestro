@@ -22,7 +22,10 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
-import { insertPlanEchantillons, insertSubPlanEchantillon } from '../repositories/echantillonsRepository';
+import {
+  insertPlanEchantillons,
+  insertSubPlanEchantillon
+} from '../repositories/echantillonsRepository';
 import { insertIntoBulk, newKysely2 } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.types2';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
@@ -279,15 +282,11 @@ const savePlanSettings = (
       .where('id', '=', programmingPlanId)
       .execute();
 
-    await trx
-      .deleteFrom('plans_echantillons')
-      .where('fk_plans_echantillons_id_plans_id', '=', programmingPlanId)
-      .execute();
-    if ((settings.echantillons?.length ?? 0) > 0) {
-      for (const sample of settings.echantillons ?? []) {
-        await insertPlanEchantillons(programmingPlanId, sample, trx);
-      }
-    }
+    await insertPlanEchantillons(
+      programmingPlanId,
+      settings.echantillons ?? [],
+      trx
+    );
 
     for (const settingKey of ProgrammingPlanSettingKey.options) {
       const managed: boolean = settings[managedKey(settingKey)];
@@ -329,21 +328,13 @@ const savePlanSettings = (
             .returning('id')
             .execute();
           const updatedSubPlanIds = updated.map(({ id }) => id);
-          await trx
-            .deleteFrom('sub_plans_echantillons')
-            .where(
-              'fk_sub_plans_echantillons_id_sub_plans_id',
-              'in',
-              updatedSubPlanIds
-            )
-            .execute();
 
-          if ((settings.echantillons?.length ?? 0) > 0) {
-            for (const subPlanId of updatedSubPlanIds) {
-              for (const sample of settings.echantillons ?? []) {
-                await insertSubPlanEchantillon(subPlanId, sample, trx);
-              }
-            }
+          for (const subPlanId of updatedSubPlanIds) {
+            await insertSubPlanEchantillon(
+              subPlanId,
+              settings.echantillons ?? [],
+              trx
+            );
           }
         }
       }
