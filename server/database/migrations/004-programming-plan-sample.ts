@@ -14,7 +14,7 @@ sub_plans_echantillons_copy3_recipient_kinds text[] NOT NULL)
 
   await sql`
     ALTER TABLE ONLY public.sub_plans_echantillons ADD CONSTRAINT sub_plans_echantillons_pkey PRIMARY KEY (sub_plans_echantillons_id);
-  `;
+  `.execute(db);
 
   await sql`ALTER TABLE ONLY public.sub_plans_echantillons
     ADD CONSTRAINT fk_sub_plans_echantillons_id_sub_plans_id_foreign FOREIGN KEY (fk_sub_plans_echantillons_id_sub_plans_id) REFERENCES public.programming_sub_plans_raw(id) ON UPDATE CASCADE ON DELETE CASCADE`.execute(
