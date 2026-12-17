@@ -4,7 +4,7 @@ import { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/Program
 import { CommemoratifSigle } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
 import type { SachaContext } from 'maestro-shared/schema/SachaContext/SachaContext';
 import z from 'zod';
-import { executeTransaction } from '../../repositories/kysely';
+import { newKysely2 } from '../../repositories/kysely';
 import { sachaCommemoratifRepository } from '../../repositories/sachaCommemoratifRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import { sachaContextRepository } from '../../repositories/sachaContextRepository';
@@ -85,7 +85,7 @@ export const updateSachaContexts = async (
     referentielPrescripteur
   );
 
-  await executeTransaction(async (trx) => {
+  await newKysely2.transaction().execute(async (trx) => {
     const knownSigles = await sachaCommemoratifRepository.findAllSigles(trx);
     const unknownSigles = uniq(
       contexts.flatMap(({ commemoratifs }) =>
@@ -101,7 +101,7 @@ export const updateSachaContexts = async (
     }
 
     await sachaConfRepository.update(
-      { versionReferencePrescripteur: fileName },
+      { version_reference_prescripteur: fileName },
       trx
     );
     await sachaContextRepository.synchronize(contexts, trx);

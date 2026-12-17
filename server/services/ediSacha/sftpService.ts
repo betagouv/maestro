@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { promisify } from 'node:util';
+import type { Selectable } from 'kysely';
 import {
   type Department,
   departementValidator
@@ -14,7 +15,7 @@ import type {
 import { assertUnreachable } from 'maestro-shared/utils/typescript';
 import sftp from 'ssh2-sftp-client';
 import { analysisRaiRepository } from '../../repositories/analysisRaiRepository';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { SachaConf } from '../../repositories/kysely.types2';
 import { laboratoryRepository } from '../../repositories/laboratoryRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import config from '../../utils/config';
@@ -137,7 +138,7 @@ const departmentFromSigle = (sigle: string): Department | null => {
 const respond = async (
   envelope: Envelope,
   outcome: RaiOutcome,
-  sachaConf: SachaConf
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>
 ): Promise<RaiResponse> => {
   switch (outcome.kind) {
     case 'ACK': {
@@ -235,7 +236,7 @@ const respond = async (
 export const processSachaContent = async (
   content: Buffer,
   xmlDocumentId: string,
-  sachaConf: SachaConf,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   fileName: string
 ): Promise<RaiResponse> => {
   const decoded = decodeEnvelope(content.toString(), xmlDocumentId, fileName);
