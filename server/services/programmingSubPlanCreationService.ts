@@ -8,7 +8,7 @@ import {
   isPPVSubPlanNumber,
   type ProgrammingSubPlanId
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
-import { executeTransaction } from '../repositories/kysely';
+import { newKysely2 } from '../repositories/kysely';
 import prescriptionRepository from '../repositories/prescriptionRepository';
 import type { ProgrammingPlanDBChecked } from '../repositories/programmingPlanRepository';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
@@ -43,7 +43,7 @@ export const newSubPlanNumber = (
 const createSubPlan = async (
   programmingPlan: ProgrammingPlanDBChecked
 ): Promise<ProgrammingSubPlanId> =>
-  executeTransaction(async (trx) => {
+  newKysely2.transaction().execute(async (trx) => {
     const subPlanNumber = newSubPlanNumber(
       programmingPlan.subPlans.map(({ subPlanNumber }) => subPlanNumber),
       await programmingSubPlanRepository.findYearSubPlanNumbers(
