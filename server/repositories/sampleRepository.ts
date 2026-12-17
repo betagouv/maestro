@@ -77,8 +77,8 @@ const PartialSampleDbo = z.object({
   matrices: z.any().nullish()
 });
 
-const PartialSampleJoinedDbo = PartialSampleDbo.merge(
-  z.object({
+const PartialSampleJoinedDbo = z
+  .object({
     companySiret: z.string(),
     companyName: z.string(),
     companyTradeName: z.string().nullish(),
@@ -104,7 +104,7 @@ const PartialSampleJoinedDbo = PartialSampleDbo.merge(
     additionalSamplerName: z.string().nullish(),
     specificData: SpecificData
   })
-);
+  .extend(PartialSampleDbo.shape);
 
 type PartialSampleDbo = z.infer<typeof PartialSampleDbo>;
 type PartialSampleJoinedDbo = z.infer<typeof PartialSampleJoinedDbo>;
