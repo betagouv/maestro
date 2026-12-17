@@ -1,4 +1,4 @@
-import type { Insertable, Transaction } from 'kysely';
+import type { Transaction } from 'kysely';
 import { pick } from 'lodash-es';
 import type { DocumentChecked } from 'maestro-shared/schema/Document/Document';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
@@ -22,12 +22,9 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
+import { insertPlanEchantillons, insertSubPlanEchantillon } from '../repositories/echantillonsRepository';
 import { insertIntoBulk, newKysely2 } from '../repositories/kysely';
-import type {
-  DB,
-  PlansEchantillons,
-  SubPlansEchantillons
-} from '../repositories/kysely.types2';
+import type { DB } from '../repositories/kysely.types2';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
@@ -288,17 +285,7 @@ const savePlanSettings = (
       .execute();
     if ((settings.echantillons?.length ?? 0) > 0) {
       for (const sample of settings.echantillons ?? []) {
-        const sampleDb: Insertable<PlansEchantillons> = {
-          fk_plans_echantillons_id_plans_id: programmingPlanId,
-          plans_echantillons_substance_kinds: sample.substanceKinds,
-          plans_echantillons_copy2_required: sample.copies[1].required,
-          plans_echantillons_copy2_recipient_kinds:
-            sample.copies[1].recipientKinds,
-          plans_echantillons_copy3_required: sample.copies[2].required,
-          plans_echantillons_copy3_recipient_kinds:
-            sample.copies[2].recipientKinds
-        };
-        await trx.insertInto('plans_echantillons').values(sampleDb).execute();
+        await insertPlanEchantillons(programmingPlanId, sample, trx);
       }
     }
 
@@ -354,22 +341,7 @@ const savePlanSettings = (
           if ((settings.echantillons?.length ?? 0) > 0) {
             for (const subPlanId of updatedSubPlanIds) {
               for (const sample of settings.echantillons ?? []) {
-                const sampleDb: Insertable<SubPlansEchantillons> = {
-                  fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
-                  sub_plans_echantillons_substance_kinds: sample.substanceKinds,
-                  sub_plans_echantillons_copy2_required:
-                    sample.copies[1].required,
-                  sub_plans_echantillons_copy2_recipient_kinds:
-                    sample.copies[1].recipientKinds,
-                  sub_plans_echantillons_copy3_required:
-                    sample.copies[2].required,
-                  sub_plans_echantillons_copy3_recipient_kinds:
-                    sample.copies[2].recipientKinds
-                };
-                await trx
-                  .insertInto('sub_plans_echantillons')
-                  .values(sampleDb)
-                  .execute();
+                await insertSubPlanEchantillon(subPlanId, sample, trx);
               }
             }
           }
