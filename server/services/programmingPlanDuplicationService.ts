@@ -112,28 +112,51 @@ const duplicatePlanFields = async (
 };
 
 const duplicateSubPlanEchantillon = async (
-  _trx: Transaction<DB>,
-  _sourceSubPlanId: ProgrammingSubPlanId,
-  _copiedSubPlanId: ProgrammingSubPlanId
+  trx: Transaction<DB>,
+  sourceSubPlanId: ProgrammingSubPlanId,
+  copiedSubPlanId: ProgrammingSubPlanId
 ): Promise<void> => {
-  //FIXME, ça me parait ambitieux de tout migrer en kysely2
-  // const echantillons = await trx
-  //   .selectFrom('')
-  //   .selectAll()
-  //   .where('programmingSubPlanId', '=', sourceSubPlanId)
-  //   .execute();
-  //
-  // if (agreements.length > 0) {
-  //   await trx
-  //     .insertInto('laboratoryAgreements')
-  //     .values(
-  //       agreements.map((agreement) => ({
-  //         ...agreement,
-  //         programmingSubPlanId: copiedSubPlanId
-  //       }))
-  //     )
-  //     .execute();
-  // }
+  const echantillons = await trx
+    .selectFrom('sub_plans_echantillons')
+    .selectAll()
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', sourceSubPlanId)
+    .execute();
+
+  if (echantillons.length > 0) {
+    await trx
+      .insertInto('sub_plans_echantillons')
+      .values(
+        echantillons.map((echantillon) => ({
+          ...echantillon,
+          fk_sub_plans_echantillons_id_sub_plans_id: copiedSubPlanId
+        }))
+      )
+      .execute();
+  }
+};
+
+const duplicatePlanEchantillon = async (
+  trx: Transaction<DB>,
+  sourcePlanId: ProgrammingPlanId,
+  copiedPlanId: ProgrammingPlanId
+): Promise<void> => {
+  const echantillons = await trx
+    .selectFrom('plans_echantillons')
+    .selectAll()
+    .where('fk_plans_echantillons_id_plans_id', '=', sourcePlanId)
+    .execute();
+
+  if (echantillons.length > 0) {
+    await trx
+      .insertInto('plans_echantillons')
+      .values(
+        echantillons.map((echantillon) => ({
+          ...echantillon,
+          fk_plans_echantillons_id_plans_id: copiedPlanId
+        }))
+      )
+      .execute();
+  }
 };
 
 const duplicateLaboratoryAgreements = async (
@@ -295,8 +318,7 @@ const duplicatePlanWithin = async (
   }
 
   await duplicatePlanFields(trx, id, copiedPlanId);
-
-  //FIXME dupliquer les échantillons
+  await duplicatePlanEchantillon(trx, id, copiedPlanId);
 
   const subPlans = await trx
     .selectFrom('programming_sub_plans_raw')
