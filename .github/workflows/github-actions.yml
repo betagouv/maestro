@@ -41,6 +41,8 @@ jobs:
         run: npm run knip
       - name: build
         run: npm run build --workspaces
+      - name: Await inutiles
+        run: npm run check-useless-await
       - name: Shared tests
         run: npm -w shared test
   server_test:

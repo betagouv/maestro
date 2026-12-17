@@ -22,7 +22,8 @@
     "start": "npm run start -w server",
     "scalingo-postbuild": "npm run --workspaces --if-present scalingo-postbuild",
     "lint": "biome check",
-    "knip": "knip"
+    "knip": "knip",
+    "check-useless-await": "node scripts/check-useless-await.mts"
   },
   "overrides": {
     "@types/node": "$@types/node"
