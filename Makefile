@@ -20,3 +20,20 @@ ifndef CI
 else
 	npm run lint:verify -w server
 endif
+
+docs/all:
+	cd docs && $(MAKE) all
+docs/archi:
+	cd docs && $(MAKE) archi
+docs/dai-flow:
+	cd docs && $(MAKE) dai-flow
+docs/dai-flow-module-labo:
+	cd docs && $(MAKE) dai-flow-module-labo
+rai-flow:
+	cd docs && $(MAKE) rai-flow
+rai-flow-module-labo:
+	cd docs && $(MAKE) rai-flow-module-labo
+flow-sans-edi-sacha:
+	cd docs && $(MAKE) flow-sans-edi-sacha
+database:
+	cd docs && $(MAKE) database

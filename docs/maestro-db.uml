@@ -311,6 +311,17 @@ entity "**notifications**" {
   ""author_id"": //uuid [FK]//
 }
 
+entity "**plans_echantillons**" {
+  --
+  *""plans_echantillons_id"": //uuid //
+  *""fk_plans_echantillons_id_plans_id"": //uuid [FK]//
+  *""plans_echantillons_substance_kinds"": //text[] //
+  *""plans_echantillons_copy2_required"": //boolean //
+  *""plans_echantillons_copy2_recipient_kinds"": //text[] //
+  *""plans_echantillons_copy3_required"": //boolean //
+  *""plans_echantillons_copy3_recipient_kinds"": //text[] //
+}
+
 entity "**prescription_changes**" {
   + ""id"": //uuid [PK]//
   --
@@ -384,7 +395,7 @@ entity "**programming_plans_raw**" {
   *""settings_completed"": //boolean //
   ""substance_kinds"": //text[] //
   *""substance_kinds_managed"": //boolean //
-  *""samples_managed"": //boolean //
+  *""echantillons_managed"": //boolean //
   ""launched_at"": //timestamp with time zone //
   ""launched_by"": //uuid [FK]//
   ""matrices"": //jsonb //
@@ -404,17 +415,6 @@ entity "**programming_plans_raw**" {
   ""stages"": //jsonb //
   ""delegated"": //boolean //
   *""delegated_managed"": //boolean //
-}
-
-entity "**programming_plans_samples**" {
-  --
-  *""programming_plans_samples_id"": //uuid //
-  *""fk_programming_plans_samples_id_programming_plans_id"": //uuid [FK]//
-  *""programming_plans_samples_substance_kinds"": //text[] //
-  *""programming_plans_samples_copy2_required"": //boolean //
-  *""programming_plans_samples_copy2_recipient_kinds"": //text[] //
-  *""programming_plans_samples_copy3_required"": //boolean //
-  *""programming_plans_samples_copy3_recipient_kinds"": //text[] //
 }
 
 entity "**programming_sub_plan_field_options**" {
@@ -444,7 +444,7 @@ entity "**programming_sub_plans_raw**" {
   *""stages_managed"": //boolean //
   *""settings_completed"": //boolean //
   *""substance_kinds_managed"": //boolean //
-  *""samples_managed"": //boolean //
+  *""echantillons_managed"": //boolean //
   ""matrices"": //jsonb //
   *""matrices_managed"": //boolean //
   ""context"": //character varying(255) //
@@ -463,17 +463,6 @@ entity "**programming_sub_plans_raw**" {
   ""stages"": //jsonb //
   ""delegated"": //boolean //
   *""delegated_managed"": //boolean //
-}
-
-entity "**programming_sub_plans_samples**" {
-  --
-  *""programming_sub_plans_samples_id"": //uuid //
-  *""fk_programming_sub_plans_samples_id_programming_sub_plans_id"": //uuid [FK]//
-  *""programming_sub_plans_samples_substance_kinds"": //text[] //
-  *""programming_sub_plans_samples_copy2_required"": //boolean //
-  *""programming_sub_plans_samples_copy2_recipient_kinds"": //text[] //
-  *""programming_sub_plans_samples_copy3_required"": //boolean //
-  *""programming_sub_plans_samples_copy3_recipient_kinds"": //text[] //
 }
 
 entity "**residue_analytes**" {
@@ -650,6 +639,17 @@ entity "**specific_data_fields**" {
   ""sacha_commemoratif_sigle"": //character varying(255) [FK]//
 }
 
+entity "**sub_plans_echantillons**" {
+  --
+  *""sub_plans_echantillons_id"": //uuid //
+  *""fk_sub_plans_echantillons_id_sub_plans_id"": //uuid [FK]//
+  *""sub_plans_echantillons_substance_kinds"": //text[] //
+  *""sub_plans_echantillons_copy2_required"": //boolean //
+  *""sub_plans_echantillons_copy2_recipient_kinds"": //text[] //
+  *""sub_plans_echantillons_copy3_required"": //boolean //
+  *""sub_plans_echantillons_copy3_recipient_kinds"": //text[] //
+}
+
 entity "**user_companies**" {
   + ""user_id"": //uuid [PK][FK]//
   + ""company_siret"": //character varying(255) [PK][FK]//
@@ -760,6 +760,8 @@ entity "**users**" {
 
 "**notifications**"   }--  "**users**"
 
+"**plans_echantillons**"   }--  "**programming_plans_raw**"
+
 "**prescription_changes**"   }--  "**users**"
 
 "**prescription_changes**"   }--  "**prescriptions**"
@@ -792,8 +794,6 @@ entity "**users**" {
 
 "**programming_plans_raw**"   }--  "**users**"
 
-"**programming_plans_samples**"   }--  "**programming_plans_raw**"
-
 "**programming_sub_plan_field_options**"   }--  "**programming_sub_plan_fields_raw**"
 
 "**programming_sub_plan_field_options**"   }--  "**specific_data_field_options**"
@@ -803,8 +803,6 @@ entity "**users**" {
 "**programming_sub_plan_fields_raw**"   }--  "**programming_sub_plans_raw**"
 
 "**programming_sub_plans_raw**"   }--  "**programming_plans_raw**"
-
-"**programming_sub_plans_samples**"   }--  "**programming_sub_plans_raw**"
 
 "**residue_analytes**"   }--  "**analysis**"
 
@@ -853,6 +851,8 @@ entity "**users**" {
 "**specific_data_field_options**"   }--  "**sacha_commemoratif_values**"
 
 "**specific_data_fields**"   }--  "**sacha_commemoratifs**"
+
+"**sub_plans_echantillons**"   }--  "**programming_sub_plans_raw**"
 
 "**user_companies**"   }--  "**companies**"
 
