@@ -87,7 +87,7 @@ export const maskingExceptions: Record<string, string[]> = {
     'status'
   ],
   programming_plan_national_coordinators: ['programming_plan_id', 'user_id'],
-  programming_plans: [
+  programming_plans_raw: [
     'closed_by',
     'context',
     'created_by',
@@ -96,11 +96,20 @@ export const maskingExceptions: Record<string, string[]> = {
     'matrices',
     'mono_substances',
     'multi_substances',
-    'samples',
     'sample_procedure',
     'stages',
     'substance_kinds',
     'title'
+  ],
+  plans_echantillons: [
+    'plans_echantillons_copy2_recipient_kinds',
+    'plans_echantillons_copy3_recipient_kinds',
+    'plans_echantillons_substance_kinds'
+  ],
+  sub_plans_echantillons: [
+    'sub_plans_echantillons_copy2_recipient_kinds',
+    'sub_plans_echantillons_copy3_recipient_kinds',
+    'sub_plans_echantillons_substance_kinds'
   ],
   programming_sub_plan_fields_raw: ['inheritance'],
   programming_sub_plans_raw: [
@@ -110,7 +119,6 @@ export const maskingExceptions: Record<string, string[]> = {
     'multi_substances',
     'programming_plan_id',
     'sacha_context_sigle',
-    'samples',
     'sample_procedure',
     'stages',
     'sub_plan_number',

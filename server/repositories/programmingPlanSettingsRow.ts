@@ -9,18 +9,15 @@ export type ProgrammingPlanStagesJson = string & {
 };
 
 type JsonArraySettings = Partial<
-  Pick<ProgrammingPlanSettings, 'samples' | 'stages'>
+  Pick<ProgrammingPlanSettings, 'echantillons' | 'stages'>
 >;
 
 export const toProgrammingPlanSettingsRow = <T extends JsonArraySettings>({
-  samples,
   stages,
+  echantillons: _echantillons,
   ...row
 }: T) => ({
   ...row,
-  ...(samples !== undefined && {
-    samples: samples && (JSON.stringify(samples) as ProgrammingPlanSamplesJson)
-  }),
   ...(stages !== undefined && {
     stages: stages && (JSON.stringify(stages) as ProgrammingPlanStagesJson)
   })

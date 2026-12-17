@@ -72,7 +72,7 @@ const emptySettings: ProgrammingLevelSettingsForm = {
 const settingsTabs = [
   { tabId: 'global', label: 'Paramétrage global' },
   { tabId: 'sampler-form', label: 'Formulaire préleveur' },
-  { tabId: 'samples', label: 'Échantillons' },
+  { tabId: 'echantillons', label: 'Échantillons' },
   { tabId: 'analyses', label: 'Analyses' }
 ] as const satisfies { tabId: string; label: string }[];
 
@@ -91,8 +91,8 @@ const completionModal = createModal({
 const tabIdBySettingsKey: Record<SettingsFieldKey, SettingsTabId> = {
   stages: 'global',
   substanceKinds: 'global',
-  samples: 'samples',
-  sampleProcedure: 'samples',
+  echantillons: 'echantillons',
+  sampleProcedure: 'echantillons',
   matrices: 'global',
   context: 'global',
   delegated: 'global',
@@ -458,7 +458,7 @@ export const ProgrammingPlanSettingsTabs = ({
             onChange={(fields) => setDraft({ ...draft, fields })}
           />
         );
-      case 'samples':
+      case 'echantillons':
         return (
           <ProgrammingPlanSampleSettings
             settings={draft}

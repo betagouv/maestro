@@ -28,7 +28,7 @@ import {
 } from 'maestro-shared/test/specificDataFixtures';
 import { SamplerDaoaFixture } from 'maestro-shared/test/userFixtures';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { kysely } from '../repositories/kysely';
+import { kysely, newKysely2 } from '../repositories/kysely';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
 import { userRepository } from '../repositories/userRepository';
@@ -39,11 +39,49 @@ const findOwnSettings = async (
 ): Promise<ProgrammingPlanSettings | undefined> => {
   const ownSettings = await kysely
     .selectFrom('programmingSubPlansRaw')
-    .select(ProgrammingPlanSettings.keyof().options)
+    .select(
+      ProgrammingPlanSettings.keyof().options.filter(
+        (o) => !['echantillons'].includes(o)
+      )
+    )
     .where('id', '=', id)
     .executeTakeFirst();
 
-  return ownSettings ? ProgrammingPlanSettings.parse(ownSettings) : undefined;
+  const echantillonsBdd = await newKysely2
+    .selectFrom('sub_plans_echantillons')
+    .selectAll()
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', id)
+    .execute();
+
+  const echantillons: ProgrammingPlanSampleSetting[] = echantillonsBdd.reduce(
+    (acc, e) => {
+      acc.push({
+        substanceKinds: e.sub_plans_echantillons_substance_kinds,
+        copies: [
+          {
+            required: true,
+            recipientKinds: ['Laboratory']
+          },
+          {
+            required: e.sub_plans_echantillons_copy2_required,
+            recipientKinds: e.sub_plans_echantillons_copy2_recipient_kinds
+          },
+          {
+            required: e.sub_plans_echantillons_copy3_required,
+            recipientKinds: e.sub_plans_echantillons_copy3_recipient_kinds
+          }
+        ]
+      });
+      return acc;
+    },
+    [] as ProgrammingPlanSampleSetting[]
+  );
+  return ownSettings
+    ? ProgrammingPlanSettings.parse({
+        ...ownSettings,
+        echantillons
+      })
+    : undefined;
 };
 
 describe('ProgrammingPlan settings inheritance', () => {
@@ -66,12 +104,18 @@ describe('ProgrammingPlan settings inheritance', () => {
 
   afterEach(async () => {
     await savePlanSettings({});
-    for (const subPlan of subPlanFixtures) {
-      await programmingSubPlanRepository.updateSettings(subPlan.id, {
-        ...pickProgrammingPlanSettings(subPlan),
-        settingsCompleted: false
-      });
-    }
+    await newKysely2.transaction().execute(async (trx) => {
+      for (const subPlan of subPlanFixtures) {
+        await programmingSubPlanRepository.updateSettings(
+          subPlan.id,
+          {
+            ...pickProgrammingPlanSettings(subPlan),
+            settingsCompleted: false
+          },
+          trx
+        );
+      }
+    });
   });
 
   const managePlanStages = (stages: SubPlanStages | null) =>
@@ -109,11 +153,16 @@ describe('ProgrammingPlan settings inheritance', () => {
   describe('when the plan keeps managing a setting', () => {
     test('should update the inherited sub-plans and leave the detached ones alone', async () => {
       await managePlanStages([{ stage: 'TRANSFORMATION', subStages: [] }]);
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
-      );
-
+      await newKysely2.transaction().execute(async (trx) => {
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            stages: [{ stage: 'ELEVAGE', subStages: [] }],
+            stagesManaged: true
+          },
+          trx
+        );
+      });
       await managePlanStages([{ stage: 'ABATTAGE', subStages: [] }]);
 
       await expect(
@@ -195,20 +244,23 @@ describe('ProgrammingPlan settings inheritance', () => {
         substanceKinds: ['Mono', 'Multi'],
         substanceKindsManaged: true
       });
-      await programmingSubPlanRepository.updateSettings(
-        DAOABovinInProgressSubPlanFixture.id,
-        { monoSubstances: [glyphosate], monoSubstancesManaged: true }
-      );
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        {
-          substanceKinds: ['Mono'],
-          substanceKindsManaged: true,
-          monoSubstances: [glyphosate],
-          monoSubstancesManaged: true
-        }
-      );
-
+      await newKysely2.transaction().execute(async (trx) => {
+        await programmingSubPlanRepository.updateSettings(
+          DAOABovinInProgressSubPlanFixture.id,
+          { monoSubstances: [glyphosate], monoSubstancesManaged: true },
+          trx
+        );
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            substanceKinds: ['Mono'],
+            substanceKindsManaged: true,
+            monoSubstances: [glyphosate],
+            monoSubstancesManaged: true
+          },
+          trx
+        );
+      });
       await savePlanSettings({
         substanceKinds: ['Multi'],
         substanceKindsManaged: true
@@ -223,8 +275,8 @@ describe('ProgrammingPlan settings inheritance', () => {
     });
   });
 
-  describe('when the plan manages the samples', () => {
-    const samples: ProgrammingPlanSampleSetting[] = [
+  describe('when the plan manages the echantillons', () => {
+    const echantillons: ProgrammingPlanSampleSetting[] = [
       { ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] },
       {
         substanceKinds: ['Multi', 'Copper'],
@@ -240,8 +292,8 @@ describe('ProgrammingPlan settings inheritance', () => {
       savePlanSettings({
         substanceKinds: ['Mono', 'Multi', 'Copper'],
         substanceKindsManaged: true,
-        samples,
-        samplesManaged: managed
+        echantillons,
+        echantillonsManaged: managed
       });
 
     test('should hand its configuration down to every sub-plan', async () => {
@@ -250,21 +302,24 @@ describe('ProgrammingPlan settings inheritance', () => {
       for (const subPlan of subPlanFixtures) {
         await expect(
           programmingSubPlanRepository.findUnique(subPlan.id)
-        ).resolves.toMatchObject({ samples, samplesManaged: false });
+        ).resolves.toMatchObject({ echantillons, echantillonsManaged: false });
       }
     });
 
-    test('should leave its own samples to a sub-plan managing its own substance kinds', async () => {
+    test('should leave its own echantillons to a sub-plan managing its own substance kinds', async () => {
       await savePlanSamples(false);
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        {
-          substanceKinds: ['Copper'],
-          substanceKindsManaged: true,
-          samples: [defaultProgrammingPlanSample],
-          samplesManaged: true
-        }
-      );
+      await newKysely2.transaction().execute(async (trx) => {
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            substanceKinds: ['Copper'],
+            substanceKindsManaged: true,
+            echantillons: [defaultProgrammingPlanSample],
+            echantillonsManaged: true
+          },
+          trx
+        );
+      });
 
       await savePlanSamples(true);
 
@@ -273,14 +328,14 @@ describe('ProgrammingPlan settings inheritance', () => {
           DAOAVolailleInProgressSubPlanFixture.id
         )
       ).resolves.toMatchObject({
-        samples: [defaultProgrammingPlanSample],
-        samplesManaged: true
+        echantillons: [defaultProgrammingPlanSample],
+        echantillonsManaged: true
       });
       await expect(
         programmingSubPlanRepository.findUnique(
           DAOABovinInProgressSubPlanFixture.id
         )
-      ).resolves.toMatchObject({ samples, samplesManaged: false });
+      ).resolves.toMatchObject({ echantillons, echantillonsManaged: false });
     });
 
     test('should freeze the inherited configuration once the plan stops managing it', async () => {
@@ -289,8 +344,8 @@ describe('ProgrammingPlan settings inheritance', () => {
 
       for (const subPlan of subPlanFixtures) {
         await expect(findOwnSettings(subPlan.id)).resolves.toMatchObject({
-          samples,
-          samplesManaged: true
+          echantillons,
+          echantillonsManaged: true
         });
       }
     });
@@ -300,11 +355,16 @@ describe('ProgrammingPlan settings inheritance', () => {
     test('should resolve on its own value, leaving its siblings inherited', async () => {
       await managePlanStages([{ stage: 'TRANSFORMATION', subStages: [] }]);
 
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
-      );
-
+      await newKysely2.transaction().execute(async (trx) => {
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            stages: [{ stage: 'ELEVAGE', subStages: [] }],
+            stagesManaged: true
+          },
+          trx
+        );
+      });
       await expect(
         programmingSubPlanRepository.findUnique(
           DAOAVolailleInProgressSubPlanFixture.id
@@ -325,15 +385,25 @@ describe('ProgrammingPlan settings inheritance', () => {
 
     test('should resolve on the plan value again once reattached', async () => {
       await managePlanStages([{ stage: 'TRANSFORMATION', subStages: [] }]);
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: true }
-      );
+      await newKysely2.transaction().execute(async (trx) => {
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            stages: [{ stage: 'ELEVAGE', subStages: [] }],
+            stagesManaged: true
+          },
+          trx
+        );
 
-      await programmingSubPlanRepository.updateSettings(
-        DAOAVolailleInProgressSubPlanFixture.id,
-        { stages: [{ stage: 'ELEVAGE', subStages: [] }], stagesManaged: false }
-      );
+        await programmingSubPlanRepository.updateSettings(
+          DAOAVolailleInProgressSubPlanFixture.id,
+          {
+            stages: [{ stage: 'ELEVAGE', subStages: [] }],
+            stagesManaged: false
+          },
+          trx
+        );
+      });
 
       await expect(
         programmingSubPlanRepository.findUnique(
@@ -355,10 +425,16 @@ describe('ProgrammingPlan settings inheritance', () => {
     const subPlanIds = subPlanFixtures.map((subPlan) => subPlan.id);
 
     for (const subPlan of subPlanFixtures) {
-      await programmingSubPlanRepository.updateSettings(subPlan.id, {
-        stages: null,
-        stagesManaged: true
-      });
+      await newKysely2.transaction().execute((trx) =>
+        programmingSubPlanRepository.updateSettings(
+          subPlan.id,
+          {
+            stages: null,
+            stagesManaged: true
+          },
+          trx
+        )
+      );
     }
 
     await expect(targetedSubPlanIds()).resolves.toEqual(

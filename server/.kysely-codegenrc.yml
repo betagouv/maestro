@@ -44,6 +44,7 @@ overrides:
     matrix_kind.code: MatrixKind
     notices.type: "'root' | 'dashboard'"
     prescriptions.programming_sub_plan_id: ProgrammingSubPlanId
+    programming_plan_domains.id: Generated<ProgrammingPlanDomainId>
     programming_plan_local_status.department: Generated<Department | "None">
     programming_plan_local_status.region: Generated<Region | "None">
     programming_plan_local_status.status: ProgrammingPlanStatus
@@ -52,13 +53,26 @@ overrides:
     programming_plan_field_options.specific_data_field_option_id: SpecificDataFieldOptionId
     programming_plan_fields.id: Generated<ProgrammingPlanFieldId>
     programming_plan_fields.field_id: SpecificDataFieldId
+    programming_plans_raw.domain_id: ProgrammingPlanDomainId
+    programming_plans_raw.id: Generated<ProgrammingPlanId>
+    # /!\ DANGER /!\
+    # TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier
+    # /!\ DANGER /!\
+    programming_plans_raw.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null>
+    programming_plans_raw.substance_kinds: SubstanceKind[] | null
+    programming_plans_raw.matrices: SubPlanMatrices | null
+    programming_plans_raw.context: ProgrammingPlanContext | null
+    programming_plans_raw.mono_substances: SSD2Id[] | null
+    programming_plans_raw.multi_substances: SSD2Id[] | null
+    programming_plans_raw.sample_procedure: SampleProcedure | null
+    programming_plans.id: ProgrammingPlanId
     programming_plans.domain_id: ProgrammingPlanDomainId
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier
     # /!\ DANGER /!\
     programming_plans.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_plans.substance_kinds: SubstanceKind[] | null
-    programming_plans.samples: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
+    programming_plans.echantillons: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
     programming_plans.matrices: SubPlanMatrices | null
     programming_plans.context: ProgrammingPlanContext | null
     programming_plans.mono_substances: SSD2Id[] | null
@@ -85,7 +99,7 @@ overrides:
     # /!\ DANGER /!\
     programming_sub_plans.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_sub_plans.substance_kinds: SubstanceKind[] | null
-    programming_sub_plans.samples: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
+    programming_sub_plans.echantillons: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
     programming_sub_plans.matrices: SubPlanMatrices | null
     programming_sub_plans.context: ProgrammingPlanContext | null
     programming_sub_plans.mono_substances: SSD2Id[] | null
@@ -97,9 +111,9 @@ overrides:
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
     # /!\ DANGER /!\
+    programming_sub_plans_raw.id: Generated<ProgrammingSubPlanId>
     programming_sub_plans_raw.stages: ColumnType<SubPlanStages | null, ProgrammingPlanStagesJson | null | undefined, ProgrammingPlanStagesJson | null >
     programming_sub_plans_raw.substance_kinds: SubstanceKind[] | null
-    programming_sub_plans_raw.samples: ColumnType<ProgrammingPlanSampleSetting[] | null, ProgrammingPlanSamplesJson | null | undefined, ProgrammingPlanSamplesJson | null>
     programming_sub_plans_raw.matrices: SubPlanMatrices | null
     programming_sub_plans_raw.context: ProgrammingPlanContext | null
     programming_sub_plans_raw.mono_substances: SSD2Id[] | null
@@ -108,6 +122,16 @@ overrides:
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
     # /!\ DANGER /!\
+    plans_echantillons.fk_plans_echantillons_id_plans_id: ProgrammingPlanId
+    plans_echantillons.plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[]
+    plans_echantillons.plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
+    plans_echantillons.plans_echantillons_id: Generated<PlanEchantillonId>
+    plans_echantillons.plans_echantillons_substance_kinds: SubstanceKind[]
+    sub_plans_echantillons.fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId
+    sub_plans_echantillons.sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[]
+    sub_plans_echantillons.sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
+    sub_plans_echantillons.sub_plans_echantillons_id: Generated<SubPlanEchantillonId>
+    sub_plans_echantillons.sub_plans_echantillons_substance_kinds: SubstanceKind[]
     residue_analytes.reference: SSD2Id | null
     residue_analytes.result_kind: ResultKind | null
     sacha_commemoratifs.sigle: CommemoratifSigle

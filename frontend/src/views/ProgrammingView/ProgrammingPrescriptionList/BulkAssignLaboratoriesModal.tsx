@@ -15,7 +15,7 @@ import {
 interface Props {
   programmingSubPlanIds: ProgrammingSubPlanId[];
   commonSlots: SubstanceKindLaboratory[];
-  samples: Pick<ProgrammingPlanSampleSetting, 'substanceKinds'>[];
+  echantillons: Pick<ProgrammingPlanSampleSetting, 'substanceKinds'>[];
   onSubmit: (substanceKindsLaboratories: SubstanceKindLaboratory[]) => void;
 }
 
@@ -27,7 +27,7 @@ export const bulkAssignLaboratoriesModal = createModal({
 const BulkAssignLaboratoriesModal = ({
   programmingSubPlanIds,
   commonSlots,
-  samples,
+  echantillons,
   onSubmit
 }: Props) => {
   const isOpen = useIsModalOpen(bulkAssignLaboratoriesModal);
@@ -42,7 +42,7 @@ const BulkAssignLaboratoriesModal = ({
   }, [isOpen]);
 
   const sampleLaboratories = groupSubstanceKindsLaboratoriesBySample(
-    samples,
+    echantillons,
     substanceKindsLaboratories
   );
 

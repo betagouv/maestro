@@ -1,14 +1,8 @@
 import { ProgrammingPlanDomainFixtures } from 'maestro-shared/test/programmingPlanFixtures';
 import { kysely } from '../../repositories/kysely';
-import {
-  formatProgrammingPlan,
-  type ProgrammingPlanDBChecked,
-  ProgrammingPlanLocalStatus,
-  ProgrammingPlanNationalCoordinators,
-  ProgrammingPlans
+import programmingPlanRepository, {
+  type ProgrammingPlanDBChecked
 } from '../../repositories/programmingPlanRepository';
-import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
-import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
 import {
   DAOAInProgressProgrammingPlanFixtureDB,
   DAOAValidatedProgrammingPlanFixtureDB,
@@ -40,42 +34,8 @@ export const seed = async (): Promise<void> => {
     DAOAValidatedProgrammingPlanFixtureDB,
     DAOAInProgressProgrammingPlanFixtureDB
   ];
-  await ProgrammingPlans().insert(
-    defaultProgrammingPlans.map(formatProgrammingPlan)
-  );
 
-  await Promise.all(
-    defaultProgrammingPlans.flatMap((plan) => [
-      ProgrammingPlanLocalStatus().insert({
-        ...plan.nationalStatus,
-        programmingPlanId: plan.id,
-        region: 'None',
-        department: 'None'
-      }),
-      ...plan.regionalStatus.map((regionalStatus) =>
-        ProgrammingPlanLocalStatus().insert({
-          ...regionalStatus,
-          programmingPlanId: plan.id
-        })
-      )
-    ])
-  );
-
-  await ProgrammingPlanNationalCoordinators().insert(
-    defaultProgrammingPlans.flatMap((plan) =>
-      plan.nationalCoordinators.map(({ id }) => ({
-        programmingPlanId: plan.id,
-        userId: id
-      }))
-    )
-  );
-
-  await ProgrammingSubPlansRaw().insert(
-    defaultProgrammingPlans.flatMap((plan) =>
-      plan.subPlans.map((subPlan) => ({
-        ...toProgrammingPlanSettingsRow(subPlan),
-        programmingPlanId: plan.id
-      }))
-    )
-  );
+  for (const programmingPlan of defaultProgrammingPlans) {
+    await programmingPlanRepository.insert(programmingPlan);
+  }
 };

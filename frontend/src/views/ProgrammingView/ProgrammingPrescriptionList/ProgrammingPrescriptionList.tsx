@@ -930,7 +930,7 @@ const ProgrammingPrescriptionList = ({
       groupSubstanceKindsLaboratoriesBySample(
         getPrescriptionPlan(prescription)?.subPlans.find(
           (sp) => sp.id === prescription.programmingSubPlanId
-        )?.samples ?? null,
+        )?.echantillons ?? null,
         laboratorySlotsFor(prescription)
       ).map(({ substanceKinds }) => ({ substanceKinds })),
     [getPrescriptionPlan, laboratorySlotsFor]
@@ -968,7 +968,9 @@ const ProgrammingPrescriptionList = ({
       sampleSubstanceKindsFor
     );
 
-    if (!otherSamples.every((samples) => isEqual(samples, firstSamples))) {
+    if (
+      !otherSamples.every((echantillons) => isEqual(echantillons, firstSamples))
+    ) {
       return {
         commonSlots: [],
         commonSamples: [],
@@ -1149,7 +1151,7 @@ const ProgrammingPrescriptionList = ({
             selectedPrescriptions.map((_) => _.programmingSubPlanId)
           )}
           commonSlots={bulkAssignCheck.commonSlots}
-          samples={bulkAssignCheck.commonSamples}
+          echantillons={bulkAssignCheck.commonSamples}
           onSubmit={(substanceKindsLaboratories) => {
             for (const prescription of selectedPrescriptions) {
               changeLocalPrescriptionLaboratories(

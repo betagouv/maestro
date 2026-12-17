@@ -5,6 +5,14 @@ import {
   substanceKindValidator
 } from '../Substance/SubstanceKind';
 
+const planEchantillonIdValidator = z.uuidv4().brand('planEchantillonId');
+export type PlanEchantillonId = z.infer<typeof planEchantillonIdValidator>;
+
+const subPlanEchantillonIdValidator = z.uuidv4().brand('subPlanEchantillonId');
+export type SubPlanEchantillonId = z.infer<
+  typeof subPlanEchantillonIdValidator
+>;
+
 export const ProgrammingPlanSampleCopySetting = z.object({
   required: z.boolean(),
   recipientKinds: z
@@ -15,7 +23,7 @@ export type ProgrammingPlanSampleCopySetting = z.infer<
   typeof ProgrammingPlanSampleCopySetting
 >;
 
-export const ProgrammingPlanSampleSetting = z.object({
+export const programmingPlanEchantillonSettingValidator = z.object({
   substanceKinds: z.array(substanceKindValidator),
   copies: z.tuple([
     z.object({
@@ -27,7 +35,7 @@ export const ProgrammingPlanSampleSetting = z.object({
   ])
 });
 export type ProgrammingPlanSampleSetting = z.infer<
-  typeof ProgrammingPlanSampleSetting
+  typeof programmingPlanEchantillonSettingValidator
 >;
 
 export const groupSubstanceKindsBySample = (

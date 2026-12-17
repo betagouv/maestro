@@ -1,0 +1,64 @@
+import type { Insertable, Transaction } from 'kysely';
+import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
+import type { ProgrammingPlanSampleSetting } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
+import type {
+  DB,
+  PlansEchantillons,
+  SubPlansEchantillons
+} from './kysely.types2';
+
+export const insertPlanEchantillons = async (
+  programmingPlanId: ProgrammingPlanId,
+  echantillons: ProgrammingPlanSampleSetting[],
+  trx: Transaction<DB>
+): Promise<void> => {
+  await trx
+    .deleteFrom('plans_echantillons')
+    .where('fk_plans_echantillons_id_plans_id', '=', programmingPlanId)
+    .execute();
+
+  if (echantillons.length > 0) {
+    for (const echantillon of echantillons) {
+      const echantillonDb: Insertable<PlansEchantillons> = {
+        fk_plans_echantillons_id_plans_id: programmingPlanId,
+        plans_echantillons_substance_kinds: echantillon.substanceKinds,
+        plans_echantillons_copy2_required: echantillon.copies[1].required,
+        plans_echantillons_copy2_recipient_kinds:
+          echantillon.copies[1].recipientKinds,
+        plans_echantillons_copy3_required: echantillon.copies[2].required,
+        plans_echantillons_copy3_recipient_kinds:
+          echantillon.copies[2].recipientKinds
+      };
+      await trx
+        .insertInto('plans_echantillons')
+        .values(echantillonDb)
+        .execute();
+    }
+  }
+};
+export const insertSubPlanEchantillon = async (
+  subPlanId: ProgrammingSubPlanId,
+  echantillons: ProgrammingPlanSampleSetting[],
+  trx: Transaction<DB>
+): Promise<void> => {
+  await trx
+    .deleteFrom('sub_plans_echantillons')
+    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', subPlanId)
+    .execute();
+  if ((echantillons?.length ?? 0) > 0) {
+    for (const echantillon of echantillons ?? []) {
+      const sampleDb: Insertable<SubPlansEchantillons> = {
+        fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
+        sub_plans_echantillons_substance_kinds: echantillon.substanceKinds,
+        sub_plans_echantillons_copy2_required: echantillon.copies[1].required,
+        sub_plans_echantillons_copy2_recipient_kinds:
+          echantillon.copies[1].recipientKinds,
+        sub_plans_echantillons_copy3_required: echantillon.copies[2].required,
+        sub_plans_echantillons_copy3_recipient_kinds:
+          echantillon.copies[2].recipientKinds
+      };
+      await trx.insertInto('sub_plans_echantillons').values(sampleDb).execute();
+    }
+  }
+};

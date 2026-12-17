@@ -1,3 +1,4 @@
+import type { Transaction } from 'kysely';
 import { isNil } from 'lodash-es';
 import { LaboratoryAgreementSubPlan } from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
 import { FindProgrammingSubPlanOptions } from 'maestro-shared/schema/ProgrammingPlan/FindProgrammingSubPlanOptions';
@@ -7,9 +8,11 @@ import {
   type ProgrammingSubPlanId
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { assertUnreachable } from 'maestro-shared/utils/typescript';
+import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
-import { kysely } from './kysely';
-import type { KyselyMaestro } from './kysely.type';
+import { insertSubPlanEchantillon } from './echantillonsRepository';
+import { kysely, newKysely2 } from './kysely';
+import type { DB, NewKyselyMaestro } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow
@@ -119,33 +122,35 @@ const updateSettings = async (
         'settingsCompleted' | 'subPlanNumber' | 'sachaContextSigle'
       >
   >,
-  executor: KyselyMaestro = kysely
+  trx: Transaction<DB>
 ): Promise<void> => {
   console.info('Update programming sub-plan settings', id);
 
-  await executor
-    .updateTable('programmingSubPlansRaw')
-    .set(toProgrammingPlanSettingsRow(settings))
+  await trx
+    .updateTable('programming_sub_plans_raw')
+    .set(toKysely2(toProgrammingPlanSettingsRow(settings)))
     .where('id', '=', id)
     .execute();
+
+  await insertSubPlanEchantillon(id, settings.echantillons ?? [], trx);
 };
 
 const findYearSubPlanNumbers = async (
   year: number,
-  executor: KyselyMaestro = kysely
+  executor: NewKyselyMaestro = newKysely2
 ): Promise<string[]> => {
   const rows = await executor
-    .selectFrom('programmingSubPlansRaw')
+    .selectFrom('programming_sub_plans_raw')
     .innerJoin(
-      'programmingPlans',
-      'programmingPlans.id',
-      'programmingSubPlansRaw.programmingPlanId'
+      'programming_plans',
+      'programming_plans.id',
+      'programming_sub_plans_raw.programming_plan_id'
     )
-    .select('programmingSubPlansRaw.subPlanNumber')
-    .where('programmingPlans.year', '=', year)
+    .select('programming_sub_plans_raw.sub_plan_number')
+    .where('programming_plans.year', '=', year)
     .execute();
 
-  return rows.map(({ subPlanNumber }) => subPlanNumber);
+  return rows.map(({ sub_plan_number }) => sub_plan_number);
 };
 
 const insert = async (
@@ -155,23 +160,25 @@ const insert = async (
     ...settings
   }: ProgrammingPlanSettings &
     Pick<ProgrammingSubPlan, 'programmingPlanId' | 'subPlanNumber'>,
-  executor: KyselyMaestro = kysely
+  executor: NewKyselyMaestro = newKysely2
 ): Promise<ProgrammingSubPlanId> => {
   console.info('Insert programming sub-plan', programmingPlanId, subPlanNumber);
 
   const id = crypto.randomUUID() as ProgrammingSubPlanId;
 
   await executor
-    .insertInto('programmingSubPlansRaw')
-    .values({
-      ...toProgrammingPlanSettingsRow(settings),
-      id,
-      programmingPlanId,
-      subPlanNumber,
-      settingsCompleted: false,
-      contactListId: null,
-      withSacha: false
-    })
+    .insertInto('programming_sub_plans_raw')
+    .values(
+      toKysely2({
+        ...toProgrammingPlanSettingsRow(settings),
+        id,
+        programmingPlanId,
+        subPlanNumber,
+        settingsCompleted: false,
+        contactListId: null,
+        withSacha: false
+      })
+    )
     .execute();
 
   return id;

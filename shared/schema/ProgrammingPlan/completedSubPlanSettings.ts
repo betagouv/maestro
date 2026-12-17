@@ -23,7 +23,7 @@ export const samplesCoverageIssues = (
   const issues: Issue[] = [];
 
   samples.forEach((sample, index) => {
-    const path = ['samples', index, 'substanceKinds'];
+    const path = ['echantillons', index, 'substanceKinds'];
     const outsideSubstanceKind = sample.substanceKinds.find(
       (substanceKind) => !substanceKinds.includes(substanceKind)
     );
@@ -47,12 +47,12 @@ export const samplesCoverageIssues = (
     ).length;
     if (sampleCount === 0) {
       issues.push({
-        path: ['samples'],
+        path: ['echantillons'],
         message: `L’analyte « ${label} » n’est affecté à aucun échantillon.`
       });
     } else if (sampleCount > 1) {
       issues.push({
-        path: ['samples'],
+        path: ['echantillons'],
         message: `L’analyte « ${label} » est affecté à plusieurs échantillons.`
       });
     }
@@ -119,14 +119,14 @@ export const completedSubPlanSettingIssues = (
     }
   }
 
-  const { samples, substanceKinds, samplesManaged } = settings;
+  const { echantillons, substanceKinds, echantillonsManaged } = settings;
   if (
-    samples &&
+    echantillons &&
     substanceKinds &&
-    samplesCoverageIssues(samples, substanceKinds).length > 0
+    samplesCoverageIssues(echantillons, substanceKinds).length > 0
   ) {
     issues.push({
-      settingKey: samplesManaged ? 'substanceKinds' : 'samples',
+      settingKey: echantillonsManaged ? 'substanceKinds' : 'echantillons',
       reason: 'incoherent'
     });
   }

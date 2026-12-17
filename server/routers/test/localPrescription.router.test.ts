@@ -14,7 +14,6 @@ import type {
 } from 'maestro-shared/schema/LocalPrescription/LocalPrescriptionComment';
 import { LocalPrescriptionKey } from 'maestro-shared/schema/LocalPrescription/LocalPrescriptionKey';
 import { planDistributionKind } from 'maestro-shared/schema/ProgrammingPlan/DistributionKind';
-import { defaultProgrammingPlanSample } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import type { UserRefined } from 'maestro-shared/schema/User/User';
 import { SlaughterhouseCompanyFixture1 } from 'maestro-shared/test/companyFixtures';
@@ -60,7 +59,7 @@ import { expectArrayToContainElements } from 'maestro-shared/test/utils';
 import { withISOStringDates } from 'maestro-shared/utils/date';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { kysely } from '../../repositories/kysely';
+import { kysely, newKysely2 } from '../../repositories/kysely';
 import { Laboratories } from '../../repositories/laboratoryRepository';
 import { LocalPrescriptionChanges } from '../../repositories/localPrescriptionChangeRepository';
 import { LocalPrescriptionComments } from '../../repositories/localPrescriptionCommentRepository';
@@ -74,8 +73,8 @@ import { Prescriptions } from '../../repositories/prescriptionRepository';
 import {
   formatProgrammingPlan,
   type ProgrammingPlanDBChecked,
-  ProgrammingPlanLocalStatus,
-  ProgrammingPlans
+  ProgrammingPlanLocalStatusOld,
+  ProgrammingPlansRawOld
 } from '../../repositories/programmingPlanRepository';
 import { toProgrammingPlanSettingsRow } from '../../repositories/programmingPlanSettingsRow';
 import { ProgrammingSubPlansRaw } from '../../repositories/programmingSubPlanRepository';
@@ -256,7 +255,7 @@ describe('Local prescriptions router', () => {
           .select('id')
           .where('programmingPlanId', PPVSubmittedProgrammingPlanFixture.id)
       );
-    await ProgrammingPlans()
+    await ProgrammingPlansRawOld()
       .delete()
       .where('id', 'in', [PPVSubmittedProgrammingPlanFixture.id]);
     await Samples().delete().where('id', sample.id);
@@ -854,24 +853,26 @@ describe('Local prescriptions router', () => {
           )
         ) as LocalPrescription;
       const subPlanId = validatedControlPrescription.programmingSubPlanId;
-      const { samples, samplesManaged } = await kysely
-        .selectFrom('programmingSubPlansRaw')
-        .select(['samples', 'samplesManaged'])
+      const { echantillons, echantillonsManaged } = await kysely
+        .selectFrom('programmingSubPlans')
+        .select(['echantillons', 'echantillonsManaged'])
         .where('id', '=', subPlanId)
         .executeTakeFirstOrThrow();
-      await ProgrammingSubPlansRaw()
-        .where({ id: subPlanId })
-        .update(
-          toProgrammingPlanSettingsRow({
-            samples: [
-              {
-                ...defaultProgrammingPlanSample,
-                substanceKinds: ['Mono', 'Multi']
-              }
-            ],
-            samplesManaged: true
-          })
-        );
+      await ProgrammingSubPlansRaw().where({ id: subPlanId }).update({
+        echantillonsManaged: true
+      });
+
+      await newKysely2
+        .insertInto('sub_plans_echantillons')
+        .values({
+          fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
+          sub_plans_echantillons_substance_kinds: ['Mono', 'Multi'],
+          sub_plans_echantillons_copy2_recipient_kinds: ['Sampler', 'Operator'],
+          sub_plans_echantillons_copy2_required: false,
+          sub_plans_echantillons_copy3_recipient_kinds: ['Sampler', 'Operator'],
+          sub_plans_echantillons_copy3_required: false
+        })
+        .execute();
 
       const sendLaboratories = (multiLaboratoryId: string) =>
         request(app)
@@ -891,14 +892,17 @@ describe('Local prescriptions router', () => {
           .use(tokenProvider(RegionalCoordinator));
 
       try {
-        await sendLaboratories(LaboratoryFixture.id).expect(
+        const tested = await sendLaboratories(LaboratoryFixture.id);
+        expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
           constants.HTTP_STATUS_BAD_REQUEST
         );
         await sendLaboratories(laboratory.id).expect(constants.HTTP_STATUS_OK);
       } finally {
         await ProgrammingSubPlansRaw()
           .where({ id: subPlanId })
-          .update(toProgrammingPlanSettingsRow({ samples, samplesManaged }));
+          .update(
+            toProgrammingPlanSettingsRow({ echantillons, echantillonsManaged })
+          );
       }
     });
 
@@ -1287,8 +1291,8 @@ describe('Local prescriptions router', () => {
     const insertPlanWithStatus = async (
       plan: ReturnType<typeof genProgrammingPlanDB>
     ) => {
-      await ProgrammingPlans().insert(formatProgrammingPlan(plan));
-      await ProgrammingPlanLocalStatus().insert([
+      await ProgrammingPlansRawOld().insert(formatProgrammingPlan(plan));
+      await ProgrammingPlanLocalStatusOld().insert([
         {
           ...plan.nationalStatus,
           programmingPlanId: plan.id,
@@ -1358,7 +1362,7 @@ describe('Local prescriptions router', () => {
           slaughterhousePrescription.id,
           slaughterhousePrescriptionClosed.id
         ]);
-      await ProgrammingPlans()
+      await ProgrammingPlansRawOld()
         .delete()
         .whereIn('id', [
           programmingPlanSlaughterhouse.id,
@@ -3221,14 +3225,14 @@ describe('Local prescriptions router', () => {
       );
 
       const nationalStatusRow = () =>
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region: 'None',
             department: 'None'
           })
           .first();
-      await ProgrammingPlanLocalStatus()
+      await ProgrammingPlanLocalStatusOld()
         .where({ programmingPlanId: PPVSubmittedProgrammingPlanFixture.id })
         .update({ lastModifiedAt: new Date('2020-01-01') });
 
@@ -3291,7 +3295,7 @@ describe('Local prescriptions router', () => {
         new Date().getFullYear()
       );
       await expect(
-        ProgrammingPlanLocalStatus()
+        ProgrammingPlanLocalStatusOld()
           .where({
             programmingPlanId: PPVSubmittedProgrammingPlanFixture.id,
             region,

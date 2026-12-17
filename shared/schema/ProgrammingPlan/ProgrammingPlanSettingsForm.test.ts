@@ -39,7 +39,7 @@ const completedSettings: {
     value: ['Mono'],
     message: 'Veuillez renseigner au moins un analyte.'
   },
-  samples: {
+  echantillons: {
     value: [{ ...defaultProgrammingPlanSample, substanceKinds: ['Mono'] }],
     message: 'Veuillez configurer au moins un échantillon.',
     context: { substanceKinds: ['Mono'] }
@@ -62,7 +62,7 @@ const inheritedSettings: ProgrammingPlanSettings = {
   ...emptyProgrammingPlanSettings(false),
   stages: completedSettings.stages.value,
   substanceKinds: completedSettings.substanceKinds.value,
-  samples: completedSettings.samples.value,
+  echantillons: completedSettings.echantillons.value,
   matrices: completedSettings.matrices.value,
   context: completedSettings.context.value,
   delegated: completedSettings.delegated.value
@@ -248,7 +248,7 @@ describe('ProgrammingPlanSettingsForm', () => {
         ...inheritedSettings,
         substanceKinds: ['Mono', 'Multi', 'Copper'],
         substanceKindsManaged: true,
-        samplesManaged: true,
+        echantillonsManaged: true,
         ...settings,
         fields: []
       });
@@ -256,7 +256,7 @@ describe('ProgrammingPlanSettingsForm', () => {
     test('should accept a completed level whose samples hold every analyte exactly once', () => {
       expect(
         form({
-          samples: [sample('Multi', 'Copper'), sample('Mono')],
+          echantillons: [sample('Multi', 'Copper'), sample('Mono')],
           settingsCompleted: true
         }).success
       ).toBe(true);
@@ -264,15 +264,15 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should accept a draft whose samples do not cover the analytes', () => {
       expect(
-        form({ samples: [sample()], settingsCompleted: false }).success
+        form({ echantillons: [sample()], settingsCompleted: false }).success
       ).toBe(true);
     });
 
     test('should refuse to complete a sub-plan inheriting samples that do not cover its analytes', () => {
       expect(
         form({
-          samples: [sample()],
-          samplesManaged: false,
+          echantillons: [sample()],
+          echantillonsManaged: false,
           settingsCompleted: true
         }).success
       ).toBe(false);
@@ -280,13 +280,13 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should refuse to complete a sample without analyte', () => {
       const result = form({
-        samples: [sample('Mono'), sample(), sample('Multi', 'Copper')],
+        echantillons: [sample('Mono'), sample(), sample('Multi', 'Copper')],
         settingsCompleted: true
       });
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples', 1, 'substanceKinds'],
+          path: ['echantillons', 1, 'substanceKinds'],
           message: 'Veuillez choisir au moins un analyte pour l’échantillon 2.'
         })
       ]);
@@ -294,13 +294,13 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should refuse to complete a sample with an analyte outside the level', () => {
       const result = form({
-        samples: [sample('Mono'), sample('Multi', 'Copper', 'ANALYTE102')],
+        echantillons: [sample('Mono'), sample('Multi', 'Copper', 'ANALYTE102')],
         settingsCompleted: true
       });
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples', 1, 'substanceKinds'],
+          path: ['echantillons', 1, 'substanceKinds'],
           message:
             'L’analyte « Nitrites » de l’échantillon 2 ne fait pas partie des analytes.'
         })
@@ -309,13 +309,13 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should refuse to complete a level with an analyte assigned to no sample', () => {
       const result = form({
-        samples: [sample('Mono'), sample('Copper')],
+        echantillons: [sample('Mono'), sample('Copper')],
         settingsCompleted: true
       });
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples'],
+          path: ['echantillons'],
           message:
             'L’analyte « Multi-résidus » n’est affecté à aucun échantillon.'
         })
@@ -324,13 +324,13 @@ describe('ProgrammingPlanSettingsForm', () => {
 
     test('should refuse to complete a level with an analyte assigned to several samples', () => {
       const result = form({
-        samples: [sample('Mono', 'Multi'), sample('Multi', 'Copper')],
+        echantillons: [sample('Mono', 'Multi'), sample('Multi', 'Copper')],
         settingsCompleted: true
       });
 
       expect(result.error?.issues).toStrictEqual([
         expect.objectContaining({
-          path: ['samples'],
+          path: ['echantillons'],
           message:
             'L’analyte « Multi-résidus » est affecté à plusieurs échantillons.'
         })
