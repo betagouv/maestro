@@ -326,7 +326,7 @@ export interface Prescriptions {
 }
 
 export interface ProgrammingPlanDomains {
-  id: Generated<string>;
+  id: Generated<ProgrammingPlanDomainId>;
   label: string;
   year: number;
 }

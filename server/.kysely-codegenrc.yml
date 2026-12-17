@@ -44,6 +44,7 @@ overrides:
     matrix_kind.code: MatrixKind
     notices.type: "'root' | 'dashboard'"
     prescriptions.programming_sub_plan_id: ProgrammingSubPlanId
+    programming_plan_domains.id: Generated<ProgrammingPlanDomainId>
     programming_plan_local_status.department: Generated<Department | "None">
     programming_plan_local_status.region: Generated<Region | "None">
     programming_plan_local_status.status: ProgrammingPlanStatus
