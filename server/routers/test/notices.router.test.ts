@@ -104,8 +104,13 @@ describe('Notices router', () => {
         .use(tokenProvider(AdminFixture))
         .expect(constants.HTTP_STATUS_CREATED);
 
-      await expect(noticesRepository.findByType('root')).resolves
-        .toMatchInlineSnapshot;
+      await expect(noticesRepository.findByType('root')).resolves.toMatchObject(
+        {
+          type: 'root',
+          title: 'title',
+          description: 'description'
+        }
+      );
     });
   });
 });

@@ -135,7 +135,7 @@ export const generateRoutes = <
           if (toValidate === null) {
             toValidate = toValidateQuery;
           } else {
-            toValidate = toValidate.merge(toValidateQuery);
+            toValidate = toValidateQuery.extend(toValidate.shape);
           }
         }
         if ('params' in r && r.params !== undefined) {
@@ -143,7 +143,7 @@ export const generateRoutes = <
           if (toValidate === null) {
             toValidate = toValidateQuery;
           } else {
-            toValidate = toValidate.merge(toValidateQuery);
+            toValidate = toValidateQuery.extend(toValidate.shape);
           }
         }
 

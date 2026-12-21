@@ -1,4 +1,5 @@
 import type { Transaction } from 'kysely';
+import { omit } from 'lodash-es';
 import type { ProgrammingPlanDomainId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanDomain';
 import {
   type ProgrammingPlanId,
@@ -127,7 +128,7 @@ const duplicateSubPlanEchantillon = async (
       .insertInto('sub_plans_echantillons')
       .values(
         echantillons.map((echantillon) => ({
-          ...echantillon,
+          ...omit(echantillon, 'sub_plans_echantillons_id'),
           fk_sub_plans_echantillons_id_sub_plans_id: copiedSubPlanId
         }))
       )
@@ -151,7 +152,7 @@ const duplicatePlanEchantillon = async (
       .insertInto('plans_echantillons')
       .values(
         echantillons.map((echantillon) => ({
-          ...echantillon,
+          ...omit(echantillon, 'plans_echantillons_id'),
           fk_plans_echantillons_id_plans_id: copiedPlanId
         }))
       )

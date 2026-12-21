@@ -2,7 +2,6 @@
 // instead of having to call the next(err) function.
 
 import path from 'node:path';
-import * as Sentry from '@sentry/node';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Application } from 'express';
@@ -139,10 +138,6 @@ export function createServer(): Server {
     throw new RouteNotFoundError(req.method, req.originalUrl);
   });
 
-  // The error handler must be before any other error middleware and after all controllers.
-  if (config.sentry.enabled && config.sentry.dsn) {
-    Sentry.setupExpressErrorHandler(app);
-  }
   app.use(errorHandler());
 
   const start = () =>
