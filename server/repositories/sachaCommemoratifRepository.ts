@@ -3,8 +3,9 @@ import type {
   SachaCommemoratif,
   SachaCommemoratifRecord
 } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
-import { executeTransaction, kysely } from './kysely';
-import type { KyselyMaestro } from './kysely.type';
+import { toKysely2 } from '../utils/kysely.utils';
+import { kysely, newKysely2 } from './kysely';
+import type { NewKyselyMaestro } from './kysely.types2';
 
 type ImportedCommemoratif = Omit<SachaCommemoratif, 'values'> & {
   values: SachaCommemoratif['values'][number][];
@@ -39,27 +40,27 @@ const findAll = async (): Promise<SachaCommemoratifRecord> => {
 };
 
 const findAllSigles = async (
-  trx: KyselyMaestro = kysely
+  trx: NewKyselyMaestro = newKysely2
 ): Promise<CommemoratifSigle[]> =>
-  (await trx.selectFrom('sachaCommemoratifs').select('sigle').execute()).map(
+  (await trx.selectFrom('sacha_commemoratifs').select('sigle').execute()).map(
     ({ sigle }) => sigle
   );
 
 const upsertAll = async (
   commemoratifs: ImportedCommemoratif[],
-  trx: KyselyMaestro = kysely
+  trx: NewKyselyMaestro = newKysely2
 ): Promise<void> => {
-  const execute = async (db: KyselyMaestro) => {
+  const execute = async (db: NewKyselyMaestro) => {
     for (const commemoratif of commemoratifs) {
       const { values, ...commemoratifData } = commemoratif;
 
       await db
-        .insertInto('sachaCommemoratifs')
-        .values({ ...commemoratifData, deprecated: false })
+        .insertInto('sacha_commemoratifs')
+        .values(toKysely2({ ...commemoratifData, deprecated: false }))
         .onConflict((oc) =>
           oc.column('sigle').doUpdateSet({
             libelle: commemoratifData.libelle,
-            typeDonnee: commemoratifData.typeDonnee,
+            type_donnee: commemoratifData.typeDonnee,
             unite: commemoratifData.unite,
             deprecated: false
           })
@@ -68,16 +69,18 @@ const upsertAll = async (
 
       for (const value of values) {
         await db
-          .insertInto('sachaCommemoratifValues')
-          .values({
-            ...value,
-            commemoratifSigle: commemoratif.sigle,
-            deprecated: false
-          })
+          .insertInto('sacha_commemoratif_values')
+          .values(
+            toKysely2({
+              ...value,
+              commemoratifSigle: commemoratif.sigle,
+              deprecated: false
+            })
+          )
           .onConflict((oc) =>
             oc.column('sigle').doUpdateSet({
               libelle: value.libelle,
-              commemoratifSigle: commemoratif.sigle,
+              commemoratif_sigle: commemoratif.sigle,
               deprecated: false
             })
           )
@@ -86,8 +89,8 @@ const upsertAll = async (
     }
   };
 
-  if (trx === kysely) {
-    await executeTransaction(execute);
+  if (trx === newKysely2) {
+    await trx.transaction().execute(execute);
   } else {
     await execute(trx);
   }
@@ -95,21 +98,21 @@ const upsertAll = async (
 
 const deprecateMissing = async (
   commemoratifs: ImportedCommemoratif[],
-  trx: KyselyMaestro = kysely
+  trx: NewKyselyMaestro = newKysely2
 ): Promise<void> => {
   const sigles = commemoratifs.map(({ sigle }) => sigle);
 
   await trx
-    .updateTable('sachaCommemoratifs')
+    .updateTable('sacha_commemoratifs')
     .set({ deprecated: true })
     .where('sigle', 'not in', sigles)
     .execute();
 
   for (const { sigle, values } of commemoratifs) {
     await trx
-      .updateTable('sachaCommemoratifValues')
+      .updateTable('sacha_commemoratif_values')
       .set({ deprecated: true })
-      .where('commemoratifSigle', '=', sigle)
+      .where('commemoratif_sigle', '=', sigle)
       .$if(values.length > 0, (qb) =>
         qb.where(
           'sigle',

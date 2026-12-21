@@ -80,7 +80,7 @@ import {
   Documents,
   documentRepository
 } from '../../repositories/documentRepository';
-import { kysely, newKysely2 } from '../../repositories/kysely';
+import { newKysely2 } from '../../repositories/kysely';
 import { LocalPrescriptionChanges } from '../../repositories/localPrescriptionChangeRepository';
 import { PrescriptionChanges } from '../../repositories/prescriptionChangeRepository';
 import prescriptionRepository, {
@@ -2396,8 +2396,8 @@ describe('ProgrammingPlan router', () => {
     };
 
     beforeAll(async () => {
-      await kysely
-        .insertInto('sachaContexts')
+      await newKysely2
+        .insertInto('sacha_contexts')
         .values(
           ['PR17_2026_RPDA_PVOL', 'PR17_2027_RPDA_PVOL'].map((sigle) => ({
             sigle: sigle as SachaContextSigle,
@@ -2716,21 +2716,26 @@ describe('ProgrammingPlan router', () => {
     };
 
     const localPrescriptionsOf = (programmingSubPlanId: ProgrammingSubPlanId) =>
-      kysely
+      newKysely2
         .selectFrom('prescriptions')
         .innerJoin(
-          'localPrescriptions',
-          'localPrescriptions.prescriptionId',
+          'local_prescriptions',
+          'local_prescriptions.prescription_id',
           'prescriptions.id'
         )
         .select([
-          'prescriptions.sampleCount as prescriptionSampleCount',
-          'localPrescriptions.region',
-          'localPrescriptions.department',
-          'localPrescriptions.companySiret',
-          'localPrescriptions.sampleCount'
+          'prescriptions.sample_count as prescription_sample_count',
+          'local_prescriptions.region',
+          'local_prescriptions.department',
+          'local_prescriptions.company_siret',
+          'local_prescriptions.sample_count'
         ])
-        .where('prescriptions.programmingSubPlanId', '=', programmingSubPlanId)
+        .where(
+          'prescriptions.programming_sub_plan_id',
+          '=',
+          programmingSubPlanId
+        )
+        .orderBy('region', 'asc')
         .execute();
 
     let inProgressPlan: ProgrammingPlanDBChecked;
@@ -2799,21 +2804,21 @@ describe('ProgrammingPlan router', () => {
       });
 
       await expect(
-        kysely
-          .selectFrom('programmingSubPlansRaw')
+        newKysely2
+          .selectFrom('programming_sub_plans_raw')
           .select([
             'stages',
-            'stagesManaged',
-            'substanceKinds',
-            'substanceKindsManaged'
+            'stages_managed',
+            'substance_kinds',
+            'substance_kinds_managed'
           ])
           .where('id', '=', res.body.id)
           .executeTakeFirst()
       ).resolves.toEqual({
         stages: null,
-        stagesManaged: false,
-        substanceKinds: null,
-        substanceKindsManaged: true
+        stages_managed: false,
+        substance_kinds: null,
+        substance_kinds_managed: true
       });
     });
 
@@ -2829,11 +2834,11 @@ describe('ProgrammingPlan router', () => {
       expect(localPrescriptions).toEqual(
         expect.arrayContaining(
           RegionList.map((region) => ({
-            prescriptionSampleCount: 0,
+            prescription_sample_count: 0,
             region,
             department: 'None',
-            companySiret: 'None',
-            sampleCount: 0
+            company_siret: 'None',
+            sample_count: 0
           }))
         )
       );
@@ -2849,11 +2854,11 @@ describe('ProgrammingPlan router', () => {
 
       const departmentRows = RegionList.flatMap((region) =>
         Regions[region].departments.map((department) => ({
-          prescriptionSampleCount: 0,
+          prescription_sample_count: 0,
           region,
           department,
-          companySiret: 'None',
-          sampleCount: 0
+          company_siret: 'None',
+          sample_count: 0
         }))
       );
       const localPrescriptions = await localPrescriptionsOf(res.body.id);
@@ -2877,15 +2882,15 @@ describe('ProgrammingPlan router', () => {
       deletablePlan = genDeletableProgrammingPlanDB();
       await programmingPlanRepository.insert(deletablePlan);
       await prescriptionRepository.insertEmpty(deletablePlan.subPlans[0]);
-      await kysely
-        .insertInto('laboratoryAgreements')
+      await newKysely2
+        .insertInto('laboratory_agreements')
         .values({
-          programmingSubPlanId: deletablePlan.subPlans[0].id,
-          laboratoryId: LaboratoryFixture.id,
-          substanceKind: 'Mono',
-          referenceLaboratory: false,
-          detectionAnalysis: true,
-          confirmationAnalysis: false
+          programming_sub_plan_id: deletablePlan.subPlans[0].id,
+          laboratory_id: LaboratoryFixture.id,
+          substance_kind: 'Mono',
+          reference_laboratory: false,
+          detection_analysis: true,
+          confirmation_analysis: false
         })
         .execute();
     });
@@ -2945,17 +2950,17 @@ describe('ProgrammingPlan router', () => {
         programmingSubPlanRepository.findUnique(deletablePlan.subPlans[0].id)
       ).resolves.toBeUndefined();
       await expect(
-        kysely
-          .selectFrom('laboratoryAgreements')
+        newKysely2
+          .selectFrom('laboratory_agreements')
           .selectAll()
-          .where('programmingSubPlanId', '=', deletablePlan.subPlans[0].id)
+          .where('programming_sub_plan_id', '=', deletablePlan.subPlans[0].id)
           .execute()
       ).resolves.toEqual([]);
       await expect(
-        kysely
+        newKysely2
           .selectFrom('prescriptions')
           .selectAll()
-          .where('programmingSubPlanId', '=', deletablePlan.subPlans[0].id)
+          .where('programming_sub_plan_id', '=', deletablePlan.subPlans[0].id)
           .execute()
       ).resolves.toEqual([]);
     });
@@ -3034,10 +3039,10 @@ describe('ProgrammingPlan router', () => {
         subPlans: [{ id: deletablePlan.subPlans[1].id }]
       });
       await expect(
-        kysely
+        newKysely2
           .selectFrom('prescriptions')
           .selectAll()
-          .where('programmingSubPlanId', '=', deletablePlan.subPlans[0].id)
+          .where('programming_sub_plan_id', '=', deletablePlan.subPlans[0].id)
           .execute()
       ).resolves.toEqual([]);
     });

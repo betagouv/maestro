@@ -4,19 +4,19 @@ import { sachaConfRepository } from './sachaConfRepository';
 describe('sachaConfRepository', () => {
   test('get and update version', async () => {
     const conf = await sachaConfRepository.get();
-    expect(conf.versionReferenceStandardisees).toBe('v0');
-    expect(conf.versionReferencePrescripteur).toBe('v0');
+    expect(conf.version_reference_standardisees).toBe('v0');
+    expect(conf.version_reference_prescripteur).toBe('v0');
 
-    await sachaConfRepository.update({ versionReferenceStandardisees: 'v2' });
+    await sachaConfRepository.update({ version_reference_standardisees: 'v2' });
 
     let updatedConf = await sachaConfRepository.get();
-    expect(updatedConf.versionReferenceStandardisees).toBe('v2');
-    expect(updatedConf.versionReferencePrescripteur).toBe('v0');
+    expect(updatedConf.version_reference_standardisees).toBe('v2');
+    expect(updatedConf.version_reference_prescripteur).toBe('v0');
 
-    await sachaConfRepository.update({ versionReferencePrescripteur: 'v2' });
+    await sachaConfRepository.update({ version_reference_prescripteur: 'v2' });
 
     updatedConf = await sachaConfRepository.get();
-    expect(updatedConf.versionReferenceStandardisees).toBe('v2');
-    expect(updatedConf.versionReferencePrescripteur).toBe('v2');
+    expect(updatedConf.version_reference_standardisees).toBe('v2');
+    expect(updatedConf.version_reference_prescripteur).toBe('v2');
   });
 });
