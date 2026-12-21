@@ -31,7 +31,7 @@ import type { DB } from '../repositories/kysely.types2';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
 import { specificDataFieldConfigRepository } from '../repositories/specificDataFieldConfigRepository';
-import { toKysely2 } from '../utils/kysely.utils';
+import { toKysely2, toKysely2String } from '../utils/kysely.utils';
 
 type PlanFieldRow = {
   id: ProgrammingPlanFieldId;
