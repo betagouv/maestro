@@ -276,13 +276,6 @@ export interface SachaResidueMappings {
 /**
  * @deprecated use types2.ts
  */
-export interface SachaConf {
-  versionReferenceStandardisees: string;
-  versionReferencePrescripteur: string;
-}
-/**
- * @deprecated use types2.ts
- */
 export interface SachaCommemoratifs {
   sigle: CommemoratifSigle;
   libelle: string;
@@ -296,14 +289,6 @@ export interface SachaCommemoratifs {
 export interface SachaCommemoratifValues {
   sigle: CommemoratifValueSigle;
   commemoratifSigle: CommemoratifSigle;
-  libelle: string;
-  deprecated: Generated<boolean>;
-}
-/**
- * @deprecated use types2.ts
- */
-export interface SachaContexts {
-  sigle: SachaContextSigle;
   libelle: string;
   deprecated: Generated<boolean>;
 }
@@ -376,14 +361,6 @@ export interface LaboratoryAgreementChecks {
   substanceKind: SubstanceKind;
   checkedAt: Generated<Timestamp>;
   checkedBy: string;
-}
-/**
- * @deprecated use types2.ts
- */
-export interface Notices {
-  type: 'root' | 'dashboard';
-  title: string | null;
-  description: string | null;
 }
 /**
  * @deprecated use types2.ts
@@ -799,7 +776,6 @@ export interface DB {
   matrices: Matrices;
   matrixKinds: MatrixKinds;
   matrixKindMatrices: MatrixKindMatrices;
-  notices: Notices;
   prescriptions: Prescriptions;
   programmingPlanDomains: ProgrammingPlanDomains;
   programmingSubPlans: ProgrammingSubPlans;
@@ -809,10 +785,8 @@ export interface DB {
   localPrescriptions: LocalPrescriptions;
   residueAnalytes: ResidueAnalytes;
   sachaResidueMappings: SachaResidueMappings;
-  sachaConf: SachaConf;
   sachaCommemoratifs: SachaCommemoratifs;
   sachaCommemoratifValues: SachaCommemoratifValues;
-  sachaContexts: SachaContexts;
   sachaContextCommemoratifs: SachaContextCommemoratifs;
   sachaSender: SachaSender;
   sampleDocuments: SampleDocuments;

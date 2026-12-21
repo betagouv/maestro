@@ -5,7 +5,7 @@ import {
   SachaCommemoratifTypeDonnee
 } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
 import z from 'zod';
-import { executeTransaction } from '../../repositories/kysely';
+import { newKysely2 } from '../../repositories/kysely';
 import { sachaCommemoratifRepository } from '../../repositories/sachaCommemoratifRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
 import { statusValidator } from './sachaValidator';
@@ -94,9 +94,9 @@ export const updateSachaCommemoratifs = async (
     );
   }
 
-  await executeTransaction(async (trx) => {
+  await newKysely2.transaction().execute(async (trx) => {
     await sachaConfRepository.update(
-      { versionReferenceStandardisees: nomFichier },
+      { version_reference_standardisees: nomFichier },
       trx
     );
     await sachaCommemoratifRepository.upsertAll(commemoratifs, trx);

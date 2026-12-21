@@ -4,7 +4,7 @@ import {
   DepartmentList
 } from 'maestro-shared/referential/Department';
 import { z } from 'zod';
-import { kysely } from '../../../repositories/kysely';
+import { newKysely2 } from '../../../repositories/kysely';
 
 const geojsonValidator = z.object({
   features: z.array(
@@ -20,16 +20,16 @@ const geojsonValidator = z.object({
 export const insertDepartments = async (geojson: unknown) => {
   const result = geojsonValidator.parse(geojson);
 
-  await kysely.deleteFrom('departments').execute();
+  await newKysely2.deleteFrom('departments').execute();
   for (const feature of result.features.filter((f) =>
     DepartmentList.includes(f.properties.code as Department)
   )) {
     const postgisGeometry = await sql<{
       result: unknown;
     }>`select ST_MakeValid(ST_MULTI(ST_SetSRID(ST_GeomFromGeoJSON('${sql.raw(JSON.stringify(feature.geometry))}'), 4326))) as result`.execute(
-      kysely
+      newKysely2
     );
-    await kysely
+    await newKysely2
       .insertInto('departments')
       .values([
         {

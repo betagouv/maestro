@@ -1,3 +1,4 @@
+import type { Selectable } from 'kysely';
 import { uniq } from 'lodash-es';
 import type { LaboratoryWithSacha } from 'maestro-shared/schema/Laboratory/Laboratory';
 import type { MatrixReferential } from 'maestro-shared/schema/Matrix/MatrixReferential';
@@ -17,7 +18,7 @@ import type { SampleItem } from 'maestro-shared/schema/Sample/SampleItem';
 import type { SachaFieldConfig } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import type { SpecificData } from 'maestro-shared/schema/SpecificData/SpecificData';
 import { isDefined } from 'maestro-shared/utils/utils';
-import type { SachaConf } from '../../repositories/kysely.type';
+import type { SachaConf } from '../../repositories/kysely.types2';
 import { matrixRepository } from '../../repositories/matrixRepository';
 import { sachaCommemoratifRepository } from '../../repositories/sachaCommemoratifRepository';
 import { sachaConfRepository } from '../../repositories/sachaConfRepository';
@@ -99,7 +100,7 @@ export const generateXMLDAI = (
   sachaFieldConfigs: SachaFieldConfig[],
   sachaCommemoratifRecord: SachaCommemoratifRecord,
   sachaContext: SachaContext | undefined,
-  sachaConf: SachaConf,
+  sachaConf: Selectable<Omit<SachaConf, 'singleton'>>,
   laboratory: LaboratoryWithSacha,
   withSacha = true
 ): Promise<XmlFile> => {

@@ -27,3 +27,27 @@ export const toKysely2 = <T extends Record<string, any>>(
     {} as Record<string, any>
   ) as unknown as CamelToSnakeObject<T>;
 };
+type SnakeToCamelCase<S extends string> = S extends `${infer T}_${infer U}`
+  ? `${T}${Capitalize<SnakeToCamelCase<U>>}`
+  : S;
+
+type SnakeToCamelObject<M extends Record<string, any>> = {
+  [K in keyof M as SnakeToCamelCase<K & string>]: M[K];
+};
+
+const snakeToCamel = <T extends string>(value: T): SnakeToCamelCase<T> =>
+  value.replace(/_[a-z]/g, (match) =>
+    match.slice(1).toUpperCase()
+  ) as SnakeToCamelCase<T>;
+
+export const fromKysely2ToLegacyKysely = <T extends Record<string, any>>(
+  any: T
+): SnakeToCamelObject<T> => {
+  return Object.entries(any).reduce(
+    (acc, [key, value]) => {
+      acc[snakeToCamel(key)] = value;
+      return acc;
+    },
+    {} as Record<string, any>
+  ) as unknown as SnakeToCamelObject<T>;
+};
