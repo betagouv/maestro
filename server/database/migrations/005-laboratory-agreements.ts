@@ -1,0 +1,141 @@
+import type { Kysely } from 'kysely';
+import { sql } from 'kysely';
+
+export async function up(db: Kysely<any>): Promise<void> {
+  await sql`CREATE TYPE sub_plans_echantillons_laboratory_type as ENUM('REFERENCE', 'CONFIRMATION', 'DETECTION')`.execute(
+    db
+  );
+  await sql`
+    CREATE TABLE sub_plans_echantillons_laboratory(
+      fk_sub_plans_echantillons_laboratory__laboratory_id uuid NOT NULL REFERENCES laboratories(id) ON DELETE CASCADE,
+      fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id uuid NOT NULL REFERENCES sub_plans_echantillons(sub_plans_echantillons_id) ON DELETE CASCADE,
+      sub_plans_echantillons_laboratory_type sub_plans_echantillons_laboratory_type[] NOT NULL DEFAULT '{}'::sub_plans_echantillons_laboratory_type[],
+      PRIMARY KEY (fk_sub_plans_echantillons_laboratory__laboratory_id, fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id)
+    )
+`.execute(db);
+  await sql`ALTER TABLE sub_plans_echantillons 
+  ADD COLUMN fk_sub_plans_echantillons__users_checked_by uuid REFERENCES users(id),
+  ADD COLUMN sub_plans_echantillons_checked_at TIMESTAMP
+  `.execute(db);
+
+  await sql`ALTER TABLE sub_plans_echantillons 
+  RENAME COLUMN fk_sub_plans_echantillons_id_sub_plans_id TO fk_sub_plans_echantillons__sub_plans_id
+  `.execute(db);
+
+  const laboratoryAgreements: {
+    laboratory_id: string;
+    substance_kind: string;
+    reference_laboratory: boolean;
+    detection_analysis: boolean;
+    confirmation_analysis: boolean;
+    programming_sub_plan_id: string;
+  }[] = await db
+    .selectFrom('laboratory_agreements')
+    .select([
+      'laboratory_id',
+      'substance_kind',
+      'reference_laboratory',
+      'detection_analysis',
+      'confirmation_analysis',
+      'programming_sub_plan_id'
+    ])
+    .execute();
+
+  const sub_plans_echantillons: {
+    sub_plans_echantillons_id: string;
+    fk_sub_plans_echantillons__sub_plans_id: string;
+    sub_plans_echantillons_substance_kinds: string[];
+  }[] = await db
+    .selectFrom('sub_plans_echantillons')
+    .select([
+      'sub_plans_echantillons_id',
+      'fk_sub_plans_echantillons__sub_plans_id',
+      'sub_plans_echantillons_substance_kinds'
+    ])
+    .execute();
+
+  const laboratory_agreement_checks: {
+    substance_kind: string;
+    checked_at: string;
+    checked_by: string;
+    programming_sub_plan_id: string;
+  }[] = await db
+    .selectFrom('laboratory_agreement_checks')
+    .select([
+      'substance_kind',
+      'checked_at',
+      'checked_by',
+      'programming_sub_plan_id'
+    ])
+    .execute();
+
+  for (const sub_plans_echantillon of sub_plans_echantillons) {
+    const agreements = laboratoryAgreements.filter(
+      ({ programming_sub_plan_id, substance_kind }) =>
+        programming_sub_plan_id ===
+          sub_plans_echantillon.fk_sub_plans_echantillons__sub_plans_id &&
+        sub_plans_echantillon.sub_plans_echantillons_substance_kinds.includes(
+          substance_kind
+        )
+    );
+
+    const agreementsByLaboratoryId = agreements.reduce(
+      (acc, agreement) => {
+        // biome-ignore lint/suspicious/noAssignInExpressions: nullish coalesce and assign
+        (acc[agreement.laboratory_id] ??= []).push(agreement);
+
+        return acc;
+      },
+      {} as { [key: string]: typeof laboratoryAgreements }
+    );
+
+    for (const agreementsByLabo of Object.values(agreementsByLaboratoryId)) {
+      const laboratoryTypes: ('REFERENCE' | 'CONFIRMATION' | 'DETECTION')[] =
+        [];
+      if (agreementsByLabo[0].reference_laboratory) {
+        laboratoryTypes.push('REFERENCE');
+      }
+      if (agreementsByLabo[0].detection_analysis) {
+        laboratoryTypes.push('DETECTION');
+      }
+      if (agreementsByLabo[0].confirmation_analysis) {
+        laboratoryTypes.push('CONFIRMATION');
+      }
+      await db
+        .insertInto('sub_plans_echantillons_laboratory')
+        .values({
+          fk_sub_plans_echantillons_laboratory__laboratory_id:
+            agreementsByLabo[0].laboratory_id,
+          fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id:
+            sub_plans_echantillon.sub_plans_echantillons_id,
+          sub_plans_echantillons_laboratory_type: laboratoryTypes
+        })
+        .execute();
+    }
+    const check = laboratory_agreement_checks.find(
+      ({ programming_sub_plan_id, substance_kind }) =>
+        programming_sub_plan_id ===
+          sub_plans_echantillon.fk_sub_plans_echantillons__sub_plans_id &&
+        sub_plans_echantillon.sub_plans_echantillons_substance_kinds.includes(
+          substance_kind
+        )
+    );
+
+    if (check) {
+      await db
+        .updateTable('sub_plans_echantillons')
+        .set({
+          fk_sub_plans_echantillons__users_checked_by: check.checked_by,
+          sub_plans_echantillons_checked_at: check.checked_at
+        })
+        .where(
+          'sub_plans_echantillons_id',
+          '=',
+          sub_plans_echantillon.sub_plans_echantillons_id
+        )
+        .execute();
+    }
+  }
+  await sql`DROP TABLE laboratory_agreements`.execute(db);
+  await sql`DROP TABLE laboratory_agreement_checks`.execute(db);
+}
