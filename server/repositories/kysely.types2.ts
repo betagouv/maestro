@@ -89,6 +89,14 @@ export type SachaResidueId = z.infer<typeof sachaResidueIdValidator>;
 
 import type { ColumnType } from 'kysely';
 
+export type ArrayType<T> =
+  ArrayTypeImpl<T> extends (infer U)[] ? U[] : ArrayTypeImpl<T>;
+
+export type ArrayTypeImpl<T> =
+  T extends ColumnType<infer S, infer I, infer U>
+    ? ColumnType<S[], I[], U[]>
+    : T[];
+
 export type Generated<T> =
   T extends ColumnType<infer S, infer I, infer U>
     ? ColumnType<S, I | undefined, U>
@@ -110,6 +118,11 @@ export type Point = {
   x: number;
   y: number;
 };
+
+export type SubPlansEchantillonsLaboratoryType =
+  | 'CONFIRMATION'
+  | 'DETECTION'
+  | 'REFERENCE';
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
@@ -269,26 +282,10 @@ export interface Laboratories {
   short_name: LaboratoryShortName;
 }
 
-export interface LaboratoryAgreementChecks {
-  checked_at: Generated<Timestamp>;
-  checked_by: string;
-  programming_sub_plan_id: ProgrammingSubPlanId;
-  substance_kind: SubstanceKind;
-}
-
 export interface LaboratoryAgreementDiffusions {
   diffused_at: Timestamp;
   diffused_by: string | null;
   year: number;
-}
-
-export interface LaboratoryAgreements {
-  confirmation_analysis: Generated<boolean>;
-  detection_analysis: Generated<boolean>;
-  laboratory_id: string;
-  programming_sub_plan_id: string;
-  reference_laboratory: Generated<boolean>;
-  substance_kind: SubstanceKind;
 }
 
 export interface LaboratoryResidueMappings {
@@ -384,7 +381,7 @@ export interface Notifications {
 }
 
 export interface PlansEchantillons {
-  fk_plans_echantillons_id_plans_id: ProgrammingPlanId;
+  fk_plans_echantillons__plans_id: ProgrammingPlanId;
   plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
   plans_echantillons_copy2_required: Generated<boolean>;
   plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
@@ -803,13 +800,23 @@ export interface SpecificDataFields {
 }
 
 export interface SubPlansEchantillons {
-  fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId;
+  fk_sub_plans_echantillons__sub_plans_id: ProgrammingSubPlanId;
+  fk_sub_plans_echantillons__users_checked_by: string | null;
+  sub_plans_echantillons_checked_at: Timestamp | null;
   sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
   sub_plans_echantillons_copy2_required: Generated<boolean>;
   sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
   sub_plans_echantillons_copy3_required: Generated<boolean>;
   sub_plans_echantillons_id: Generated<SubPlanEchantillonId>;
   sub_plans_echantillons_substance_kinds: SubstanceKind[];
+}
+
+export interface SubPlansEchantillonsLaboratory {
+  fk_sub_plans_echantillons_laboratory__laboratory_id: string;
+  fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: SubPlanEchantillonId;
+  sub_plans_echantillons_laboratory_type: Generated<
+    ArrayType<SubPlansEchantillonsLaboratoryType>
+  >;
 }
 
 export interface UserCompanies {
@@ -847,9 +854,7 @@ export interface DB {
   document_programming_plans: DocumentProgrammingPlans;
   documents: Documents;
   laboratories: Laboratories;
-  laboratory_agreement_checks: LaboratoryAgreementChecks;
   laboratory_agreement_diffusions: LaboratoryAgreementDiffusions;
-  laboratory_agreements: LaboratoryAgreements;
   laboratory_residue_mappings: LaboratoryResidueMappings;
   local_prescription_changes: LocalPrescriptionChanges;
   local_prescription_comments: LocalPrescriptionComments;
@@ -893,6 +898,7 @@ export interface DB {
   specific_data_field_options: SpecificDataFieldOptions;
   specific_data_fields: SpecificDataFields;
   sub_plans_echantillons: SubPlansEchantillons;
+  sub_plans_echantillons_laboratory: SubPlansEchantillonsLaboratory;
   user_companies: UserCompanies;
   users: Users;
 }

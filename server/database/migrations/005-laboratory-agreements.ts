@@ -21,6 +21,9 @@ export async function up(db: Kysely<any>): Promise<void> {
   await sql`ALTER TABLE sub_plans_echantillons 
   RENAME COLUMN fk_sub_plans_echantillons_id_sub_plans_id TO fk_sub_plans_echantillons__sub_plans_id
   `.execute(db);
+  await sql`ALTER TABLE plans_echantillons 
+  RENAME COLUMN fk_plans_echantillons_id_plans_id TO fk_plans_echantillons__plans_id
+  `.execute(db);
 
   const laboratoryAgreements: {
     laboratory_id: string;

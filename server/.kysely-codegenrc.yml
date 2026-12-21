@@ -33,9 +33,6 @@ overrides:
     documents.kind: DocumentKind
     laboratories.short_name: LaboratoryShortName
     laboratories.sacha_communication_method: SachaCommunicationMethod | null
-    laboratory_agreement_checks.programming_sub_plan_id: ProgrammingSubPlanId
-    laboratory_agreement_checks.substance_kind: SubstanceKind
-    laboratory_agreements.substance_kind: SubstanceKind
     laboratory_residue_mappings.ssd2_id: SSD2Id | null
     matrices.code: Matrix
     matrices.sacha_sigle: MatrixSigleSacha | null
@@ -122,16 +119,17 @@ overrides:
     # /!\ DANGER /!\
     # TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
     # /!\ DANGER /!\
-    plans_echantillons.fk_plans_echantillons_id_plans_id: ProgrammingPlanId
+    plans_echantillons.fk_plans_echantillons__plans_id: ProgrammingPlanId
     plans_echantillons.plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[]
     plans_echantillons.plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
     plans_echantillons.plans_echantillons_id: Generated<PlanEchantillonId>
     plans_echantillons.plans_echantillons_substance_kinds: SubstanceKind[]
-    sub_plans_echantillons.fk_sub_plans_echantillons_id_sub_plans_id: ProgrammingSubPlanId
+    sub_plans_echantillons.fk_sub_plans_echantillons__sub_plans_id: ProgrammingSubPlanId
     sub_plans_echantillons.sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[]
     sub_plans_echantillons.sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
     sub_plans_echantillons.sub_plans_echantillons_id: Generated<SubPlanEchantillonId>
     sub_plans_echantillons.sub_plans_echantillons_substance_kinds: SubstanceKind[]
+    sub_plans_echantillons_laboratory.fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: SubPlanEchantillonId
     residue_analytes.reference: SSD2Id | null
     residue_analytes.result_kind: ResultKind | null
     sacha_commemoratifs.sigle: CommemoratifSigle
