@@ -41,6 +41,8 @@ jobs:
         run: npm run knip
       - name: build
         run: npm run build --workspaces
+      - name: Vérifie les suggestions Typescript
+        run: npm run check-typescript-diagnostics
       - name: Shared tests
         run: npm -w shared test
   server_test:

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import z from 'zod';
 import { FileInput } from './FileInput';
 
 describe('FileInput', () => {
@@ -26,7 +27,9 @@ describe('FileInput', () => {
   ])('vérifie le validator échoue', (object, errors) => {
     const parsed = FileInput().safeParse(object);
     expect(parsed.success).toBeFalsy();
-    expect(parsed.error?.format()._errors).toEqual(errors);
+    if (parsed.error) {
+      expect(z.treeifyError(parsed.error).errors).toEqual(errors);
+    }
   });
 
   test('vérifie que le validator fonctionne', () => {
