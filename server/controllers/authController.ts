@@ -32,7 +32,7 @@ export const authUnprotectedRouter = {
     }
   },
   '/auth': {
-    post: async ({ body: authRedirectUrl, cookies }, _, { cookie }) => {
+    post: async ({ body: authRedirectUrl, cookies }, _, _trx, { cookie }) => {
       const authService = await getAuthService;
 
       console.info('authenticate', authRedirectUrl);
@@ -99,6 +99,7 @@ export const authProtectedRouter = {
     post: async (
       { body: { newRole }, user: authUser },
       _p,
+      _trx,
       { clearCookie, cookie }
     ) => {
       clearCookie(COOKIE_MAESTRO_USER_ROLE);
@@ -124,7 +125,7 @@ export const authProtectedRouter = {
     }
   },
   '/auth/logout': {
-    post: async ({ auth }, _p, { clearCookie }) => {
+    post: async ({ auth }, _p, _trx, { clearCookie }) => {
       const { idToken, userId, loggedSecret } = auth;
       const authService = await getAuthService;
 

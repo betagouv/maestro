@@ -10,7 +10,7 @@ import config from '../utils/config';
 
 export const mascaradeRouter = {
   '/mascarade': {
-    post: async (req, _param, { clearCookie, cookie }) => {
+    post: async (req, _param, _trx, { clearCookie, cookie }) => {
       clearCookie(COOKIE_MAESTRO_MASCARADE);
       clearCookie(COOKIE_MAESTRO_USER_ROLE);
 
@@ -31,7 +31,7 @@ export const mascaradeRouter = {
     }
   },
   '/mascarade/:userId': {
-    post: async (_req, { userId }, { cookie }) => {
+    post: async (_req, { userId }, _trx, { cookie }) => {
       const mascaradeUser = await userRepository.findUnique(userId);
       if (mascaradeUser !== undefined) {
         cookie(COOKIE_MAESTRO_MASCARADE, userId, {

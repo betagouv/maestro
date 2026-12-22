@@ -7,7 +7,7 @@ import type {
 
 export const noticesUnprotectedRouter = {
   '/notices/:type': {
-    get: async (_request, { type }, _response, trx) => {
+    get: async (_request, { type }, trx) => {
       const notice = await noticesRepository.findByType(type, await trx());
       return { response: notice, status: HttpStatus.OK };
     }
@@ -16,7 +16,7 @@ export const noticesUnprotectedRouter = {
 
 export const noticesProtectedRouter = {
   '/notices/:type': {
-    put: async ({ body: noticeToUpdate }, { type }, _response, trx) => {
+    put: async ({ body: noticeToUpdate }, { type }, trx) => {
       await noticesRepository.update({ ...noticeToUpdate, type }, await trx());
 
       return {

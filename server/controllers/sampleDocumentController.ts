@@ -85,6 +85,7 @@ export const sampleDocumentsRouter = {
     get: async (
       { user, userRole },
       { sampleId, documentId },
+      _trx,
       { setHeader }
     ) => {
       console.info('Redirect to download sample document', documentId);

@@ -73,8 +73,8 @@ type MaestroRouteMethod<
       }
     : Record<never, never>),
   params: RouteParams<key>,
-  responseMethods: ResponseMethods,
-  getTrx: GetTrx
+  getTrx: GetTrx,
+  responseMethods: ResponseMethods
 ) => Promise<MaestroHandlerResult<key, method>>;
 
 export type ProtectedSubRouter = {
@@ -214,8 +214,8 @@ export const generateRoutes = <
                 cookies: request.cookies
               },
               validatedRequest.params,
-              responseMethods,
-              getTrx
+              getTrx,
+              responseMethods
             );
             if ('status' in handlerResult && !('response' in handlerResult)) {
               return { status: handlerResult.status, response: undefined };

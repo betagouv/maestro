@@ -174,7 +174,7 @@ export const documentsRouter = {
     }
   },
   '/documents/resources/:documentId/download': {
-    get: async ({ user, userRole }, { documentId }, { setHeader }) => {
+    get: async ({ user, userRole }, { documentId }, _trx, { setHeader }) => {
       console.info('Redirect to download resource document', documentId);
 
       const document = await getAndCheckResourceDocument(

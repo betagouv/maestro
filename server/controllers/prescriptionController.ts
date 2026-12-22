@@ -393,6 +393,7 @@ export const prescriptionsRouter = {
     get: async (
       { user, userRole, query: queryFindOptions },
       _params,
+      _trx,
       response
     ) => {
       const exportedPlanIds = uniq(
