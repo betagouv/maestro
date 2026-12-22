@@ -1,12 +1,7 @@
 import { type Insertable, sql, type Transaction } from 'kysely';
 import type { FindLaboratoryAgreementsOptions } from 'maestro-shared/schema/Laboratory/FindLaboratoryAgreementsOptions';
-import type {
-  LaboratoryAgreement,
-  LaboratoryAgreementUpdate
-} from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
+import type { LaboratoryAgreement } from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
 import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
-import { knexInstance as db } from './db';
-import { kysely } from './kysely';
 import type { DB, SubPlansEchantillonsLaboratory } from './kysely.types2';
 
 const findMany = async (

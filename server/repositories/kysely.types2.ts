@@ -120,9 +120,7 @@ export type Point = {
 };
 
 export type SubPlansEchantillonsLaboratoryType =
-  | 'CONFIRMATION'
-  | 'DETECTION'
-  | 'REFERENCE';
+  'CONFIRMATION' | 'DETECTION' | 'REFERENCE';
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
