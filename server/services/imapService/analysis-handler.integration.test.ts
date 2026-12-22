@@ -1,13 +1,17 @@
-import { Sample13Fixture } from 'maestro-shared/test/sampleFixtures';
+import {
+  genSampleItem,
+  Sample13Fixture
+} from 'maestro-shared/test/sampleFixtures';
 import { Sampler2Fixture } from 'maestro-shared/test/userFixtures';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { kysely } from '../../repositories/kysely';
+import sampleItemRepository from '../../repositories/sampleItemRepository';
 import { s3Service } from '../s3Service';
 import {
   type AnalysisWithResidueWithSSD2Id,
   analysisHandler
 } from './analysis-handler';
-import { ExtractLabError } from './extractError';
+import { ExtractError, ExtractLabError } from './extractError';
 
 let spyDeleteDocument = vi.spyOn(s3Service, 'deleteDocument');
 let spyUploadDocument = vi.spyOn(s3Service, 'uploadDocument');
@@ -402,8 +406,47 @@ test(`emet une erreur si l'exemplaire n'existe pas`, async () => {
   } as const satisfies AnalysisWithResidueWithSSD2Id;
 
   await expect(
-    async () => await analysisHandler(analysisToSave, new Date(9999999))
-  ).rejects.toThrowErrorMatchingInlineSnapshot(
-    `[error: insert or update on table "analysis" violates foreign key constraint "analysis_sample_id_item_number_copy_number_foreign"]`
+    analysisHandler(analysisToSave, new Date(9999999))
+  ).rejects.toThrowError(
+    new ExtractError(
+      `L'exemplaire A-2 n'existe pas pour le prélèvement ${Sample13Fixture.reference}`
+    )
   );
+  expect(spyUploadDocument).not.toHaveBeenCalled();
+});
+
+test("N'écrase pas l'analyse d'un autre exemplaire du même prélèvement", async () => {
+  await sampleItemRepository.updateMany(Sample13Fixture.id, [
+    genSampleItem({ sampleId: Sample13Fixture.id, copyNumber: 1 }),
+    genSampleItem({ sampleId: Sample13Fixture.id, copyNumber: 2 })
+  ]);
+
+  const firstCopy = await analysisHandler(
+    analysisWithoutResidue,
+    new Date(9999999)
+  );
+  spyUploadDocument.mockResolvedValue({
+    documentId: crypto.randomUUID(),
+    valid: true
+  });
+  const secondCopy = await analysisHandler(
+    { ...analysisWithoutResidue, copyNumber: 2 },
+    new Date(9999999)
+  );
+
+  const analyses = await kysely
+    .selectFrom('analysis')
+    .select(['id', 'copyNumber'])
+    .where('sampleId', '=', Sample13Fixture.id)
+    .orderBy('copyNumber')
+    .execute();
+
+  expect(analyses).toEqual([
+    { id: firstCopy.analysisId, copyNumber: 1 },
+    { id: secondCopy.analysisId, copyNumber: 2 }
+  ]);
+
+  await sampleItemRepository.updateMany(Sample13Fixture.id, [
+    genSampleItem({ sampleId: Sample13Fixture.id, copyNumber: 1 })
+  ]);
 });
