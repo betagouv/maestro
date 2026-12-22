@@ -11,6 +11,7 @@ import {
 } from 'maestro-shared/test/userFixtures';
 import request from 'supertest';
 import { describe, expect, test } from 'vitest';
+import { newKysely2 } from '../../repositories/kysely';
 import { noticesRepository } from '../../repositories/noticesRepository';
 import { createServer } from '../../server';
 import { tokenProvider } from '../../test/testUtils';
@@ -104,13 +105,15 @@ describe('Notices router', () => {
         .use(tokenProvider(AdminFixture))
         .expect(constants.HTTP_STATUS_CREATED);
 
-      await expect(noticesRepository.findByType('root')).resolves.toMatchObject(
-        {
+      newKysely2.transaction().execute(async (trx) => {
+        await expect(
+          noticesRepository.findByType('root', trx)
+        ).resolves.toMatchObject({
           type: 'root',
           title: 'title',
           description: 'description'
-        }
-      );
+        });
+      });
     });
   });
 });

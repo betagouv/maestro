@@ -1,8 +1,8 @@
+import type { Transaction } from 'kysely';
 import type { Notice } from 'maestro-shared/schema/Notice/Notice';
-import { newKysely2 } from './kysely';
-import type { Notices } from './kysely.types2';
+import type { DB, Notices } from './kysely.types2';
 
-const update = async (notice: Notices, trx = newKysely2): Promise<void> => {
+const update = async (notice: Notices, trx: Transaction<DB>): Promise<void> => {
   await trx
     .updateTable('notices')
     .set(notice)
@@ -12,7 +12,7 @@ const update = async (notice: Notices, trx = newKysely2): Promise<void> => {
 
 const findByType = async (
   type: Notices['type'],
-  trx = newKysely2
+  trx: Transaction<DB>
 ): Promise<Notice> => {
   return await trx
     .selectFrom('notices')
