@@ -53,9 +53,7 @@ import './ProgrammingView.scss';
 import type { ProgrammingPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 
 type ProgrammingViewTab =
-  | 'ProgrammationTab'
-  | 'CommentsTab'
-  | 'PlanTrackingTab';
+  'ProgrammationTab' | 'CommentsTab' | 'PlanTrackingTab';
 
 const ProgrammingView = () => {
   useDocumentTitle('Programmation');
