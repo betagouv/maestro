@@ -76,7 +76,12 @@ export const analysisHandler = async (
       'additionalSamplerUser.id',
       'samples.additionalSampledBy'
     )
-    .leftJoin('analysis', 'samples.id', 'analysis.sampleId')
+    .leftJoin('analysis', (join) =>
+      join
+        .onRef('analysis.sampleId', '=', 'samples.id')
+        .on('analysis.itemNumber', '=', analyse.itemNumber)
+        .on('analysis.copyNumber', '=', analyse.copyNumber)
+    )
     .innerJoin(
       'programmingSubPlans',
       'programmingSubPlans.id',
@@ -101,6 +106,19 @@ export const analysisHandler = async (
           `Impossible de trouver le prélèvement avec la référence ${analyse.sampleReference}`
         )
     );
+
+  const sampleItem = await sampleItemRepository.findUnique(
+    sampleId,
+    analyse.itemNumber,
+    analyse.copyNumber
+  );
+
+  if (!sampleItem) {
+    const itemLetter = String.fromCharCode(64 + analyse.itemNumber);
+    throw new ExtractError(
+      `L'exemplaire ${itemLetter}-${analyse.copyNumber} n'existe pas pour le prélèvement ${analyse.sampleReference}`
+    );
+  }
 
   const sampleStage = await findSpecificDataValue(sampleId, 'stage');
 
