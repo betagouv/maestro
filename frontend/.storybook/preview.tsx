@@ -2,7 +2,7 @@ import '@codegouvfr/react-dsfr/main.css';
 import MuiDsfrThemeProvider from '@codegouvfr/react-dsfr/mui';
 import { startReactDsfr } from '@codegouvfr/react-dsfr/spa';
 import { configureStore } from '@reduxjs/toolkit';
-import type { Preview } from '@storybook/react-vite';
+import { definePreview } from '@storybook/react-vite';
 import { useMemo } from 'react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, Link, RouterProvider } from 'react-router';
@@ -44,7 +44,8 @@ const StoryRouter = ({
   return <RouterProvider router={router} />;
 };
 
-const preview: Preview = {
+export default definePreview({
+  addons: [],
   parameters: {
     controls: {
       matchers: {
@@ -70,6 +71,4 @@ const preview: Preview = {
       </MuiDsfrThemeProvider>
     );
   }
-};
-
-export default preview;
+});

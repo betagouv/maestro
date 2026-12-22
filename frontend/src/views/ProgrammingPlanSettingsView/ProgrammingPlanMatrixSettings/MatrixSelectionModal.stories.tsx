@@ -1,5 +1,4 @@
 import { createModal } from '@codegouvfr/react-dsfr/Modal';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type {
   Matrix,
   MatrixKind
@@ -7,6 +6,7 @@ import type {
 import { MatrixReferentialFixture } from 'maestro-shared/test/matrixFixtures';
 import { AppHierarchicalSelectionModal } from 'src/components/_app/AppHierarchicalSelection/AppHierarchicalSelectionModal';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { matrixHierarchy, subMatrices } from './matrixSelection';
 
 const storyModal = createModal({
@@ -14,7 +14,7 @@ const storyModal = createModal({
   isOpenedByDefault: false
 });
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/MatrixSelectionModal',
   component: AppHierarchicalSelectionModal<MatrixKind, Matrix>,
   args: {
@@ -32,10 +32,7 @@ const meta = {
     ],
     onSave: fn()
   }
-} satisfies Meta<typeof AppHierarchicalSelectionModal<MatrixKind, Matrix>>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const openModal = async (canvasElement: HTMLElement) => {
   storyModal.open();
@@ -48,7 +45,7 @@ const openModal = async (canvasElement: HTMLElement) => {
   return modal;
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const modal = await openModal(canvasElement);
 
@@ -59,9 +56,9 @@ export const Default: Story = {
       modal.getByRole('button', { name: /Mirabelles/ })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const CheckMatrixKind: Story = {
+export const CheckMatrixKind = meta.story({
   args: {
     selection: []
   },
@@ -101,9 +98,9 @@ export const CheckMatrixKind: Story = {
       }
     ]);
   }
-};
+});
 
-export const SearchAndSelectMatrix: Story = {
+export const SearchAndSelectMatrix = meta.story({
   args: {
     selection: [{ parent: 'A00QT' as MatrixKind, children: [] }]
   },
@@ -136,9 +133,9 @@ export const SearchAndSelectMatrix: Story = {
       { parent: 'A01GP' as MatrixKind, children: ['A01GS'] as Matrix[] }
     ]);
   }
-};
+});
 
-export const UnselectAll: Story = {
+export const UnselectAll = meta.story({
   play: async ({ canvasElement, args }) => {
     const modal = await openModal(canvasElement);
 
@@ -154,4 +151,4 @@ export const UnselectAll: Story = {
 
     await expect(args.onSave).toHaveBeenCalledWith([]);
   }
-};
+});

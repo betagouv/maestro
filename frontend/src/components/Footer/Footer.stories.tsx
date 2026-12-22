@@ -1,11 +1,11 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { MuiDsfrThemeProvider } from '../../App';
 import Header from '../Header/Header';
 import Footer from './Footer';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Footer',
   component: Footer,
   args: { onSelect: fn() },
@@ -22,12 +22,9 @@ const meta = {
       </MuiDsfrThemeProvider>
     )
   ]
-} satisfies Meta<typeof Footer>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -37,4 +34,4 @@ export const Default: Story = {
       within(footerContainer).getByTitle('Accueil')
     ).toBeInTheDocument();
   }
-};
+});

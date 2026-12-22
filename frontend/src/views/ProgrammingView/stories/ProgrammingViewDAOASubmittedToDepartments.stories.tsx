@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList, Regions } from 'maestro-shared/referential/Region';
 import {
   CompanyFixture,
@@ -26,16 +25,14 @@ import {
   SamplerDaoaFixture
 } from 'maestro-shared/test/userFixtures';
 import { expect, userEvent, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import ProgrammingView from '../ProgrammingView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanView/DAOA/3 - SubmittedToDepartments',
   component: ProgrammingView
-} satisfies Meta<typeof ProgrammingView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = {
   ...DAOAInProgressProgrammingPlanFixture,
@@ -69,7 +66,7 @@ const companies = [
 
 const laboratories = [genLaboratory(), genLaboratory(), genLaboratory()];
 
-export const NationalCoordinatorView: Story = {
+export const NationalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -103,9 +100,9 @@ export const NationalCoordinatorView: Story = {
       canvas.queryByTestId('update-laboratory-button')
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const RegionalCoordinatorView: Story = {
+export const RegionalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -144,9 +141,9 @@ export const RegionalCoordinatorView: Story = {
       )
     ).toHaveLength(0);
   }
-};
+});
 
-export const DepartmentalCoordinatorView: Story = {
+export const DepartmentalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -184,9 +181,9 @@ export const DepartmentalCoordinatorView: Story = {
     await expect(buttonAttribuer).toBeInTheDocument();
     await expect(buttonAttribuer).not.toBeDisabled();
   }
-};
+});
 
-export const SamplerView: Story = {
+export const SamplerView = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -216,4 +213,4 @@ export const SamplerView: Story = {
       })
     ).toBeInTheDocument();
   }
-};
+});

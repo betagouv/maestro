@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { QuantityUnitList } from 'maestro-shared/referential/QuantityUnit';
 import type { MatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import { defaultProgrammingPlanSample } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
@@ -16,10 +15,11 @@ import {
 import { genAuthUser, Sampler1Fixture } from 'maestro-shared/test/userFixtures';
 import { toMaestroDate } from 'maestro-shared/utils/date';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import preview from '../../../../../.storybook/preview';
 import { getMockApi } from '../../../../services/mockApiClient';
 import ItemsStep from './ItemsStep';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/ItemsStep',
   component: ItemsStep,
   decorators: (Story) => (
@@ -27,10 +27,7 @@ const meta = {
       <Story />
     </div>
   )
-} satisfies Meta<typeof ItemsStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = genProgrammingPlan();
 const prescription1 = genPrescription({
@@ -52,7 +49,7 @@ const partialSample = {
   items: [genSampleItem()]
 };
 
-export const OneItem: Story = {
+export const OneItem = meta.story({
   args: {
     partialSample
   },
@@ -85,9 +82,9 @@ export const OneItem: Story = {
     await expect(canvas.getAllByTestId('previous-button')).toHaveLength(2);
     await expect(canvas.getByTestId('submit-button')).toBeInTheDocument();
   }
-};
+});
 
-export const AddItem: Story = {
+export const AddItem = meta.story({
   args: {
     partialSample
   },
@@ -118,9 +115,9 @@ export const AddItem: Story = {
       1
     );
   }
-};
+});
 
-export const RemoveItem: Story = {
+export const RemoveItem = meta.story({
   args: {
     partialSample
   },
@@ -145,9 +142,9 @@ export const RemoveItem: Story = {
       canvas.queryByTestId('item-quantity-input-1')
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const AddThirdItem: Story = {
+export const AddThirdItem = meta.story({
   args: {
     partialSample
   },
@@ -179,7 +176,7 @@ export const AddThirdItem: Story = {
       canvas.queryByTestId('add-item-button')
     ).not.toBeInTheDocument();
   }
-};
+});
 
 const [laboratoryCopy, , optionalCopy] = defaultProgrammingPlanSample.copies;
 const configuredProgrammingPlan = genProgrammingPlan({
@@ -200,7 +197,7 @@ const configuredProgrammingPlan = genProgrammingPlan({
   ]
 });
 
-export const ConfiguredCopies: Story = {
+export const ConfiguredCopies = meta.story({
   args: {
     partialSample: {
       ...partialSample,
@@ -247,9 +244,9 @@ export const ConfiguredCopies: Story = {
       canvas.getByTestId('remove-item-button-2')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const SubmittingErrors: Story = {
+export const SubmittingErrors = meta.story({
   args: {
     partialSample: {
       ...partialSample,
@@ -291,12 +288,12 @@ export const SubmittingErrors: Story = {
       )
     ).toBeInTheDocument();
   }
-};
+});
 
 const mockCreateOrUpdateSample = fn().mockResolvedValue({});
 const sampleContextData = genSampleContextData({});
 
-export const SubmittingSuccess: Story = {
+export const SubmittingSuccess = meta.story({
   args: {
     partialSample: {
       ...partialSample,
@@ -354,4 +351,4 @@ export const SubmittingSuccess: Story = {
       })
     );
   }
-};
+});

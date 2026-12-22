@@ -1,20 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import z from 'zod';
+import preview from '../../../../.storybook/preview';
 import { useForm } from '../../../hooks/useForm';
 import AppMultipleInput from './AppMultipleInput';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/MultipleInput',
   component: AppMultipleInput
-} satisfies Meta<typeof AppMultipleInput>;
+});
+type Args = ComponentProps<typeof AppMultipleInput>;
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
-  args: {} as unknown as Story['args'],
+export const Default = meta.story({
+  args: {} as Args,
   decorators: [
     (Story) => {
       const [values, setValues] = useState<string[]>([
@@ -24,7 +22,7 @@ export const Default: Story = {
       const form = useForm(z.object({ emails: z.array(z.email()) }), {
         emails: values
       });
-      const args: Story['args'] = {
+      const args: Args = {
         label: 'Emails',
         hintText: 'Une adresse par champ',
         values,
@@ -70,17 +68,17 @@ export const Default: Story = {
       canvas.queryByRole('button', { name: 'Supprimer la valeur 1' })
     ).toBeNull();
   }
-};
+});
 
-export const Empty: Story = {
-  args: {} as unknown as Story['args'],
+export const Empty = meta.story({
+  args: {} as Args,
   decorators: [
     (Story) => {
       const [values, setValues] = useState<string[]>([]);
       const form = useForm(z.object({ items: z.array(z.string()) }), {
         items: values
       });
-      const args: Story['args'] = {
+      const args: Args = {
         label: 'Items',
         values,
         onChange: setValues,
@@ -103,17 +101,17 @@ export const Empty: Story = {
     await userEvent.type(input, 'alpha');
     await expect(input).toHaveValue('alpha');
   }
-};
+});
 
-export const Required: Story = {
-  args: {} as unknown as Story['args'],
+export const Required = meta.story({
+  args: {} as Args,
   decorators: [
     (Story) => {
       const [values, setValues] = useState<string[]>([]);
       const form = useForm(z.object({ tags: z.array(z.string().min(1)) }), {
         tags: values
       });
-      const args: Story['args'] = {
+      const args: Args = {
         label: 'Tags',
         values,
         onChange: setValues,
@@ -140,4 +138,4 @@ export const Required: Story = {
     await userEvent.type(input, 'alpha');
     await expect(input).toHaveValue('alpha');
   }
-};
+});

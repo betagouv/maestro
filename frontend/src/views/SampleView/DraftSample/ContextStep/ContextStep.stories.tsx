@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import { SlaughterhouseCompanyFixture1 } from 'maestro-shared/test/companyFixtures';
 import {
@@ -17,10 +16,11 @@ import {
   SamplerDaoaFixture
 } from 'maestro-shared/test/userFixtures';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../../.storybook/preview';
 import { getMockApi } from '../../../../services/mockApiClient';
 import ContextStep from './ContextStep';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/ContextStep',
   component: ContextStep,
   decorators: (Story) => (
@@ -28,10 +28,7 @@ const meta = {
       <Story />
     </div>
   )
-} satisfies Meta<typeof ContextStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const controlProgrammingPlan = genProgrammingPlan();
 const programmingPlan = {
@@ -46,7 +43,7 @@ const programmingPlan = {
   ]
 };
 
-export const EmptyForm: Story = {
+export const EmptyForm = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(Sampler1Fixture) }
@@ -75,9 +72,9 @@ export const EmptyForm: Story = {
     await expect(canvas.getByTestId('cancel-button')).toBeInTheDocument();
     await expect(canvas.getByTestId('submit-button')).toBeInTheDocument();
   }
-};
+});
 
-export const SubmittingErrors: Story = {
+export const SubmittingErrors = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(Sampler1Fixture) }
@@ -115,7 +112,7 @@ export const SubmittingErrors: Story = {
       canvas.getByText("Veuillez renseigner l'entité")
     ).toBeInTheDocument();
   }
-};
+});
 
 const mockCreateOrUpdateSample = fn().mockResolvedValue({});
 const sampleContextData = genSampleContextData({
@@ -124,7 +121,7 @@ const sampleContextData = genSampleContextData({
   programmingSubPlanId: programmingPlan.subPlans[0].id
 });
 
-export const SubmittingSuccess: Story = {
+export const SubmittingSuccess = meta.story({
   args: {
     partialSample: {
       ...sampleContextData,
@@ -159,7 +156,7 @@ export const SubmittingSuccess: Story = {
       })
     );
   }
-};
+});
 
 const mixedPlanId = programmingPlanIdValidator.parse(crypto.randomUUID());
 const slaughterhouseSubPlan = genProgrammingSubPlan({
@@ -187,7 +184,7 @@ const farmingPrescription = genPrescription({
   programmingSubPlanId: farmingSubPlan.id
 });
 
-export const MixedPlanCompanyFollowsSubPlan: Story = {
+export const MixedPlanCompanyFollowsSubPlan = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(mixedPlanSampler) }
@@ -248,4 +245,4 @@ export const MixedPlanCompanyFollowsSubPlan: Story = {
       ).toContain(SlaughterhouseCompanyFixture1.siret)
     );
   }
-};
+});

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type {
   Matrix,
   MatrixKind
@@ -6,9 +5,10 @@ import type {
 import type { SubPlanMatrices } from 'maestro-shared/schema/ProgrammingPlan/SubPlanMatrices';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { ProgrammingPlanMatrixSettings } from './ProgrammingPlanMatrixSettings';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/ProgrammingPlanMatrixSettings',
   component: ProgrammingPlanMatrixSettings,
   args: {
@@ -34,14 +34,11 @@ const meta = {
       />
     );
   }
-} satisfies Meta<typeof ProgrammingPlanMatrixSettings>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Empty = meta.story();
 
-export const Empty: Story = {};
-
-export const MatrixKindOnly: Story = {
+export const MatrixKindOnly = meta.story({
   args: {
     matrices: {
       operator: 'Or',
@@ -55,9 +52,9 @@ export const MatrixKindOnly: Story = {
       canvas.queryByRole('radio', { name: 'Toutes (et)' })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const MatrixKindWithMatrices: Story = {
+export const MatrixKindWithMatrices = meta.story({
   args: {
     matrices: {
       operator: 'Or',
@@ -69,9 +66,9 @@ export const MatrixKindWithMatrices: Story = {
       ]
     }
   }
-};
+});
 
-export const SeveralMatrixKinds: Story = {
+export const SeveralMatrixKinds = meta.story({
   args: {
     matrices: {
       operator: 'Or',
@@ -107,9 +104,9 @@ export const SeveralMatrixKinds: Story = {
       canvas.getByRole('radio', { name: 'Toutes (et)' })
     ).toBeChecked();
   }
-};
+});
 
-export const RemoveMatrixKindBackToOr: Story = {
+export const RemoveMatrixKindBackToOr = meta.story({
   args: {
     matrices: {
       operator: 'And',
@@ -134,9 +131,9 @@ export const RemoveMatrixKindBackToOr: Story = {
       canvas.queryByRole('radio', { name: 'Toutes (et)' })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const RemoveLastMatrixKind: Story = {
+export const RemoveLastMatrixKind = meta.story({
   args: {
     matrices: {
       operator: 'Or',
@@ -155,9 +152,9 @@ export const RemoveLastMatrixKind: Story = {
       canvas.getByRole('button', { name: 'Ajouter catégorie(s) de matrice' })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     required: false,
@@ -198,9 +195,9 @@ export const Disabled: Story = {
       canvas.getByRole('radio', { name: 'Une parmi (ou)' })
     ).toBeDisabled();
   }
-};
+});
 
-export const DisabledWithoutMatrices: Story = {
+export const DisabledWithoutMatrices = meta.story({
   args: { disabled: true, required: false },
   play: async ({ canvasElement }) => {
     await expect(
@@ -209,9 +206,9 @@ export const DisabledWithoutMatrices: Story = {
       })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: {
     errorMessage: 'Veuillez renseigner au moins une catégorie de matrice.'
   },
@@ -222,9 +219,9 @@ export const WithError: Story = {
       )
     ).toBeVisible();
   }
-};
+});
 
-export const SelectMatrixInModal: Story = {
+export const SelectMatrixInModal = meta.story({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const modalElement = canvasElement.ownerDocument.getElementById(
@@ -280,4 +277,4 @@ export const SelectMatrixInModal: Story = {
       canvas.getByRole('button', { name: 'Modifier les matrices' })
     ).toBeInTheDocument();
   }
-};
+});

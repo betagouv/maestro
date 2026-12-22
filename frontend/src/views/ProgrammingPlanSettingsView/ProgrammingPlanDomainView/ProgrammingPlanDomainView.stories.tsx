@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks';
 import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
@@ -11,6 +10,7 @@ import {
 import { genAuthUser } from 'maestro-shared/test/userFixtures';
 import { Route, Routes } from 'react-router';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import { ProgrammingPlanDomainView } from './ProgrammingPlanDomainView';
 
@@ -38,7 +38,7 @@ const deleteProgrammingPlanDomain = fn();
 const updateProgrammingPlanDomain = fn();
 const createProgrammingPlan = fn(async () => ({ id: PPVPlanId }));
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/ProgrammingPlanDomainView',
   component: ProgrammingPlanDomainView,
   parameters: {
@@ -96,12 +96,9 @@ const meta = {
       </Routes>
     )
   ]
-} satisfies Meta<typeof ProgrammingPlanDomainView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof ProgrammingPlanDomainView>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -160,9 +157,9 @@ export const Default: Story = {
       canvas.getByTitle('Revenir à tous les domaines')
     ).toHaveAttribute('href', '/parametrage-des-plans?year=2026');
   }
-};
+});
 
-export const DeleteDomain: Story = {
+export const DeleteDomain = meta.story({
   parameters: {
     apiClient: getMockApi({
       useFindProgrammingPlanDomainsQuery: { data: [chemical2026] },
@@ -216,9 +213,9 @@ export const DeleteDomain: Story = {
       })
     );
   }
-};
+});
 
-export const RenameDomain: Story = {
+export const RenameDomain = meta.story({
   parameters: {
     apiClient: getMockApi({
       useFindProgrammingPlanDomainsQuery: { data: [chemical2026] },
@@ -258,10 +255,10 @@ export const RenameDomain: Story = {
       })
     );
   }
-};
+});
 
-export const RenameDomainWithEnterKey: Story = {
-  parameters: RenameDomain.parameters,
+export const RenameDomainWithEnterKey = meta.story({
+  parameters: RenameDomain.input.parameters,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -288,9 +285,9 @@ export const RenameDomainWithEnterKey: Story = {
       })
     );
   }
-};
+});
 
-export const CreatePlan: Story = {
+export const CreatePlan = meta.story({
   parameters: {
     apiClient: getMockApi({
       useFindProgrammingPlanDomainsQuery: { data: [chemical2026] },
@@ -336,4 +333,4 @@ export const CreatePlan: Story = {
       })
     );
   }
-};
+});

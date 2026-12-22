@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../.storybook/preview';
 import { DashboardNotice } from './DashboardNotice';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/DashboardView/DashboardNotice',
   component: DashboardNotice
-} satisfies Meta<typeof DashboardNotice>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     description: `Merci pour vos retours`,
     className: ''
   }
-};
+});
 
-export const Markdown: Story = {
+export const Markdown = meta.story({
   args: {
     description: `Un mot en **gras**, un autre en *italique* et un [lien](https://example.net).
 
@@ -31,4 +28,4 @@ Les étapes :
 Du HTML brut reste du texte : <script>alert(1)</script>`,
     className: ''
   }
-};
+});
