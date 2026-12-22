@@ -8,8 +8,6 @@ import {
 } from '../schema/Laboratory/Laboratory';
 import {
   LaboratoryAgreement,
-  LaboratoryAgreementCheckUpdate,
-  LaboratoryAgreementRowKey,
   LaboratoryAgreementSubPlan,
   LaboratoryAgreementUpdate
 } from '../schema/Laboratory/LaboratoryAgreement';
@@ -18,6 +16,7 @@ import {
   LaboratoryResidueMapping,
   LaboratoryResidueMappingToUpdate
 } from '../schema/Laboratory/LaboratoryResidueMapping';
+import { subPlanEchantillonIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type { SubRoutes } from './routes';
 
 export const laboratoriesRoutes = {
@@ -29,16 +28,13 @@ export const laboratoriesRoutes = {
       permissions: ['readLaboratoryAgreements', 'manageLaboratoryAgreements']
     }
   },
-  '/laboratories/agreements/checks': {
-    params: undefined,
-    get: {
-      query: FindLaboratoryAgreementsOptions,
-      response: z.array(LaboratoryAgreementRowKey),
-      permissions: ['manageLaboratoryAgreements']
+  '/laboratories/agreements/:sub_plan_echantillon_id/check': {
+    params: {
+      sub_plan_echantillon_id: subPlanEchantillonIdValidator
     },
     put: {
-      body: LaboratoryAgreementCheckUpdate,
-      response: z.array(LaboratoryAgreementRowKey),
+      body: z.void(),
+      response: z.void(),
       permissions: ['manageLaboratoryAgreements']
     }
   },

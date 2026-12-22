@@ -1,0 +1,124 @@
+import { type Insertable, sql, type Transaction } from 'kysely';
+import type { FindLaboratoryAgreementsOptions } from 'maestro-shared/schema/Laboratory/FindLaboratoryAgreementsOptions';
+import {
+  LaboratoryAgreement,
+  type LaboratoryAgreementUpdate
+} from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
+import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import { knexInstance as db } from './db';
+import { kysely } from './kysely';
+import type { DB, SubPlansEchantillonsLaboratory } from './kysely.types2';
+
+const findMany = async (
+  opts?: FindLaboratoryAgreementsOptions
+): Promise<LaboratoryAgreement[]> => {
+  console.info('Find all laboratory agreements');
+
+  let query = kysely
+    .selectFrom('laboratoryAgreements')
+    .innerJoin(
+      'laboratories',
+      'laboratories.id',
+      'laboratoryAgreements.laboratoryId'
+    )
+    .innerJoin(
+      'programmingSubPlans',
+      'programmingSubPlans.id',
+      'laboratoryAgreements.programmingSubPlanId'
+    )
+    .innerJoin(
+      'programmingPlans',
+      'programmingPlans.id',
+      'programmingSubPlans.programmingPlanId'
+    )
+    .select([
+      'laboratoryAgreements.laboratoryId',
+      'laboratoryAgreements.programmingSubPlanId',
+      'laboratoryAgreements.substanceKind',
+      'laboratoryAgreements.referenceLaboratory',
+      'laboratoryAgreements.detectionAnalysis',
+      'laboratoryAgreements.confirmationAnalysis'
+    ])
+    .orderBy('laboratories.name', 'asc');
+
+  if (opts?.year) {
+    query = query.where('programmingPlans.year', '=', opts.year);
+  }
+
+  if (opts?.programmingSubPlanIds?.length) {
+    query = query.where(
+      'laboratoryAgreements.programmingSubPlanId',
+      'in',
+      opts.programmingSubPlanIds
+    );
+  }
+
+  if (opts?.substanceKinds?.length) {
+    query = query.where(
+      'laboratoryAgreements.substanceKind',
+      'in',
+      opts.substanceKinds
+    );
+  }
+
+  if (opts?.laboratoryIds?.length) {
+    query = query.where(
+      'laboratoryAgreements.laboratoryId',
+      'in',
+      opts.laboratoryIds
+    );
+  }
+
+  const matrixKinds = opts?.matrixKinds;
+  if (matrixKinds?.length) {
+    query = query.where(
+      (eb) => sql<boolean>`exists (
+        select 1 from jsonb_array_elements(${eb.ref('programmingSubPlans.matrices')}->'items') item
+        where item->>'matrixKind' in (${sql.join(matrixKinds)})
+      )`
+    );
+  }
+
+  if (opts?.withoutLab) {
+    return [];
+  }
+
+  const rows = await query.execute();
+  return rows.map((row) => LaboratoryAgreement.parse(row));
+};
+
+const upsert = async (
+  subPlanEchantillonId: SubPlanEchantillonId,
+  values: Insertable<
+    Omit<
+      SubPlansEchantillonsLaboratory,
+      'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id'
+    >
+  >[],
+  trx: Transaction<DB>
+): Promise<void> => {
+  //FIXME si on stocke les assignations, on ne peut pas se permettre de tout delete, il faudrait surement un id sur la ligne
+  await trx
+    .deleteFrom('sub_plans_echantillons_laboratory')
+    .where(
+      'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id',
+      '=',
+      subPlanEchantillonId
+    )
+    .execute();
+
+  await trx
+    .insertInto('sub_plans_echantillons_laboratory')
+    .values(
+      values.map((v) => ({
+        ...v,
+        fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id:
+          subPlanEchantillonId
+      }))
+    )
+    .execute();
+};
+export const laboratoryAgreementRepository = {
+  findMany,
+  upsert
+};

@@ -8,7 +8,9 @@ import {
 const planEchantillonIdValidator = z.uuidv4().brand('planEchantillonId');
 export type PlanEchantillonId = z.infer<typeof planEchantillonIdValidator>;
 
-const subPlanEchantillonIdValidator = z.uuidv4().brand('subPlanEchantillonId');
+export const subPlanEchantillonIdValidator = z
+  .uuidv4()
+  .brand('subPlanEchantillonId');
 export type SubPlanEchantillonId = z.infer<
   typeof subPlanEchantillonIdValidator
 >;

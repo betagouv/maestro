@@ -1,11 +1,13 @@
-import { sql } from 'kysely';
+import { type Insertable, sql, type Transaction } from 'kysely';
 import type { FindLaboratoryAgreementsOptions } from 'maestro-shared/schema/Laboratory/FindLaboratoryAgreementsOptions';
 import {
   LaboratoryAgreement,
   type LaboratoryAgreementUpdate
 } from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
+import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
+import type { DB, SubPlansEchantillonsLaboratory } from './kysely.types2';
 
 const findMany = async (
   opts?: FindLaboratoryAgreementsOptions
@@ -85,37 +87,28 @@ const findMany = async (
   return rows.map((row) => LaboratoryAgreement.parse(row));
 };
 
-const upsertMany = async (
-  laboratoryId: string,
-  input: LaboratoryAgreementUpdate
-): Promise<LaboratoryAgreement[]> => {
-  const {
-    laboratoryAgreementRowKey,
-    referenceLaboratory,
-    detectionAnalysis,
-    confirmationAnalysis
-  } = input;
+const upsert = async (
+  subPlanEchantillonId: SubPlanEchantillonId,
+  values: Insertable<Omit<SubPlansEchantillonsLaboratory, 'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id'>>[],
+  trx: Transaction<DB>
+): Promise<void> => {
+  //FIXME si on stocke les assignations, on ne peut pas se permettre de tout delete, il faudrait surement un id sur la ligne
+  await trx
+    .deleteFrom('sub_plans_echantillons_laboratory')
+    .where(
+      'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id',
+      '=',
+      subPlanEchantillonId
+    )
+    .execute();
 
-  await db.transaction(async (trx) => {
-    await trx('laboratory_agreements')
-      .where({ laboratoryId, ...laboratoryAgreementRowKey })
-      .delete();
-
-    if (referenceLaboratory || detectionAnalysis || confirmationAnalysis) {
-      await trx('laboratory_agreements').insert({
-        laboratoryId,
-        ...laboratoryAgreementRowKey,
-        referenceLaboratory,
-        detectionAnalysis,
-        confirmationAnalysis
-      });
-    }
-  });
-
-  return findMany();
+  await trx
+    .insertInto('sub_plans_echantillons_laboratory')
+    .values(values.map(v => ({...v, fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: subPlanEchantillonId}))
+    .execute();
 };
 
 export const laboratoryAgreementRepository = {
   findMany,
-  upsertMany
+  upsert
 };
