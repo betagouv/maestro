@@ -46,7 +46,7 @@
     "handlebars": "^4.7.10",
     "helmet": "^9.0.0",
     "http-proxy-middleware": "^4.2.2",
-    "imapflow": "^2.12.4",
+    "imapflow": "^2.15.0",
     "jsonwebtoken": "^9.0.0",
     "knex": "^3.3.0",
     "knex-stringcase": "^1.6.0",
