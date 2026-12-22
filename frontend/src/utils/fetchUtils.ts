@@ -13,12 +13,7 @@ type RouteWithGet = {
 }[MaestroRoutes];
 
 type QueryParamValue =
-  | string
-  | number
-  | boolean
-  | readonly (string | number)[]
-  | null
-  | undefined;
+  string | number | boolean | readonly (string | number)[] | null | undefined;
 
 export const getURLQuery = <P extends RouteWithGet = never>(
   params: [P] extends [never]

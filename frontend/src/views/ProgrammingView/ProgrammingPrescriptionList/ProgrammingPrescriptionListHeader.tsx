@@ -24,9 +24,7 @@ interface Props {
 }
 
 type ToggleFilterKey =
-  | 'missingDistribution'
-  | 'missingLaboratory'
-  | 'withNovelty';
+  'missingDistribution' | 'missingLaboratory' | 'withNovelty';
 
 const ProgrammingPrescriptionListHeader = ({
   programmingPlans,

@@ -8,8 +8,7 @@ import {
 import { getApiUrl } from 'src/utils/fetchUtils';
 
 export type DocumentScope =
-  | { type: 'resource' }
-  | { type: 'sample'; sampleId: string };
+  { type: 'resource' } | { type: 'sample'; sampleId: string };
 
 export const getDocumentDownloadURL = (
   documentId: string,

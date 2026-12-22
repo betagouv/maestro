@@ -270,10 +270,7 @@ export const seesUnappliedLocalPrescriptionChanges = (
   );
 
 export type ChangeViewAudience =
-  | 'Coordination'
-  | 'Departmental'
-  | 'Admin'
-  | 'Applied';
+  'Coordination' | 'Departmental' | 'Admin' | 'Applied';
 
 export const changeViewAudienceForRole = (
   userRole: UserRole
