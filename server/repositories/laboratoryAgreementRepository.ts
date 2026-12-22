@@ -89,22 +89,36 @@ const findMany = async (
 
 const upsert = async (
   subPlanEchantillonId: SubPlanEchantillonId,
-  values: Insertable<Omit<SubPlansEchantillonsLaboratory, 'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id'>>[],
+  values: Insertable<
+    Pick<
+      SubPlansEchantillonsLaboratory,
+      | 'fk_sub_plans_echantillons_laboratory__laboratory_id'
+      | 'sub_plans_echantillons_laboratory_type'
+    >
+  >[],
   trx: Transaction<DB>
 ): Promise<void> => {
-  //FIXME si on stocke les assignations, on ne peut pas se permettre de tout delete, il faudrait surement un id sur la ligne
-  await trx
-    .deleteFrom('sub_plans_echantillons_laboratory')
-    .where(
-      'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id',
-      '=',
-      subPlanEchantillonId
-    )
-    .execute();
-
   await trx
     .insertInto('sub_plans_echantillons_laboratory')
-    .values(values.map(v => ({...v, fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: subPlanEchantillonId}))
+    .values(
+      values.map((v) => ({
+        ...v,
+        fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id:
+          subPlanEchantillonId
+      }))
+    )
+    .onConflict((oc) =>
+      oc
+        .columns([
+          'fk_sub_plans_echantillons_laboratory__laboratory_id',
+          'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id'
+        ])
+        .doUpdateSet((eb) => ({
+          sub_plans_echantillons_laboratory_type: eb.ref(
+            'excluded.sub_plans_echantillons_laboratory_type'
+          )
+        }))
+    )
     .execute();
 };
 
