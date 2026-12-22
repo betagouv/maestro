@@ -15,13 +15,13 @@ export const insertPlanEchantillons = async (
 ): Promise<void> => {
   await trx
     .deleteFrom('plans_echantillons')
-    .where('fk_plans_echantillons_id_plans_id', '=', programmingPlanId)
+    .where('fk_plans_echantillons__plans_id', '=', programmingPlanId)
     .execute();
 
   if (echantillons.length > 0) {
     for (const echantillon of echantillons) {
       const echantillonDb: Insertable<PlansEchantillons> = {
-        fk_plans_echantillons_id_plans_id: programmingPlanId,
+        fk_plans_echantillons__plans_id: programmingPlanId,
         plans_echantillons_substance_kinds: echantillon.substanceKinds,
         plans_echantillons_copy2_required: echantillon.copies[1].required,
         plans_echantillons_copy2_recipient_kinds:
@@ -44,12 +44,12 @@ export const insertSubPlanEchantillon = async (
 ): Promise<void> => {
   await trx
     .deleteFrom('sub_plans_echantillons')
-    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', subPlanId)
+    .where('fk_sub_plans_echantillons__sub_plans_id', '=', subPlanId)
     .execute();
   if ((echantillons?.length ?? 0) > 0) {
     for (const echantillon of echantillons ?? []) {
       const sampleDb: Insertable<SubPlansEchantillons> = {
-        fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
+        fk_sub_plans_echantillons__sub_plans_id: subPlanId,
         sub_plans_echantillons_substance_kinds: echantillon.substanceKinds,
         sub_plans_echantillons_copy2_required: echantillon.copies[1].required,
         sub_plans_echantillons_copy2_recipient_kinds:

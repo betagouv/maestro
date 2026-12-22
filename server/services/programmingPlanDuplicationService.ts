@@ -5,6 +5,7 @@ import {
   type ProgrammingPlanId,
   programmingPlanIdValidator
 } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
+import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { newKysely2 } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.types2';
@@ -120,19 +121,25 @@ const duplicateSubPlanEchantillon = async (
   const echantillons = await trx
     .selectFrom('sub_plans_echantillons')
     .selectAll()
-    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', sourceSubPlanId)
+    .where('fk_sub_plans_echantillons__sub_plans_id', '=', sourceSubPlanId)
     .execute();
 
-  if (echantillons.length > 0) {
-    await trx
+  for (const echantillon of echantillons) {
+    const result = await trx
       .insertInto('sub_plans_echantillons')
-      .values(
-        echantillons.map((echantillon) => ({
-          ...omit(echantillon, 'sub_plans_echantillons_id'),
-          fk_sub_plans_echantillons_id_sub_plans_id: copiedSubPlanId
-        }))
-      )
-      .execute();
+      .values({
+        ...omit(echantillon, 'sub_plans_echantillons_id'),
+        sub_plans_echantillons_checked_at: null,
+        fk_sub_plans_echantillons__users_checked_by: null,
+        fk_sub_plans_echantillons__sub_plans_id: copiedSubPlanId
+      })
+      .returning('sub_plans_echantillons_id')
+      .executeTakeFirstOrThrow();
+    await duplicateEchantillonLaboratory(
+      trx,
+      echantillon.sub_plans_echantillons_id,
+      result.sub_plans_echantillons_id
+    );
   }
 };
 
@@ -144,7 +151,7 @@ const duplicatePlanEchantillon = async (
   const echantillons = await trx
     .selectFrom('plans_echantillons')
     .selectAll()
-    .where('fk_plans_echantillons_id_plans_id', '=', sourcePlanId)
+    .where('fk_plans_echantillons__plans_id', '=', sourcePlanId)
     .execute();
 
   if (echantillons.length > 0) {
@@ -153,31 +160,36 @@ const duplicatePlanEchantillon = async (
       .values(
         echantillons.map((echantillon) => ({
           ...omit(echantillon, 'plans_echantillons_id'),
-          fk_plans_echantillons_id_plans_id: copiedPlanId
+          fk_plans_echantillons__plans_id: copiedPlanId
         }))
       )
       .execute();
   }
 };
 
-const duplicateLaboratoryAgreements = async (
+const duplicateEchantillonLaboratory = async (
   trx: Transaction<DB>,
-  sourceSubPlanId: ProgrammingSubPlanId,
-  copiedSubPlanId: ProgrammingSubPlanId
+  sourceSubPlanEchantillonId: SubPlanEchantillonId,
+  copiedSubPlanEchantillonId: SubPlanEchantillonId
 ): Promise<void> => {
   const agreements = await trx
-    .selectFrom('laboratory_agreements')
+    .selectFrom('sub_plans_echantillons_laboratory')
     .selectAll()
-    .where('programming_sub_plan_id', '=', sourceSubPlanId)
+    .where(
+      'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id',
+      '=',
+      sourceSubPlanEchantillonId
+    )
     .execute();
 
   if (agreements.length > 0) {
     await trx
-      .insertInto('laboratory_agreements')
+      .insertInto('sub_plans_echantillons_laboratory')
       .values(
         agreements.map((agreement) => ({
           ...agreement,
-          programming_sub_plan_id: copiedSubPlanId
+          fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id:
+            copiedSubPlanEchantillonId
         }))
       )
       .execute();
@@ -211,7 +223,6 @@ const duplicateSubPlanWithin = async (
 
   await duplicateSubPlanFields(trx, id, copiedSubPlanId);
   await duplicateSubPlanEchantillon(trx, id, copiedSubPlanId);
-  await duplicateLaboratoryAgreements(trx, id, copiedSubPlanId);
   await prescriptionRepository.insertEmpty(
     { id: copiedSubPlanId, subPlanNumber: sub_plan_number },
     trx
