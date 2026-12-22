@@ -104,24 +104,15 @@ export const laboratoriesRouter = {
     }
   },
   '/laboratories/agreements/checks': {
-    get: async ({ query }) => {
-      console.info('Find all laboratory agreement checks');
-
-      const checks = await laboratoryAgreementCheckRepository.findMany(
-        query.year
-      );
-
-      return { status: HttpStatus.OK, response: checks };
-    },
     put: async ({ body, user }) => {
       console.info('Update laboratory agreement check');
 
-      const checks = await laboratoryAgreementCheckRepository.upsert(
+      const checks = await laboratoryAgreementCheckRepository.setChecked(
         body,
         user.id
       );
 
-      return { status: HttpStatus.OK, response: checks };
+      return { status: HttpStatus.OK };
     }
   },
   '/laboratories/agreements/export': {
