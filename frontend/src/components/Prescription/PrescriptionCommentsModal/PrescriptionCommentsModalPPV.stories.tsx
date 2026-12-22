@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList, Regions } from 'maestro-shared/referential/Region';
 import { getPrescriptionTitle } from 'maestro-shared/schema/Prescription/Prescription';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
@@ -26,9 +25,10 @@ import { useEffect } from 'react';
 import { useAppDispatch } from 'src/hooks/useStore';
 import prescriptionsSlice from 'src/store/reducers/prescriptionsSlice';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import PrescriptionCommentsModal from './PrescriptionCommentsModal';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/PrescriptionCommentsModal/PPV',
   component: PrescriptionCommentsModal,
   parameters: {
@@ -52,10 +52,7 @@ const meta = {
       return <Story />;
     }
   ]
-} satisfies Meta<typeof PrescriptionCommentsModal>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const onSubmitLocalPrescriptionComment = fn();
 
@@ -100,7 +97,7 @@ const getProgrammingPlanWithStatus = (status: ProgrammingPlanStatus) => ({
   }))
 });
 
-export const NationalCoordinatorViewByPrescription: Story = {
+export const NationalCoordinatorViewByPrescription = meta.story({
   args: {
     onSubmitLocalPrescriptionComment
   },
@@ -159,9 +156,9 @@ export const NationalCoordinatorViewByPrescription: Story = {
       canvas.getByText('Message au coordinateur régional')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const NationalCoordinatorViewByRegion: Story = {
+export const NationalCoordinatorViewByRegion = meta.story({
   args: {
     onSubmitLocalPrescriptionComment
   },
@@ -216,9 +213,9 @@ export const NationalCoordinatorViewByRegion: Story = {
       canvas.getByText(/Commentaire sur la volaille/)
     ).toBeInTheDocument();
   }
-};
+});
 
-export const RegionalCoordinatorViewPlanSubmittedToRegions: Story = {
+export const RegionalCoordinatorViewPlanSubmittedToRegions = meta.story({
   args: {
     onSubmitLocalPrescriptionComment
   },
@@ -255,4 +252,4 @@ export const RegionalCoordinatorViewPlanSubmittedToRegions: Story = {
       canvas.getByText('Message au coordinateur national')
     ).toBeInTheDocument();
   }
-};
+});

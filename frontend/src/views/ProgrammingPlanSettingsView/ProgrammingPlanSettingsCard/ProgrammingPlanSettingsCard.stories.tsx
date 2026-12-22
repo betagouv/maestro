@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks';
 import {
   genProgrammingPlan,
@@ -8,9 +7,10 @@ import {
   PesticideResidueDomainId
 } from 'maestro-shared/test/programmingPlanFixtures';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { ProgrammingPlanSettingsCard } from './ProgrammingPlanSettingsCard';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/ProgrammingPlanSettingsCard',
   component: ProgrammingPlanSettingsCard,
   args: {
@@ -23,12 +23,9 @@ const meta = {
     },
     withPlanCount: true
   }
-} satisfies Meta<typeof ProgrammingPlanSettingsCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Domain: Story = {
+export const Domain = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -36,9 +33,9 @@ export const Domain: Story = {
     await expect(canvas.getByText('1 plan / 1 sous-plan')).toBeInTheDocument();
     await expect(canvas.getByText(NationalCoordinatorName)).toBeInTheDocument();
   }
-};
+});
 
-export const DomainWithSeveralPlans: Story = {
+export const DomainWithSeveralPlans = meta.story({
   args: {
     programmingPlans: [
       genProgrammingPlan({ year: 2026 }),
@@ -76,9 +73,9 @@ export const DomainWithSeveralPlans: Story = {
       )
     ).toBeInTheDocument();
   }
-};
+});
 
-export const Plan: Story = {
+export const Plan = meta.story({
   args: {
     title: 'Plan de surveillance',
     linkProps: {
@@ -94,4 +91,4 @@ export const Plan: Story = {
     await expect(canvas.getByText('Plan de surveillance')).toBeInTheDocument();
     await expect(canvas.getByText('1 sous-plan')).toBeInTheDocument();
   }
-};
+});

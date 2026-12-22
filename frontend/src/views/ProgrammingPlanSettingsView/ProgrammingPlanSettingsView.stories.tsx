@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks';
 import type { ProgrammingPlanStatus } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanStatus';
@@ -9,6 +8,7 @@ import {
 } from 'maestro-shared/test/programmingPlanFixtures';
 import { genAuthUser } from 'maestro-shared/test/userFixtures';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { getMockApi } from '../../services/mockApiClient';
 import { ProgrammingPlanSettingsView } from './ProgrammingPlanSettingsView';
 
@@ -26,7 +26,7 @@ const chemicalDomains = [2024, 2025, 2026].map((year) =>
 const [pesticide2024, pesticide2025, pesticide2026] = pesticideDomains;
 const [, , chemical2026] = chemicalDomains;
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView',
   component: ProgrammingPlanSettingsView,
   parameters: {
@@ -77,12 +77,9 @@ const meta = {
       useCreateProgrammingPlanDomainMutation: [createProgrammingPlanDomain, {}]
     })
   }
-} satisfies Meta<typeof ProgrammingPlanSettingsView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -129,9 +126,9 @@ export const Default: Story = {
       domainCard('Contaminants chimiques').getByText('Campagne non lancée')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const AddDomain: Story = {
+export const AddDomain = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsRoute.link({ year: 2026 })
@@ -175,12 +172,12 @@ export const AddDomain: Story = {
       })
     );
   }
-};
+});
 
 const currentYear = new Date().getFullYear();
 const createProgrammingPlanCampaign = fn();
 
-export const InitiateCampaign: Story = {
+export const InitiateCampaign = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsRoute.link({ year: currentYear })
@@ -233,9 +230,9 @@ export const InitiateCampaign: Story = {
       expect(createProgrammingPlanCampaign).toHaveBeenCalledOnce()
     );
   }
-};
+});
 
-export const CampaignAlreadyInitiated: Story = {
+export const CampaignAlreadyInitiated = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsRoute.link({ year: currentYear })
@@ -257,4 +254,4 @@ export const CampaignAlreadyInitiated: Story = {
       canvas.queryByRole('button', { name: /Initier la campagne/ })
     ).not.toBeInTheDocument();
   }
-};
+});

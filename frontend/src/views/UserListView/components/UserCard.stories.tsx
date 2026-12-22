@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SlaughterhouseStage } from 'maestro-shared/referential/Stage';
 import { genCompany } from 'maestro-shared/test/companyFixtures';
 import { LaboratoryFixture } from 'maestro-shared/test/laboratoryFixtures';
 import { genAuthUser, genUserListItem } from 'maestro-shared/test/userFixtures';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import { UserCard } from './UserCard';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/Users/UserCard',
   component: UserCard,
   args: {
@@ -17,26 +17,23 @@ const meta = {
     onEnable: fn(),
     onToggleCertification: fn()
   }
-} satisfies Meta<typeof UserCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {}
-};
+});
 
-export const SamplerNotCertified: Story = {
+export const SamplerNotCertified = meta.story({
   args: {
     user: genUserListItem({ roles: ['Sampler'], certified: false })
   }
-};
+});
 
 const myself = genUserListItem({
   roles: ['AdministratorBGIR', 'NationalCoordinator']
 });
 
-export const Myself: Story = {
+export const Myself = meta.story({
   args: {
     user: myself
   },
@@ -51,7 +48,7 @@ export const Myself: Story = {
     await expect(canvas.getByText('Vous')).toBeVisible();
     await expect(canvas.queryAllByRole('button')).toHaveLength(0);
   }
-};
+});
 
 const longCompanyName =
   'Société coopérative agricole des éleveurs de volailles du bocage vendéen';
@@ -60,7 +57,7 @@ const companies = [
   ...Array.from(Array(6).keys()).map(() => genCompany())
 ];
 
-export const SamplerWithCompanies: Story = {
+export const SamplerWithCompanies = meta.story({
   args: {
     user: genUserListItem({
       roles: ['Sampler'],
@@ -82,9 +79,9 @@ export const SamplerWithCompanies: Story = {
         .join('\n')
     );
   }
-};
+});
 
-export const LaboratoryUser: Story = {
+export const LaboratoryUser = meta.story({
   args: {
     user: genUserListItem({
       roles: ['LaboratoryUser'],
@@ -101,4 +98,4 @@ export const LaboratoryUser: Story = {
 
     await expect(canvas.getByTitle(LaboratoryFixture.name)).toBeVisible();
   }
-};
+});

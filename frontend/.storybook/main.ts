@@ -2,7 +2,7 @@
 
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 
 const require = createRequire(import.meta.url);
 
@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
 }
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../src/**/*.stories.tsx'],
   addons: [getAbsolutePath('@storybook/addon-vitest')],
   framework: {
@@ -32,5 +32,4 @@ const config: StorybookConfig = {
       )
     };
   }
-};
-export default config;
+});

@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { AppMultiChoice } from './AppMultiChoice';
 
 const label = 'Stade(s) de prélèvement';
@@ -11,7 +11,7 @@ const buildOptions = (count: number) =>
     label: `Option ${index + 1}`
   }));
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/MultiChoice',
   component: AppMultiChoice,
   args: {
@@ -34,10 +34,7 @@ const meta = {
       />
     );
   }
-} satisfies Meta<typeof AppMultiChoice>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const openModal = async (canvasElement: HTMLElement, buttonName: string) => {
   const canvas = within(canvasElement);
@@ -63,7 +60,7 @@ const waitForModalClosed = async (
     ).not.toBeInTheDocument()
   );
 
-export const AutoWithFewOptions: Story = {
+export const AutoWithFewOptions = meta.story({
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const group = canvas.getByRole('group', { name: label });
@@ -85,9 +82,9 @@ export const AutoWithFewOptions: Story = {
     ).not.toBeChecked();
     await expect(args.onChange).toHaveBeenLastCalledWith([]);
   }
-};
+});
 
-export const AutoWithManyOptions: Story = {
+export const AutoWithManyOptions = meta.story({
   args: {
     options: buildOptions(300)
   },
@@ -130,9 +127,9 @@ export const AutoWithManyOptions: Story = {
       canvas.getByRole('button', { name: `Modifier — ${label}` })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const ManySelectedOptions: Story = {
+export const ManySelectedOptions = meta.story({
   args: {
     options: buildOptions(300),
     values: buildOptions(25).map((option) => option.value)
@@ -160,9 +157,9 @@ export const ManySelectedOptions: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByText('+ 14 autres')).toBeInTheDocument();
   }
-};
+});
 
-export const AllOptionsSelected: Story = {
+export const AllOptionsSelected = meta.story({
   args: {
     options: buildOptions(20),
     values: buildOptions(20).map((option) => option.value)
@@ -188,9 +185,9 @@ export const AllOptionsSelected: Story = {
     ).toHaveLength(10);
     await expect(canvas.getByText('+ 9 autres')).toBeInTheDocument();
   }
-};
+});
 
-export const HeaderCheckboxStates: Story = {
+export const HeaderCheckboxStates = meta.story({
   args: {
     options: buildOptions(20)
   },
@@ -222,9 +219,9 @@ export const HeaderCheckboxStates: Story = {
       modal.getByRole('checkbox', { name: 'Option 1' })
     ).not.toBeChecked();
   }
-};
+});
 
-export const CancelModal: Story = {
+export const CancelModal = meta.story({
   args: {
     options: buildOptions(20),
     values: ['option-1']
@@ -252,9 +249,9 @@ export const CancelModal: Story = {
       reopenedModal.getByRole('checkbox', { name: 'Option 2' })
     ).not.toBeChecked();
   }
-};
+});
 
-export const ForcedCheckboxes: Story = {
+export const ForcedCheckboxes = meta.story({
   args: {
     format: 'checkboxes',
     options: buildOptions(30)
@@ -268,9 +265,9 @@ export const ForcedCheckboxes: Story = {
       )
     ).toHaveLength(30);
   }
-};
+});
 
-export const ForcedModal: Story = {
+export const ForcedModal = meta.story({
   args: {
     format: 'modal',
     options: buildOptions(3),
@@ -287,9 +284,9 @@ export const ForcedModal: Story = {
       canvas.getByRole('button', { name: `Modifier — ${label}` })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     values: ['option-1']
@@ -316,9 +313,9 @@ export const Disabled: Story = {
       canvas.queryByRole('button', { name: /Modale/ })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const NoOptions: Story = {
+export const NoOptions = meta.story({
   args: {
     options: []
   },
@@ -330,9 +327,9 @@ export const NoOptions: Story = {
     ).toBeInTheDocument();
     await expect(canvas.queryAllByRole('checkbox')).toHaveLength(0);
   }
-};
+});
 
-export const HiddenLabel: Story = {
+export const HiddenLabel = meta.story({
   args: {
     hideLabel: true,
     options: buildOptions(3)
@@ -344,4 +341,4 @@ export const HiddenLabel: Story = {
     await expect(canvas.getByText(label)).toHaveClass('fr-sr-only');
     await expect(within(group).getAllByRole('checkbox')).toHaveLength(3);
   }
-};
+});

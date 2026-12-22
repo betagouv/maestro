@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList, Regions } from 'maestro-shared/referential/Region';
 import {
   SlaughterhouseCompanyFixture1,
@@ -22,16 +21,14 @@ import {
   DepartmentalCoordinator,
   genAuthUser
 } from 'maestro-shared/test/userFixtures';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import ProgrammingView from '../ProgrammingView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanView/All/3 - SubmittedToDepartments',
   component: ProgrammingView
-} satisfies Meta<typeof ProgrammingView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = {
   ...DAOAInProgressProgrammingPlanFixture,
@@ -76,7 +73,7 @@ const companies = [
 
 const laboratories = [genLaboratory(), genLaboratory(), genLaboratory()];
 
-export const DepartmentalCoordinatorView: Story = {
+export const DepartmentalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -102,4 +99,4 @@ export const DepartmentalCoordinatorView: Story = {
       useFindLaboratoriesQuery: { data: laboratories }
     })
   }
-};
+});

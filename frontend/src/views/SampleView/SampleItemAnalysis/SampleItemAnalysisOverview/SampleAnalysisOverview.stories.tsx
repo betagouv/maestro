@@ -1,5 +1,4 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import clsx from 'clsx';
 import type { Analysis } from 'maestro-shared/schema/Analysis/Analysis';
 import type { SampleChecked } from 'maestro-shared/schema/Sample/Sample';
@@ -11,9 +10,10 @@ import {
 import { PPVValidatedSubPlanFixture } from 'maestro-shared/test/programmingPlanFixtures';
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
 import { genAuthUser, Sampler1Fixture } from 'maestro-shared/test/userFixtures';
+import preview from '../../../../../.storybook/preview';
 import { SampleAnalysisOverview } from './/SampleAnalysisOverview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleAnalysisOverview',
   component: SampleAnalysisOverview,
   args: {
@@ -85,13 +85,10 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta<typeof SampleAnalysisOverview>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     programmingSubPlan: PPVValidatedSubPlanFixture
   }
-};
+});

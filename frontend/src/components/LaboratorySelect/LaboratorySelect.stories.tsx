@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LaboratoryListFixture } from 'maestro-shared/test/laboratoryFixtures';
 import {
   expect,
@@ -8,10 +7,11 @@ import {
   userEvent,
   within
 } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { getMockApi } from '../../services/mockApiClient';
 import LaboratorySelect from './LaboratorySelect';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/LaboratorySelect',
   component: LaboratorySelect,
   parameters: {
@@ -19,12 +19,9 @@ const meta = {
       useFindLaboratoriesQuery: { data: LaboratoryListFixture }
     })
   }
-} satisfies Meta<typeof LaboratorySelect>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     programmingPlanId: undefined,
     onSelect: fn()
@@ -40,17 +37,17 @@ export const Default: Story = {
 
     await expect(args.onSelect).toHaveBeenCalled();
   }
-};
+});
 
-export const Preselected: Story = {
+export const Preselected = meta.story({
   args: {
     programmingPlanId: undefined,
     laboratoryId: LaboratoryListFixture[0].id,
     onSelect: fn()
   }
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     programmingPlanId: undefined,
     required: true,
@@ -62,18 +59,18 @@ export const Required: Story = {
     await expect(canvas.getByText('*')).toBeInTheDocument();
     await expect(canvas.getByTestId('laboratorySelect-input')).toBeRequired();
   }
-};
+});
 
-export const Readonly: Story = {
+export const Readonly = meta.story({
   args: {
     programmingPlanId: undefined,
     laboratoryId: LaboratoryListFixture[0].id,
     readonly: true,
     onSelect: fn()
   }
-};
+});
 
-export const WithExcludedLaboratories: Story = {
+export const WithExcludedLaboratories = meta.story({
   args: {
     programmingPlanId: undefined,
     // Capinov (index 2) est exclu des choix
@@ -89,4 +86,4 @@ export const WithExcludedLaboratories: Story = {
 
     await expect(screen.queryByText('Aucun laboratoire')).toBeInTheDocument();
   }
-};
+});

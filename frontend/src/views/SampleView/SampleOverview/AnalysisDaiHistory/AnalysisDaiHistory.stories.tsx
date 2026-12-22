@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AnalysisDaiId } from 'maestro-shared/schema/AnalysisDai/AnalysisDai';
 import type { AnalysisDaiAnalysisGroup } from 'maestro-shared/schema/AnalysisDai/AnalysisDaiAnalysisGroup';
 import { LaboratoryFixture } from 'maestro-shared/test/laboratoryFixtures';
 import { fn } from 'storybook/test';
+import preview from '../../../../../.storybook/preview';
 import { getMockApi } from '../../../../services/mockApiClient';
 import { AnalysisDaiHistory } from './AnalysisDaiHistory';
 
@@ -93,19 +93,16 @@ const groupError: AnalysisDaiAnalysisGroup = {
   ]
 };
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/AnalysisDaiHistory',
   component: AnalysisDaiHistory,
   args: {
     analyses: [],
     showSampleReference: false
   }
-} satisfies Meta<typeof AnalysisDaiHistory>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     analyses: []
   },
@@ -114,9 +111,9 @@ export const Empty: Story = {
       useCreateAnalysisDaiMutation: [fn(), {}]
     })
   }
-};
+});
 
-export const WithRows: Story = {
+export const WithRows = meta.story({
   args: {
     analyses: [groupPending, groupWithMultipleAttempts]
   },
@@ -125,9 +122,9 @@ export const WithRows: Story = {
       useCreateAnalysisDaiMutation: [fn(), {}]
     })
   }
-};
+});
 
-export const WithSampleReference: Story = {
+export const WithSampleReference = meta.story({
   args: {
     analyses: [groupWithMultipleAttempts, groupError],
     showSampleReference: true
@@ -137,9 +134,9 @@ export const WithSampleReference: Story = {
       useCreateAnalysisDaiMutation: [fn(), {}]
     })
   }
-};
+});
 
-export const RetrySuccess: Story = {
+export const RetrySuccess = meta.story({
   args: {
     analyses: [groupError]
   },
@@ -148,4 +145,4 @@ export const RetrySuccess: Story = {
       useCreateAnalysisDaiMutation: [fn(), { isSuccess: true }]
     })
   }
-};
+});

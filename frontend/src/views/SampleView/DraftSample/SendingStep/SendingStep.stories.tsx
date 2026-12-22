@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { SampleChecked } from 'maestro-shared/schema/Sample/Sample';
 import { LaboratoryFixture } from 'maestro-shared/test/laboratoryFixtures';
 import { genPrescription } from 'maestro-shared/test/prescriptionFixtures';
@@ -9,10 +8,11 @@ import {
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
 import { genAuthUser, Sampler1Fixture } from 'maestro-shared/test/userFixtures';
 import { fn, userEvent, within } from 'storybook/test';
+import preview from '../../../../../.storybook/preview';
 import { getMockApi } from '../../../../services/mockApiClient';
 import SendingStep from './SendingStep';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/SendingStep',
   component: SendingStep,
   decorators: (Story) => (
@@ -20,10 +20,7 @@ const meta = {
       <Story />
     </div>
   )
-} satisfies Meta<typeof SendingStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = genProgrammingPlan({
   subPlans: [PPVValidatedSubPlanFixture]
@@ -33,7 +30,7 @@ const prescription1 = genPrescription({
 });
 const laboratories = [LaboratoryFixture];
 
-export const Complet: Story = {
+export const Complet = meta.story({
   args: {
     sample: {
       ...Sample11Fixture,
@@ -60,13 +57,13 @@ export const Complet: Story = {
       useFindLaboratoriesQuery: { data: laboratories }
     })
   }
-};
-export const CompletConfirmation: Story = {
-  ...Complet,
+});
+export const CompletConfirmation = meta.story({
+  ...Complet.input,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const sendButton = canvas.getByText('Envoyer la demande d’analyse');
 
     await userEvent.click(sendButton);
   }
-};
+});

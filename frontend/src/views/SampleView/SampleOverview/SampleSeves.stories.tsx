@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { SevesId } from 'maestro-shared/schema/Sample/Seves';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { SampleSeves } from './SampleSeves';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/SampleSeves',
   component: SampleSeves
-} satisfies Meta<typeof SampleSeves>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const FicheCreee: Story = {
+export const FicheCreee = meta.story({
   args: {
     sample: {
       seves: { id: 123456 as SevesId, numero: '123456' },
@@ -24,9 +21,9 @@ export const FicheCreee: Story = {
     await expect(canvas.getByText(/Fiche Sèves créée/)).toBeInTheDocument();
     await expect(canvas.getByText('Voir la fiche')).toBeInTheDocument();
   }
-};
+});
 
-export const CreationConseillee: Story = {
+export const CreationConseillee = meta.story({
   args: {
     sample: {
       seves: null,
@@ -40,9 +37,9 @@ export const CreationConseillee: Story = {
       canvas.getByText("Création d'une fiche Sèves conseillée.")
     ).toBeInTheDocument();
   }
-};
+});
 
-export const DepassementLmr: Story = {
+export const DepassementLmr = meta.story({
   args: {
     sample: {
       seves: null,
@@ -56,9 +53,9 @@ export const DepassementLmr: Story = {
       canvas.getByText('Dépassement de LMR détecté.')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const AucunResidu: Story = {
+export const AucunResidu = meta.story({
   args: {
     sample: {
       seves: null,
@@ -72,4 +69,4 @@ export const AucunResidu: Story = {
       canvas.queryByText("Création d'une fiche Sèves conseillée")
     ).not.toBeInTheDocument();
   }
-};
+});

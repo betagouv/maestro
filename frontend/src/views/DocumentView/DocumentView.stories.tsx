@@ -1,20 +1,17 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   genAuthUser,
   NationalCoordinator
 } from 'maestro-shared/test/userFixtures';
+import preview from '../../../.storybook/preview';
 import { getMockApi } from '../../services/mockApiClient';
 import DocumentView from './DocumentView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/DocumentView',
   component: DocumentView
-} satisfies Meta<typeof DocumentView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const NewDocument: Story = {
+export const NewDocument = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -24,4 +21,4 @@ export const NewDocument: Story = {
   // play: async ({ canvasElement }) => {
   //   const canvas = within(canvasElement);
   // }
-};
+});

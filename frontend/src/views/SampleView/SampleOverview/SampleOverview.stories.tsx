@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { SampleChecked } from 'maestro-shared/schema/Sample/Sample';
 import {
   DAOAInProgressProgrammingPlanFixture,
@@ -15,6 +14,7 @@ import {
   Sampler1Fixture
 } from 'maestro-shared/test/userFixtures';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import SampleOverview from './SampleOverview';
 import './SampleOverview.scss';
@@ -24,16 +24,13 @@ const apiClient = getMockApi({
   useUpdateSampleComplianceMutation: [fn(), {}]
 });
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/SampleOverview',
   component: SampleOverview,
   parameters: {
     apiClient
   }
-} satisfies Meta<typeof SampleOverview>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const COMPLIANCE_TITLE = 'Conformité globale du prélèvement';
 
@@ -47,7 +44,7 @@ const expectComplianceFormHidden = async (canvasElement: HTMLElement) => {
   await expect(canvas.queryByText(COMPLIANCE_TITLE)).not.toBeInTheDocument();
 };
 
-export const DAOACompleted: Story = {
+export const DAOACompleted = meta.story({
   args: {
     sample: {
       ...SampleDAOA1Fixture,
@@ -98,9 +95,9 @@ export const DAOACompleted: Story = {
   play: async ({ canvasElement }) => {
     await expectComplianceFormHidden(canvasElement);
   }
-};
+});
 
-export const DAOAItemsAchievedStatusInReview: Story = {
+export const DAOAItemsAchievedStatusInReview = meta.story({
   args: {
     sample: {
       ...SampleDAOA1Fixture,
@@ -158,9 +155,9 @@ export const DAOAItemsAchievedStatusInReview: Story = {
   play: async ({ canvasElement }) => {
     await expectComplianceFormVisible(canvasElement);
   }
-};
+});
 
-export const DAOAItemsNotAchieved: Story = {
+export const DAOAItemsNotAchieved = meta.story({
   args: {
     sample: {
       ...SampleDAOA1Fixture,
@@ -211,9 +208,9 @@ export const DAOAItemsNotAchieved: Story = {
   play: async ({ canvasElement }) => {
     await expectComplianceFormHidden(canvasElement);
   }
-};
+});
 
-export const PPV: Story = {
+export const PPV = meta.story({
   args: {
     sample: {
       ...Sample11Fixture,
@@ -247,4 +244,4 @@ export const PPV: Story = {
   play: async ({ canvasElement }) => {
     await expectComplianceFormHidden(canvasElement);
   }
-};
+});

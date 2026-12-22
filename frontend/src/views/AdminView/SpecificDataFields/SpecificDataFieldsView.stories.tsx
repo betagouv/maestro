@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { genAuthUser } from 'maestro-shared/test/userFixtures';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import { SpecificDataFieldsView } from './SpecificDataFieldsView';
 import { storyFields } from './storyFixtures';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SpecificDataFields/SpecificDataFieldsView',
   component: SpecificDataFieldsView,
   parameters: {
@@ -16,22 +16,19 @@ const meta = {
       useFindAllFieldConfigsQuery: { data: storyFields }
     })
   }
-} satisfies Meta<typeof SpecificDataFieldsView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: {
     apiClient: getMockApi({
       useFindAllFieldConfigsQuery: { data: [] }
     })
   }
-};
+});
 
-export const ReadOnlyForNationalCoordinator: Story = {
+export const ReadOnlyForNationalCoordinator = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser({ userRole: 'NationalCoordinator' }) }
@@ -48,4 +45,4 @@ export const ReadOnlyForNationalCoordinator: Story = {
     ).not.toBeInTheDocument();
     await expect(canvas.queryAllByTitle('Supprimer')).toHaveLength(0);
   }
-};
+});

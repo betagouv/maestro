@@ -1,7 +1,8 @@
 import { createModal } from '@codegouvfr/react-dsfr/Modal';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ProgrammingSubPlanId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { LaboratoryListFixture } from 'maestro-shared/test/laboratoryFixtures';
 import { fn } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { LaboratoryAgreementDetailProvider } from '../../../components/LaboratoryAgreement/LaboratoryAgreementDetailModal/LaboratoryAgreementDetailContext';
 import LaboratoryAgreementsModal, {
   type ModalInstance
@@ -12,7 +13,7 @@ const storyModal = createModal({
   isOpenedByDefault: false
 }) as ModalInstance;
 
-const programmingSubPlanId = crypto.randomUUID();
+const programmingSubPlanId = crypto.randomUUID() as ProgrammingSubPlanId;
 
 const laboratories = LaboratoryListFixture;
 
@@ -35,7 +36,7 @@ const agreements = [
   }
 ];
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/LaboratoryAgreementsView/LaboratoryAgreementsModal',
   component: LaboratoryAgreementsModal,
   decorators: [
@@ -57,13 +58,10 @@ const meta = {
     laboratories,
     onSave: fn()
   }
-} as Meta;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async () => {
     storyModal.open();
   }
-};
+});

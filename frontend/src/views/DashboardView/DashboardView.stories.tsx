@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type Region, RegionList } from 'maestro-shared/referential/Region';
 import type { MatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import type { FindProgrammingPlanOptions } from 'maestro-shared/schema/ProgrammingPlan/FindProgrammingPlanOptions';
@@ -21,17 +20,15 @@ import {
   Sampler1Fixture
 } from 'maestro-shared/test/userFixtures';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { getMockApi } from '../../services/mockApiClient';
 import DashboardView from './DashboardView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/DashboardView',
   component: DashboardView,
   args: { onSelect: fn() }
-} satisfies Meta<typeof DashboardView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const matrixKindProgrammingPlan = withMatrixKindSubPlans(
   genProgrammingPlan({
@@ -82,7 +79,7 @@ const sample2 = genCreatedPartialSample({
   region: Region1Fixture
 });
 
-export const DashboardViewForSampler: Story = {
+export const DashboardViewForSampler = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -152,9 +149,9 @@ export const DashboardViewForSampler: Story = {
     // 8 (programmés) - (5 réalisés - 2 non recevables) - 1 (en cours) = 4
     await expect(canvas.getAllByText('4 à faire')[0]).toBeInTheDocument();
   }
-};
+});
 
-export const DashboardViewForRegionalCoordinator: Story = {
+export const DashboardViewForRegionalCoordinator = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -205,9 +202,9 @@ export const DashboardViewForRegionalCoordinator: Story = {
       canvas.queryByTestId('close-programming-plan-button')
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const DashboardViewForNationalCoordinator: Story = {
+export const DashboardViewForNationalCoordinator = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -254,10 +251,10 @@ export const DashboardViewForNationalCoordinator: Story = {
       )
     ).toBeInTheDocument();
   }
-};
+});
 
-export const DashboardViewForNationalCoordinatorNoCurrentProgrammingPlan: Story =
-  {
+export const DashboardViewForNationalCoordinatorNoCurrentProgrammingPlan =
+  meta.story({
     args: {
       id: 'id',
       filters: {}
@@ -288,4 +285,4 @@ export const DashboardViewForNationalCoordinatorNoCurrentProgrammingPlan: Story 
         canvas.queryByText(`Plan de surveillance`)
       ).not.toBeInTheDocument();
     }
-  };
+  });

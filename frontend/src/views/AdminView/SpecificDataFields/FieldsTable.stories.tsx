@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { FieldsTable } from './FieldsTable';
 import { storyFields } from './storyFixtures';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SpecificDataFields/FieldsTable',
   component: FieldsTable,
   args: {
@@ -13,20 +13,17 @@ const meta = {
     onAdd: fn(),
     onEdit: fn()
   }
-} satisfies Meta<typeof FieldsTable>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Empty: Story = {
+export const Empty = meta.story({
   args: {
     fields: []
   }
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
   args: {
     readOnly: true
   },
@@ -41,4 +38,4 @@ export const ReadOnly: Story = {
       storyFields.length
     );
   }
-};
+});

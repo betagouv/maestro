@@ -1,17 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
+import preview from '../../../.storybook/preview';
 import SampleCard from './SampleCard';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/SampleCard',
   component: SampleCard
-} satisfies Meta<typeof SampleCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     sample: Sample11Fixture
   }
-};
+});

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import {
   FoieDeBovinLocalPrescriptionFixture,
@@ -12,16 +11,14 @@ import {
   NationalCoordinator
 } from 'maestro-shared/test/userFixtures';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import ProgrammingView from '../ProgrammingView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanView/DAOA/1 - InProgress',
   component: ProgrammingView
-} satisfies Meta<typeof ProgrammingView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = DAOAInProgressProgrammingPlanFixture;
 
@@ -35,7 +32,7 @@ const regionalPrescriptions = [
   ...VolailleLocalPrescriptionFixture
 ];
 
-export const NationalCoordinatorView: Story = {
+export const NationalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -65,4 +62,4 @@ export const NationalCoordinatorView: Story = {
       canvas.getAllByTestId(`cell-${FoieDeBovinPrescriptionFixture.id}`)
     ).toHaveLength(RegionList.length);
   }
-};
+});
