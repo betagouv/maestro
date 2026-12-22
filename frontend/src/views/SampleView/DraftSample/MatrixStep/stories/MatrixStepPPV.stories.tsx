@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type Matrix,
   type MatrixKind,
@@ -6,7 +5,6 @@ import {
   matrixLabel
 } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import { MatrixReferentialFixture } from 'maestro-shared/test/matrixFixtures';
-
 import {
   genLocalPrescription,
   genPrescription
@@ -27,6 +25,7 @@ import {
 } from 'maestro-shared/test/specificDataFixtures';
 import { genAuthUser, genUser } from 'maestro-shared/test/userFixtures';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../../../.storybook/preview';
 import {
   getMockApi,
   type MockApi
@@ -34,7 +33,7 @@ import {
 import MatrixStep from '../MatrixStep';
 
 const createOrUpdateMock = fn();
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/MatrixStep',
   component: MatrixStep,
   decorators: (Story) => (
@@ -47,10 +46,7 @@ const meta = {
       createOrUpdateMock.mockReset();
     };
   }
-} satisfies Meta<typeof MatrixStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampler = genUser({
   roles: ['Sampler'],
@@ -93,7 +89,7 @@ const storyMockApi: Partial<MockApi> = {
   }
 };
 
-const story: Pick<Story, 'args' | 'parameters'> = {
+const story = {
   args: {
     partialSample: {
       ...genSampleContextData({
@@ -114,7 +110,7 @@ const story: Pick<Story, 'args' | 'parameters'> = {
   }
 };
 
-export const MatrixStepPPV: Story = {
+export const MatrixStepPPV = meta.story({
   ...story,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -134,9 +130,9 @@ export const MatrixStepPPV: Story = {
     await expect(canvas.getByTestId('save-button')).toBeInTheDocument();
     await expect(canvas.getByTestId('submit-button')).toBeInTheDocument();
   }
-};
+});
 
-export const MatrixStepPPVMultiselect: Story = {
+export const MatrixStepPPVMultiselect = meta.story({
   ...story,
   parameters: {
     ...story.parameters,
@@ -181,20 +177,18 @@ export const MatrixStepPPVMultiselect: Story = {
       )
     ).toEqual(['2 options sélectionnées', 'Animal blessé']);
   }
-};
+});
 
-export const MatrixStepPPVWithoutPrescriptions: Story = {
+export const MatrixStepPPVWithoutPrescriptions = meta.story({
   ...story,
   parameters: {
     ...story.parameters,
-    apiClient: {
-      ...getMockApi({
-        ...storyMockApi,
-        useFindPrescriptionsQuery: {
-          data: []
-        }
-      })
-    }
+    apiClient: getMockApi({
+      ...storyMockApi,
+      useFindPrescriptionsQuery: {
+        data: []
+      }
+    })
   },
   args: {
     ...story.args,
@@ -211,27 +205,25 @@ export const MatrixStepPPVWithoutPrescriptions: Story = {
       canvas.getByText('Aucune matrice programmée pour le plan de surveillance')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const MatrixStepPPVFieldConfigsLoading: Story = {
+export const MatrixStepPPVFieldConfigsLoading = meta.story({
   ...story,
   parameters: {
     ...story.parameters,
-    apiClient: {
-      ...getMockApi({
-        ...storyMockApi,
-        useFindProgrammingSubPlanFieldConfigsQuery: { data: undefined }
-      })
-    }
+    apiClient: getMockApi({
+      ...storyMockApi,
+      useFindProgrammingSubPlanFieldConfigsQuery: { data: undefined }
+    })
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByTestId('submit-button')).toBeDisabled();
   }
-};
+});
 
-export const MatrixStepPPVSubmittingErrors: Story = {
+export const MatrixStepPPVSubmittingErrors = meta.story({
   ...story,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -252,21 +244,19 @@ export const MatrixStepPPVSubmittingErrors: Story = {
       canvas.getByText('Veuillez renseigner le champ « Stade de prélèvement ».')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const MatrixStepPPVSaveOnBlurWithoutHandlingErrors: Story = {
+export const MatrixStepPPVSaveOnBlurWithoutHandlingErrors = meta.story({
   ...story,
   parameters: {
     ...story.parameters,
-    apiClient: {
-      ...getMockApi({
-        ...storyMockApi,
-        useCreateOrUpdateSampleMutation: [
-          createOrUpdateMock,
-          { isSuccess: false }
-        ]
-      })
-    }
+    apiClient: getMockApi({
+      ...storyMockApi,
+      useCreateOrUpdateSampleMutation: [
+        createOrUpdateMock,
+        { isSuccess: false }
+      ]
+    })
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -307,7 +297,7 @@ export const MatrixStepPPVSaveOnBlurWithoutHandlingErrors: Story = {
 
     await waitFor(() => expect(createOrUpdateMock).toHaveBeenCalled());
   }
-};
+});
 
 const andSubPlan = {
   ...PPVValidatedSubPlanFixture,
@@ -329,7 +319,7 @@ const andPrescription = genPrescription({
   programmingSubPlanId: andSubPlan.id
 });
 
-export const MatrixStepPPVAnd: Story = {
+export const MatrixStepPPVAnd = meta.story({
   args: {
     partialSample: {
       ...genSampleContextData({
@@ -398,7 +388,7 @@ export const MatrixStepPPVAnd: Story = {
       )
     );
   }
-};
+});
 
 // const createdSample = {
 //   ...genSampleContextData({

@@ -1,21 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Region, RegionList, Regions } from 'maestro-shared/referential/Region';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 import z from 'zod';
+import preview from '../../../../.storybook/preview';
 import { useForm } from '../../../hooks/useForm';
 import { AppMultiSelect } from './AppMultiSelect';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/MultiSelect',
   component: AppMultiSelect
-} satisfies Meta<typeof AppMultiSelect>;
+});
+type Args = ComponentProps<typeof AppMultiSelect>;
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
-  args: {} as unknown as Story['args'],
+export const Default = meta.story({
+  args: {} as Args,
   decorators: [
     (Story) => {
       const form = useForm(z.object({ region: z.array(Region) }), {});
@@ -30,7 +28,7 @@ export const Default: Story = {
         {} as Record<Region, string>
       );
 
-      const args: Story['args'] = {
+      const args: Args = {
         label: 'Régions',
         items: Region.options,
         values: regions,
@@ -70,4 +68,4 @@ export const Default: Story = {
         .getAttribute('label')
     ).toBe('Sélectionner une valeur');
   }
-};
+});

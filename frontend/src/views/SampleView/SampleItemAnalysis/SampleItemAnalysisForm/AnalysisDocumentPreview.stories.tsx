@@ -1,10 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import { genPartialAnalysis } from 'maestro-shared/test/analysisFixtures';
+import preview from '../../../../../.storybook/preview';
 import { getMockApi } from '../../../../services/mockApiClient';
 import { AnalysisDocumentPreview } from './AnalysisDocumentPreview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/AnalysisDocumentPreview',
   component: AnalysisDocumentPreview,
   args: {
@@ -14,20 +13,17 @@ const meta = {
     copyNumber: 1,
     readonly: true
   }
-} satisfies Meta<typeof AnalysisDocumentPreview>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const NotReadonly: Story = {
+export const NotReadonly = meta.story({
   args: {
     readonly: false
   }
-};
+});
 
-export const WithHistory: Story = {
+export const WithHistory = meta.story({
   parameters: {
     apiClient: getMockApi({
       useGetAnalysisReportDocumentIdsQuery: {
@@ -35,4 +31,4 @@ export const WithHistory: Story = {
       }
     })
   }
-};
+});

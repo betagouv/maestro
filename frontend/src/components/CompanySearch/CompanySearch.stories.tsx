@@ -1,14 +1,21 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   CompanyFixture,
   genCompany
 } from 'maestro-shared/test/companyFixtures';
-import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
+import {
+  expect,
+  fireEvent,
+  fn,
+  mocked,
+  userEvent,
+  within
+} from 'storybook/test';
 import type { Mock } from 'vitest';
+import preview from '../../../.storybook/preview';
 import { getMockApi } from '../../services/mockApiClient';
 import CompanySearch from './CompanySearch';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/CompanySearch',
   component: CompanySearch,
   parameters: {
@@ -38,12 +45,9 @@ const meta = {
       ]
     })
   }
-} satisfies Meta<typeof CompanySearch>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     onSelect: fn()
   },
@@ -61,9 +65,9 @@ export const Default: Story = {
       canvas.queryByText('Test 1 • 1234123412342134')
     ).toBeInTheDocument();
   }
-};
+});
 
-export const InError: Story = {
+export const InError = meta.story({
   args: {
     onSelect: fn()
   },
@@ -80,16 +84,16 @@ export const InError: Story = {
       )
     ).toBeInTheDocument();
   }
-};
-export const Multi: Story = {
+});
+export const Multi = meta.story({
   args: {
     onSelect: fn(),
     multi: true,
     companies: [CompanyFixture, genCompany(), genCompany(), genCompany()]
   }
-};
+});
 
-export const MultiCannotSelectSameCompanyTwice: Story = {
+export const MultiCannotSelectSameCompanyTwice = meta.story({
   args: {
     onSelect: fn(),
     multi: true,
@@ -106,9 +110,9 @@ export const MultiCannotSelectSameCompanyTwice: Story = {
     await fireEvent.keyDown(select, { key: 'Enter' });
 
     const onSelectMock = args.onSelect as Mock;
-    for (const call of onSelectMock.mock.calls) {
+    for (const call of mocked(onSelectMock).mock.calls) {
       const [selected] = call;
       await expect(selected.length).toBeLessThanOrEqual(1);
     }
   }
-};
+});

@@ -39,7 +39,7 @@ type LabAgreementFlags = Pick<
   | 'confirmationAnalysis'
 >;
 
-interface Props {
+type Props = {
   modal: ModalInstance;
   laboratoryAgreementRowKeys: LaboratoryAgreementRowKey[];
   agreements: LabAgreementFlags[];
@@ -49,7 +49,7 @@ interface Props {
     laboratoryId: string,
     input: LaboratoryAgreementUpdate
   ) => Promise<void>;
-}
+};
 
 const defaultLocalAgreement: LocalAgreement = {
   referenceLaboratory: false,

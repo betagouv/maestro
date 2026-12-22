@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   genProgrammingPlan,
   PPVValidatedSubPlanFixture,
@@ -12,11 +10,12 @@ import {
 import { PPVFieldConfigs } from 'maestro-shared/test/specificDataFixtures';
 import { genAuthUser, genUser } from 'maestro-shared/test/userFixtures';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../../../../.storybook/preview';
 import { getMockApi } from '../../../../../services/mockApiClient';
 import MatrixStep from '../MatrixStep';
 
 const createOrUpdateMock = fn();
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/MatrixStep',
   component: MatrixStep,
   decorators: (Story) => (
@@ -29,10 +28,7 @@ const meta = {
       createOrUpdateMock.mockReset();
     };
   }
-} satisfies Meta<typeof MatrixStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampler = genUser({
   roles: ['Sampler'],
@@ -43,7 +39,7 @@ const programmingPlan = genProgrammingPlan({
   subPlans: [PPVValidatedSubPlanFixture]
 });
 
-const story: Pick<Story, 'args' | 'parameters'> = {
+const story = {
   args: {
     partialSample: {
       ...genSampleContextData({
@@ -69,7 +65,7 @@ const story: Pick<Story, 'args' | 'parameters'> = {
   }
 };
 
-export const MatrixStepPPVOusideProgrammingPlan: Story = {
+export const MatrixStepPPVOusideProgrammingPlan = meta.story({
   ...story,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -89,4 +85,4 @@ export const MatrixStepPPVOusideProgrammingPlan: Story = {
     await expect(canvas.getByTestId('save-button')).toBeInTheDocument();
     await expect(canvas.getByTestId('submit-button')).toBeInTheDocument();
   }
-};
+});

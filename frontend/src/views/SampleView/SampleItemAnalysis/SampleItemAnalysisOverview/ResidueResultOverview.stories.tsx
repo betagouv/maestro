@@ -1,5 +1,4 @@
 import { cx } from '@codegouvfr/react-dsfr/fr/cx';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import clsx from 'clsx';
 import { omit } from 'lodash-es';
 import type { PartialResidue } from 'maestro-shared/schema/Analysis/Residue/Residue';
@@ -7,6 +6,7 @@ import { genPartialResidue } from 'maestro-shared/test/analysisFixtures';
 import { PPVValidatedSubPlanFixture } from 'maestro-shared/test/programmingPlanFixtures';
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../../.storybook/preview';
 import { ResidueResultOverview } from './ResidueResultOverview';
 
 const residueWithOptionalLmr = (lmr: number | null): PartialResidue =>
@@ -36,7 +36,7 @@ const residueWithRequiredLmr = (result: number, lmr: number): PartialResidue =>
     })
   }) as PartialResidue;
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ResidueResultOverview',
   component: ResidueResultOverview,
   args: {
@@ -52,14 +52,11 @@ const meta = {
       </div>
     )
   ]
-} satisfies Meta<typeof ResidueResultOverview>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const LmrDepasseeAvecAlerte: Story = {
+export const LmrDepasseeAvecAlerte = meta.story({
   args: {
     programmingSubPlan: PPVValidatedSubPlanFixture,
     residue: residueWithRequiredLmr(5, 3)
@@ -72,9 +69,9 @@ export const LmrDepasseeAvecAlerte: Story = {
       canvas.getByText(/Résultat brut supérieur à la LMR/)
     ).toBeInTheDocument();
   }
-};
+});
 
-export const LmrDepasseeAvecAlerteCorrigee: Story = {
+export const LmrDepasseeAvecAlerteCorrigee = meta.story({
   args: {
     programmingSubPlan: PPVValidatedSubPlanFixture,
     residue: residueWithRequiredLmr(10, 3)
@@ -89,10 +86,10 @@ export const LmrDepasseeAvecAlerteCorrigee: Story = {
       canvas.getByText('Résultat corrigé supérieur à la LMR')
     ).toBeInTheDocument();
   }
-};
+});
 
 // LMR optionnelle mais renseignée (non nulle) -> le champ LMR reste visible.
-export const LmrOptionnelleAvecValeur: Story = {
+export const LmrOptionnelleAvecValeur = meta.story({
   args: {
     programmingSubPlan: PPVValidatedSubPlanFixture,
     residue: residueWithOptionalLmr(5)
@@ -102,9 +99,9 @@ export const LmrOptionnelleAvecValeur: Story = {
 
     await expect(canvas.getByText('Valeur de la LMR')).toBeInTheDocument();
   }
-};
+});
 
-export const LmrOptionnelleEtZero: Story = {
+export const LmrOptionnelleEtZero = meta.story({
   args: {
     programmingSubPlan: PPVValidatedSubPlanFixture,
     residue: residueWithOptionalLmr(0)
@@ -120,4 +117,4 @@ export const LmrOptionnelleEtZero: Story = {
       canvas.queryByText(/Résultat brut supérieur à la LMR/)
     ).not.toBeInTheDocument();
   }
-};
+});

@@ -1,22 +1,19 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sample11Fixture } from 'maestro-shared/test/sampleFixtures';
+import preview from '../../../.storybook/preview';
 import { SampleStatusBadge } from './SampleStatusBadge';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/SampleStatusBadge',
   component: SampleStatusBadge
-} satisfies Meta<typeof SampleStatusBadge>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Draft: Story = {
+export const Draft = meta.story({
   args: {
     sample: { ...Sample11Fixture, step: 'Draft', status: 'Draft' }
   }
-};
+});
 
-export const CompletedConform: Story = {
+export const CompletedConform = meta.story({
   args: {
     sample: {
       ...Sample11Fixture,
@@ -25,9 +22,9 @@ export const CompletedConform: Story = {
       compliance: 'Compliant'
     }
   }
-};
+});
 
-export const CompletedNonConform: Story = {
+export const CompletedNonConform = meta.story({
   args: {
     sample: {
       ...Sample11Fixture,
@@ -36,4 +33,4 @@ export const CompletedNonConform: Story = {
       compliance: 'NonCompliant'
     }
   }
-};
+});

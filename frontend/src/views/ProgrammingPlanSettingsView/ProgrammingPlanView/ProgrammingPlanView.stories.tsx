@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AppRouteLinks } from 'maestro-shared/schema/AppRouteLinks/AppRouteLinks';
 import type {
   Matrix,
@@ -40,6 +39,7 @@ import {
 } from 'maestro-shared/test/userFixtures';
 import { Route, Routes } from 'react-router';
 import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi, type MockApi } from '../../../services/mockApiClient';
 import { ProgrammingPlanView } from './ProgrammingPlanView';
 
@@ -394,7 +394,7 @@ const mockApiConf: Partial<MockApi> = {
   }
 };
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/ProgrammingPlanView',
   component: ProgrammingPlanView,
   parameters: {
@@ -420,12 +420,9 @@ const meta = {
       </Routes>
     )
   ]
-} satisfies Meta<typeof ProgrammingPlanView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof ProgrammingPlanView>;
-
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -468,9 +465,9 @@ export const Default: Story = {
     );
     await expect(canvas.getByText('Champ espece')).toBeInTheDocument();
   }
-};
+});
 
-export const PlanSave: Story = {
+export const PlanSave = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -493,9 +490,9 @@ export const PlanSave: Story = {
       })
     );
   }
-};
+});
 
-export const PlanSaveBlockedByCompletedSubPlan: Story = {
+export const PlanSaveBlockedByCompletedSubPlan = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -547,9 +544,9 @@ export const PlanSaveBlockedByCompletedSubPlan: Story = {
     ).toBeInTheDocument();
     await expect(updateProgrammingPlanSettings).not.toHaveBeenCalled();
   }
-};
+});
 
-export const SubPlanList: Story = {
+export const SubPlanList = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -577,9 +574,9 @@ export const SubPlanList: Story = {
       canvas.queryByText(`101 - ${cerealesName}`)
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const SubPlan: Story = {
+export const SubPlan = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -656,9 +653,9 @@ export const SubPlan: Story = {
       canvas.getByRole('button', { name: 'Réinitialiser les modifications' })
     ).toBeDisabled();
   }
-};
+});
 
-export const SubPlanSave: Story = {
+export const SubPlanSave = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -700,9 +697,9 @@ export const SubPlanSave: Story = {
       );
     }
   }
-};
+});
 
-export const SubPlanNumberSave: Story = {
+export const SubPlanNumberSave = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -736,9 +733,9 @@ export const SubPlanNumberSave: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanNumberAlreadyUsed: Story = {
+export const SubPlanNumberAlreadyUsed = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -776,9 +773,9 @@ export const SubPlanNumberAlreadyUsed: Story = {
     ).toHaveAttribute('aria-selected', 'true');
     await expect(updateProgrammingSubPlanSettings).not.toHaveBeenCalled();
   }
-};
+});
 
-export const SubPlanNumberDisabledForCoordinator: Story = {
+export const SubPlanNumberDisabledForCoordinator = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -808,9 +805,9 @@ export const SubPlanNumberDisabledForCoordinator: Story = {
       canvas.queryByPlaceholderText(sachaContextPlaceholder)
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const SachaContextSigleSave: Story = {
+export const SachaContextSigleSave = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -848,9 +845,9 @@ export const SachaContextSigleSave: Story = {
       })
     );
   }
-};
+});
 
-export const SachaContextSigleDisabledForCoordinator: Story = {
+export const SachaContextSigleDisabledForCoordinator = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -878,9 +875,9 @@ export const SachaContextSigleDisabledForCoordinator: Story = {
     );
     await expect(sachaContextSigle).toBeDisabled();
   }
-};
+});
 
-export const SachaContextFrozen: Story = {
+export const SachaContextFrozen = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -900,9 +897,9 @@ export const SachaContextFrozen: Story = {
       await canvas.findByPlaceholderText(sachaContextPlaceholder)
     ).toHaveValue('PR17_2026_PCRC_PBOV (gelé)');
   }
-};
+});
 
-export const SachaContextRequiresField: Story = {
+export const SachaContextRequiresField = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -959,9 +956,9 @@ export const SachaContextRequiresField: Story = {
     ).toBeVisible();
     await expect(updateProgrammingSubPlanSettings).not.toHaveBeenCalled();
   }
-};
+});
 
-export const SubPlanCompletionCancelled: Story = {
+export const SubPlanCompletionCancelled = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -990,7 +987,7 @@ export const SubPlanCompletionCancelled: Story = {
     );
     await expect(updateProgrammingSubPlanSettings).not.toHaveBeenCalled();
   }
-};
+});
 
 const checkStages = async (
   canvasElement: HTMLElement,
@@ -1051,7 +1048,7 @@ const touchWithStagesError = async (canvasElement: HTMLElement) => {
   ).toBeInTheDocument();
 };
 
-export const SubPlanSaveResetsFormState: Story = {
+export const SubPlanSaveResetsFormState = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1076,9 +1073,9 @@ export const SubPlanSaveResetsFormState: Story = {
       ).not.toBeInTheDocument()
     );
   }
-};
+});
 
-export const SubPlanSaveError: Story = {
+export const SubPlanSaveError = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1116,9 +1113,9 @@ export const SubPlanSaveError: Story = {
       ).toBeInTheDocument()
     );
   }
-};
+});
 
-export const SubPlanCompleted: Story = {
+export const SubPlanCompleted = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1162,9 +1159,9 @@ export const SubPlanCompleted: Story = {
     );
     await expect(completionModal(canvasElement)).not.toBeVisible();
   }
-};
+});
 
-export const SubPlanIncompleteCannotComplete: Story = {
+export const SubPlanIncompleteCannotComplete = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1218,9 +1215,9 @@ export const SubPlanIncompleteCannotComplete: Story = {
       )
     );
   }
-};
+});
 
-export const SubPlanWithoutMatricesCannotComplete: Story = {
+export const SubPlanWithoutMatricesCannotComplete = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1263,9 +1260,9 @@ export const SubPlanWithoutMatricesCannotComplete: Story = {
       )
     );
   }
-};
+});
 
-export const SubPlanErrorsClearedOnNavigation: Story = {
+export const SubPlanErrorsClearedOnNavigation = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1300,9 +1297,9 @@ export const SubPlanErrorsClearedOnNavigation: Story = {
       canvas.queryByText('Veuillez configurer au moins un échantillon.')
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const SubPlanSamplerForm: Story = {
+export const SubPlanSamplerForm = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1388,9 +1385,9 @@ export const SubPlanSamplerForm: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanSamplerFormAddFieldChecksAllOptions: Story = {
+export const SubPlanSamplerFormAddFieldChecksAllOptions = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -1454,9 +1451,9 @@ export const SubPlanSamplerFormAddFieldChecksAllOptions: Story = {
       )
     );
   }
-};
+});
 
-export const PlanStagesSwitch: Story = {
+export const PlanStagesSwitch = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1491,9 +1488,9 @@ export const PlanStagesSwitch: Story = {
       })
     );
   }
-};
+});
 
-export const PlanSubstanceKindsSwitch: Story = {
+export const PlanSubstanceKindsSwitch = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1527,9 +1524,9 @@ export const PlanSubstanceKindsSwitch: Story = {
       })
     );
   }
-};
+});
 
-export const PlanContext: Story = {
+export const PlanContext = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1562,9 +1559,9 @@ export const PlanContext: Story = {
       })
     );
   }
-};
+});
 
-export const PlanDelegated: Story = {
+export const PlanDelegated = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1607,9 +1604,9 @@ export const PlanDelegated: Story = {
       })
     );
   }
-};
+});
 
-export const PlanProgrammingInstruction: Story = {
+export const PlanProgrammingInstruction = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1644,9 +1641,9 @@ export const PlanProgrammingInstruction: Story = {
       })
     );
   }
-};
+});
 
-export const PlanNotes: Story = {
+export const PlanNotes = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1679,9 +1676,9 @@ export const PlanNotes: Story = {
       })
     );
   }
-};
+});
 
-export const PlanSampleProcedure: Story = {
+export const PlanSampleProcedure = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1727,9 +1724,9 @@ export const PlanSampleProcedure: Story = {
       })
     );
   }
-};
+});
 
-export const PlanMonoSubstances: Story = {
+export const PlanMonoSubstances = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1794,9 +1791,9 @@ export const PlanMonoSubstances: Story = {
       })
     );
   }
-};
+});
 
-export const PlanMatrices: Story = {
+export const PlanMatrices = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1845,14 +1842,14 @@ export const PlanMatrices: Story = {
       })
     );
   }
-};
+});
 
 const echantillonsModal = (canvasElement: HTMLElement) =>
   canvasElement.querySelector(
     '#programming-plan-sample-copy-modal'
   ) as HTMLElement;
 
-export const PlanSamples: Story = {
+export const PlanSamples = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1979,9 +1976,9 @@ export const PlanSamples: Story = {
     await expect(echantillonsSwitch()).not.toBeChecked();
     await expect(echantillonsSwitch()).toBeDisabled();
   }
-};
+});
 
-export const SubPlanSamplesIncompleteCannotComplete: Story = {
+export const SubPlanSamplesIncompleteCannotComplete = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2045,9 +2042,9 @@ export const SubPlanSamplesIncompleteCannotComplete: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanOverlappingSubstancesCannotComplete: Story = {
+export const SubPlanOverlappingSubstancesCannotComplete = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2096,9 +2093,9 @@ export const SubPlanOverlappingSubstancesCannotComplete: Story = {
     await expect(completionModal(canvasElement)).not.toBeVisible();
     await expect(updateProgrammingSubPlanSettings).not.toHaveBeenCalled();
   }
-};
+});
 
-export const SubPlanSampleAnalyteMovedToAnotherSample: Story = {
+export const SubPlanSampleAnalyteMovedToAnotherSample = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2137,9 +2134,9 @@ export const SubPlanSampleAnalyteMovedToAnotherSample: Story = {
     await expect(monoTag(0)).toHaveAttribute('aria-pressed', 'false');
     await expect(addSample()).toBeEnabled();
   }
-};
+});
 
-export const SubPlanInheritedStages: Story = {
+export const SubPlanInheritedStages = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2186,9 +2183,9 @@ export const SubPlanInheritedStages: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanDetachedStages: Story = {
+export const SubPlanDetachedStages = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2236,9 +2233,9 @@ export const SubPlanDetachedStages: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanManagedField: Story = {
+export const SubPlanManagedField = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2304,9 +2301,9 @@ export const SubPlanManagedField: Story = {
     await expect(fieldItem().getByTitle('Hérité du plan')).toBeInTheDocument();
     await expect(fieldItem().getByLabelText('Obligatoire')).toBeDisabled();
   }
-};
+});
 
-export const SubPlanManagedFieldRelockRestoresPlanValues: Story = {
+export const SubPlanManagedFieldRelockRestoresPlanValues = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2342,9 +2339,9 @@ export const SubPlanManagedFieldRelockRestoresPlanValues: Story = {
     await expect(fieldItem().getByLabelText('Obligatoire')).toBeChecked();
     await expect(resetButton()).not.toBeInTheDocument();
   }
-};
+});
 
-export const PlanNationalCoordinators: Story = {
+export const PlanNationalCoordinators = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -2372,9 +2369,9 @@ export const PlanNationalCoordinators: Story = {
       })
     );
   }
-};
+});
 
-export const PlanWithoutNationalCoordinator: Story = {
+export const PlanWithoutNationalCoordinator = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2403,9 +2400,9 @@ export const PlanWithoutNationalCoordinator: Story = {
       )
     );
   }
-};
+});
 
-export const PlanNationalCoordinatorsLockedForCoordinator: Story = {
+export const PlanNationalCoordinatorsLockedForCoordinator = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -2433,9 +2430,9 @@ export const PlanNationalCoordinatorsLockedForCoordinator: Story = {
       canvas.getByRole('button', { name: 'Enregistrer en brouillon' })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const PlanReadOnlyForNonCoordinator: Story = {
+export const PlanReadOnlyForNonCoordinator = meta.story({
   parameters: {
     preloadedState: {
       auth: {
@@ -2483,9 +2480,9 @@ export const PlanReadOnlyForNonCoordinator: Story = {
       canvas.queryByRole('button', { name: 'Ajouter' })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const SubPlanHasNoNationalCoordinators: Story = {
+export const SubPlanHasNoNationalCoordinators = meta.story({
   parameters: {
     initialEntries: [
       AppRouteLinks.ProgrammingPlanSettingsSubPlanRoute.link(
@@ -2511,9 +2508,9 @@ export const SubPlanHasNoNationalCoordinators: Story = {
       canvas.queryByRole('combobox', { name: 'Instruction technique' })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const PlanNewTechnicalInstruction: Story = {
+export const PlanNewTechnicalInstruction = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -2550,9 +2547,9 @@ export const PlanNewTechnicalInstruction: Story = {
     );
     await expect(createDocumentUpload).toHaveBeenCalledWith(file);
   }
-};
+});
 
-export const PlanSaveInProgress: Story = {
+export const PlanSaveInProgress = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2572,9 +2569,9 @@ export const PlanSaveInProgress: Story = {
       canvas.getByRole('button', { name: 'Enregistrer et terminer' })
     ).toBeDisabled();
   }
-};
+});
 
-export const PlanExistingTechnicalInstruction: Story = {
+export const PlanExistingTechnicalInstruction = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -2612,9 +2609,9 @@ export const PlanExistingTechnicalInstruction: Story = {
     );
     await expect(createDocumentUpload).not.toHaveBeenCalled();
   }
-};
+});
 
-export const PlanRemoveTechnicalInstruction: Story = {
+export const PlanRemoveTechnicalInstruction = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2656,9 +2653,9 @@ export const PlanRemoveTechnicalInstruction: Story = {
       })
     );
   }
-};
+});
 
-export const PlanNationalCoordinatorWithoutName: Story = {
+export const PlanNationalCoordinatorWithoutName = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -2692,7 +2689,7 @@ export const PlanNationalCoordinatorWithoutName: Story = {
       })
     );
   }
-};
+});
 
 const submittedToRegionsForCoordinator = {
   preloadedState: {
@@ -2716,7 +2713,7 @@ const submittedToRegionsForCoordinator = {
   })
 };
 
-export const PlanDeleteForbiddenForCoordinatorWhenSubmitted: Story = {
+export const PlanDeleteForbiddenForCoordinatorWhenSubmitted = meta.story({
   parameters: submittedToRegionsForCoordinator,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -2725,9 +2722,9 @@ export const PlanDeleteForbiddenForCoordinatorWhenSubmitted: Story = {
       await canvas.findByTitle('Ce plan a été soumis aux régions.')
     ).toBeDisabled();
   }
-};
+});
 
-export const PlanDelete: Story = {
+export const PlanDelete = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2776,9 +2773,9 @@ export const PlanDelete: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanDelete: Story = {
+export const SubPlanDelete = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2816,9 +2813,9 @@ export const SubPlanDelete: Story = {
       })
     );
   }
-};
+});
 
-export const SubPlanDeleteForbiddenForCoordinatorWhenSubmitted: Story = {
+export const SubPlanDeleteForbiddenForCoordinatorWhenSubmitted = meta.story({
   parameters: {
     ...submittedToRegionsForCoordinator,
     initialEntries: [
@@ -2837,9 +2834,9 @@ export const SubPlanDeleteForbiddenForCoordinatorWhenSubmitted: Story = {
       )
     ).toBeDisabled();
   }
-};
+});
 
-export const SubPlanAdd: Story = {
+export const SubPlanAdd = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2862,9 +2859,9 @@ export const SubPlanAdd: Story = {
       await canvas.findByRole('heading', { name: fruitsName })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const SubPlanAddHiddenWhenCampaignLaunched: Story = {
+export const SubPlanAddHiddenWhenCampaignLaunched = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2887,9 +2884,9 @@ export const SubPlanAddHiddenWhenCampaignLaunched: Story = {
       canvas.queryByRole('button', { name: 'Ajouter' })
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const PlanSubmittedToRegionLocksSettings: Story = {
+export const PlanSubmittedToRegionLocksSettings = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2923,9 +2920,9 @@ export const PlanSubmittedToRegionLocksSettings: Story = {
       canvas.getByTitle('Paramétrer « Note additionnelle » au niveau du plan')
     ).toBeEnabled();
   }
-};
+});
 
-export const SubPlanLaunchedOnlyReordersFields: Story = {
+export const SubPlanLaunchedOnlyReordersFields = meta.story({
   parameters: {
     apiClient: getMockApi({
       ...mockApiConf,
@@ -2982,4 +2979,4 @@ export const SubPlanLaunchedOnlyReordersFields: Story = {
       )
     );
   }
-};
+});

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import type { MatrixKind } from 'maestro-shared/schema/Matrix/MatrixReferential';
 import { genLaboratory } from 'maestro-shared/test/laboratoryFixtures';
@@ -18,16 +17,14 @@ import {
   Sampler1Fixture
 } from 'maestro-shared/test/userFixtures';
 import { expect, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import ProgrammingView from '../ProgrammingView';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanView/PPV/4 - Validated',
   component: ProgrammingView
-} satisfies Meta<typeof ProgrammingView>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const programmingPlan = withMatrixKindSubPlans(
   genProgrammingPlan({
@@ -79,7 +76,7 @@ const regionalPrescriptions = [
 
 const laboratories = [genLaboratory(), genLaboratory(), genLaboratory()];
 
-export const NationalCoordinatorView: Story = {
+export const NationalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -118,9 +115,9 @@ export const NationalCoordinatorView: Story = {
     ).not.toBeInTheDocument();
     await expect(canvas.getByText('Commentaires')).toBeInTheDocument();
   }
-};
+});
 
-export const RegionalCoordinatorView: Story = {
+export const RegionalCoordinatorView = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(RegionalCoordinator) },
@@ -151,9 +148,9 @@ export const RegionalCoordinatorView: Story = {
     ).not.toBeInTheDocument();
     await expect(canvas.getByText('Commentaires')).toBeInTheDocument();
   }
-};
+});
 
-export const SamplerView: Story = {
+export const SamplerView = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(Sampler1Fixture) },
@@ -196,4 +193,4 @@ export const SamplerView: Story = {
       canvasElement.querySelectorAll('.col-region, .col-company')
     ).toHaveLength(0);
   }
-};
+});

@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { SubPlanStages } from 'maestro-shared/referential/Stage';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { ProgrammingPlanStageSettings } from './ProgrammingPlanStageSettings';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/ProgrammingPlanSettingsView/ProgrammingPlanStageSettings',
   component: ProgrammingPlanStageSettings,
   args: {
@@ -28,10 +28,7 @@ const meta = {
       />
     );
   }
-} satisfies Meta<typeof ProgrammingPlanStageSettings>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const openModal = async (canvasElement: HTMLElement, buttonName: string) => {
   const modal = within(
@@ -48,9 +45,9 @@ const openModal = async (canvasElement: HTMLElement, buttonName: string) => {
   return modal;
 };
 
-export const Empty: Story = {};
+export const Empty = meta.story();
 
-export const MixedSelection: Story = {
+export const MixedSelection = meta.story({
   args: {
     stages: [
       { stage: 'TRANSFORMATION', subStages: ['ENTREPOT'] },
@@ -71,9 +68,9 @@ export const MixedSelection: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getAllByText('Tout le stade')[0]).toBeVisible();
   }
-};
+});
 
-export const SelectSubStageAndWholeStage: Story = {
+export const SelectSubStageAndWholeStage = meta.story({
   play: async ({ canvasElement, args }) => {
     const modal = await openModal(
       canvasElement,
@@ -101,9 +98,9 @@ export const SelectSubStageAndWholeStage: Story = {
       { stage: 'ELEVAGE', subStages: [] }
     ]);
   }
-};
+});
 
-export const SearchSubStage: Story = {
+export const SearchSubStage = meta.story({
   play: async ({ canvasElement, args }) => {
     const modal = await openModal(
       canvasElement,
@@ -125,9 +122,9 @@ export const SearchSubStage: Story = {
       { stage: 'ALIMENTATION_ANIMALE', subStages: ['HORS_ELEVAGE'] }
     ]);
   }
-};
+});
 
-export const RemoveLastStage: Story = {
+export const RemoveLastStage = meta.story({
   args: {
     stages: [{ stage: 'ABATTAGE', subStages: [] }]
   },
@@ -141,9 +138,9 @@ export const RemoveLastStage: Story = {
       canvas.getByRole('button', { name: 'Ajouter stade(s) de prélèvement' })
     ).toBeInTheDocument();
   }
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: {
     disabled: true,
     required: false,
@@ -168,4 +165,4 @@ export const Disabled: Story = {
       })
     ).not.toBeInTheDocument();
   }
-};
+});

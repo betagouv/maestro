@@ -1,15 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '../../../.storybook/preview';
 import { RootNoticeComponent } from './RootNotice';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/RootNotice',
   component: RootNoticeComponent
-} satisfies Meta<typeof RootNoticeComponent>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     notice: {
       type: 'root',
@@ -17,9 +14,9 @@ export const Default: Story = {
       description: 'Le service sera indisponible samedi matin.'
     }
   }
-};
+});
 
-export const Markdown: Story = {
+export const Markdown = meta.story({
   args: {
     notice: {
       type: 'root',
@@ -33,4 +30,4 @@ Sont concernés :
 Du HTML brut reste du texte : <script>alert(1)</script>`
     }
   }
-};
+});

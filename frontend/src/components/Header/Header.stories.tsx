@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RegionList } from 'maestro-shared/referential/Region';
 import {
   genProgrammingPlan,
@@ -6,11 +5,12 @@ import {
 } from 'maestro-shared/test/programmingPlanFixtures';
 import { genAuthUser } from 'maestro-shared/test/userFixtures';
 import { expect, fn, within } from 'storybook/test';
+import preview from '../../../.storybook/preview';
 import { MuiDsfrThemeProvider } from '../../App';
 import { getMockApi } from '../../services/mockApiClient';
 import Header from './Header';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Header',
   component: Header,
   args: { onSelect: fn() },
@@ -21,10 +21,7 @@ const meta = {
       </MuiDsfrThemeProvider>
     )
   ]
-} satisfies Meta<typeof Header>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const closedProgrammingPlan = {
   ...genProgrammingPlan({
@@ -58,13 +55,13 @@ const inProgressProgrammingPlan = {
   })
 };
 
-export const ProgrammingPlans = [
+const programmingPlans = [
   closedProgrammingPlan,
   validatedProgrammingPlan,
   inProgressProgrammingPlan
 ];
 
-export const NotAuthenticated: Story = {
+export const NotAuthenticated = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -82,9 +79,9 @@ export const NotAuthenticated: Story = {
       canvas.queryByText('Documents ressources')
     ).not.toBeInTheDocument();
   }
-};
+});
 
-export const NationalCoordinator: Story = {
+export const NationalCoordinator = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -99,7 +96,7 @@ export const NationalCoordinator: Story = {
     },
     apiClient: getMockApi({
       useFindProgrammingPlansQuery: {
-        data: ProgrammingPlans
+        data: programmingPlans
       }
     })
   },
@@ -139,9 +136,9 @@ export const NationalCoordinator: Story = {
     const historyMenu = within(navigation).getByText('Historique');
     await expect(historyMenu).toBeInTheDocument();
   }
-};
+});
 
-export const AdministratorMaestro: Story = {
+export const AdministratorMaestro = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -156,7 +153,7 @@ export const AdministratorMaestro: Story = {
     },
     apiClient: getMockApi({
       useFindProgrammingPlansQuery: {
-        data: ProgrammingPlans
+        data: programmingPlans
       }
     })
   },
@@ -196,9 +193,9 @@ export const AdministratorMaestro: Story = {
     const historyMenu = within(navigation).getByText('Historique');
     await expect(historyMenu).toBeInTheDocument();
   }
-};
+});
 
-export const LaboratoryUser: Story = {
+export const LaboratoryUser = meta.story({
   args: {
     id: 'id',
     filters: {}
@@ -213,7 +210,7 @@ export const LaboratoryUser: Story = {
     },
     apiClient: getMockApi({
       useFindProgrammingPlansQuery: {
-        data: ProgrammingPlans
+        data: programmingPlans
       }
     })
   },
@@ -249,4 +246,4 @@ export const LaboratoryUser: Story = {
     const historyMenu = within(navigation).queryByText('Historique');
     await expect(historyMenu).not.toBeInTheDocument();
   }
-};
+});

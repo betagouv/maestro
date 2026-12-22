@@ -1,16 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import type { SampleChecked } from 'maestro-shared/schema/Sample/Sample';
 import {
   Sample1Item1Fixture,
   Sample11Fixture
 } from 'maestro-shared/test/sampleFixtures';
 import { fn } from 'storybook/test';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import SampleItemAnalysis from './SampleItemAnalysis';
 import '../SampleOverview/SampleOverview.scss';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleItemAnalysis',
   component: SampleItemAnalysis,
   decorators: (Story) => (
@@ -18,12 +17,9 @@ const meta = {
       <Story />
     </div>
   )
-} satisfies Meta<typeof SampleItemAnalysis>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const ReviewWithoutResidu: Story = {
+export const ReviewWithoutResidu = meta.story({
   args: {
     sample: {
       ...Sample11Fixture,
@@ -37,4 +33,4 @@ export const ReviewWithoutResidu: Story = {
       useUpdateSampleMutation: [async () => fn(), { isSuccess: false }]
     })
   }
-};
+});

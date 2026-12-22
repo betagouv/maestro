@@ -1,21 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
 import { genDocument } from 'maestro-shared/test/documentFixtures';
 import {
   genAuthUser,
   NationalCoordinator
 } from 'maestro-shared/test/userFixtures';
+import preview from '../../../../.storybook/preview';
 import { getMockApi } from '../../../services/mockApiClient';
 import DocumentCard from './DocumentCard';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/DocumentCard',
   component: DocumentCard
-} satisfies Meta<typeof DocumentCard>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const WithoutNote: Story = {
+export const WithoutNote = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -29,9 +26,9 @@ export const WithoutNote: Story = {
     onViewNotes: () => {},
     onRemove: () => {}
   }
-};
+});
 
-export const WithNote: Story = {
+export const WithNote = meta.story({
   parameters: {
     preloadedState: {
       auth: { authUser: genAuthUser(NationalCoordinator) }
@@ -45,4 +42,4 @@ export const WithNote: Story = {
     onViewNotes: () => {},
     onRemove: () => {}
   }
-};
+});

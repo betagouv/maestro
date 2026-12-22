@@ -1,5 +1,3 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
 import {
   DAOABovinValidatedSubPlanFixture,
   DAOABovinValidatedSubPlanId,
@@ -11,10 +9,11 @@ import {
 } from 'maestro-shared/test/sampleFixtures';
 import { DAOABovinFieldConfigs } from 'maestro-shared/test/specificDataFixtures';
 import { genAuthUser, genUser } from 'maestro-shared/test/userFixtures';
+import preview from '../../../../../../.storybook/preview';
 import { getMockApi } from '../../../../../services/mockApiClient';
 import MatrixStep from '../MatrixStep';
 
-const meta = {
+const meta = preview.meta({
   title: 'Views/SampleView/MatrixStep',
   component: MatrixStep,
   decorators: (Story) => (
@@ -22,10 +21,7 @@ const meta = {
       <Story />
     </div>
   )
-} satisfies Meta<typeof MatrixStep>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const sampler = genUser({
   roles: ['Sampler'],
@@ -36,7 +32,7 @@ const programmingPlan = genProgrammingPlan({
   subPlans: [DAOABovinValidatedSubPlanFixture]
 });
 
-export const MatrixStepDAOA: Story = {
+export const MatrixStepDAOA = meta.story({
   args: {
     partialSample: {
       ...genSampleContextData({
@@ -61,4 +57,4 @@ export const MatrixStepDAOA: Story = {
       }
     })
   }
-};
+});
