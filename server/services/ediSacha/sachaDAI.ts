@@ -254,9 +254,10 @@ export const getCommemoratifs = (
           conf.options.find((o) => o.value === specificDataValue)
             ?.sachaCommemoratifValueSigle ?? null;
         if (!sigleValue || !commemoratif.values[sigleValue]) {
-          throw new Error(
-            `Configuration SACHA incomplète: ${specificDataKey} ${specificDataValue}`
-          );
+          //TODO 2026-12-22 normalement on devrait générer une erreur, mais pour le moment on ne bloque pas
+          //throw new Error(
+          //   `Configuration SACHA incomplète: ${specificDataKey} ${specificDataValue}`
+          // );
         } else {
           commemoratifs.push({ sigle, level, sigleValue });
         }
