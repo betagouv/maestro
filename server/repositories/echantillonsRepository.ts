@@ -8,32 +8,132 @@ import type {
   SubPlansEchantillons
 } from './kysely.types2';
 
-export const insertPlanEchantillons = async (
+export const upsertPlanEchantillons = async (
   programmingPlanId: ProgrammingPlanId,
   echantillons: ProgrammingPlanSampleSetting[],
+  oldPlanManaged: boolean,
+  newPlanManaged: boolean,
   trx: Transaction<DB>
 ): Promise<void> => {
-  //FIXME upsert
-  await trx
-    .deleteFrom('plans_echantillons')
-    .where('fk_plans_echantillons__plans_id', '=', programmingPlanId)
-    .execute();
+  const usedIds = echantillons
+    .filter((e) => e.echantillon_type === 'PLAN')
+    .map((e) => e.plans_echantillons_id)
+    .filter((e) => e !== null);
 
-  if (echantillons.length > 0) {
-    for (const echantillon of echantillons) {
-      const echantillonDb: Insertable<PlansEchantillons> = {
-        fk_plans_echantillons__plans_id: programmingPlanId,
-        plans_echantillons_substance_kinds: echantillon.substanceKinds,
-        plans_echantillons_copy2_required: echantillon.copies[1].required,
-        plans_echantillons_copy2_recipient_kinds:
-          echantillon.copies[1].recipientKinds,
-        plans_echantillons_copy3_required: echantillon.copies[2].required,
-        plans_echantillons_copy3_recipient_kinds:
-          echantillon.copies[2].recipientKinds
-      };
+  if (newPlanManaged) {
+    let builder = trx
+      .deleteFrom('plans_echantillons')
+      .where('fk_plans_echantillons__plans_id', '=', programmingPlanId);
+    if (usedIds.length > 0) {
+      builder = builder.where('plans_echantillons_id', 'not in', usedIds);
+    }
+    await builder.execute();
+
+    if (echantillons.length > 0) {
+      for (const echantillon of echantillons) {
+        if (echantillon.echantillon_type === 'PLAN') {
+          const echantillonDb: Insertable<PlansEchantillons> = {
+            fk_plans_echantillons__plans_id: programmingPlanId,
+            plans_echantillons_substance_kinds: echantillon.substanceKinds,
+            plans_echantillons_copy2_required: echantillon.copies[1].required,
+            plans_echantillons_copy2_recipient_kinds:
+              echantillon.copies[1].recipientKinds,
+            plans_echantillons_copy3_required: echantillon.copies[2].required,
+            plans_echantillons_copy3_recipient_kinds:
+              echantillon.copies[2].recipientKinds
+          };
+          if (echantillon.plans_echantillons_id) {
+            await trx
+              .updateTable('plans_echantillons')
+              .set(echantillonDb)
+              .where(
+                'plans_echantillons_id',
+                '=',
+                echantillon.plans_echantillons_id
+              )
+              .execute();
+          } else {
+            await trx
+              .insertInto('plans_echantillons')
+              .values(echantillonDb)
+              .execute();
+          }
+        }
+      }
+    }
+  }
+
+  //si le managed a changé, cela a des impact sur les échantillons des sous-plans
+  if (oldPlanManaged !== newPlanManaged) {
+    if (newPlanManaged) {
+      // On doit ajouter tous les nouveaux échantillons du plan sur les sous-plans qui ne managent pas leurs échantillons
       await trx
-        .insertInto('plans_echantillons')
-        .values(echantillonDb)
+        .insertInto('sub_plans_echantillons_raw')
+        .columns([
+          'fk_sub_plans_echantillons__plans_echantillons_id',
+          'fk_sub_plans_echantillons__sub_plans_id'
+        ])
+        .expression((eb) =>
+          eb
+            .selectFrom('plans_echantillons')
+            .innerJoin(
+              'programming_plans',
+              'programming_plans.id',
+              'fk_plans_echantillons__plans_id'
+            )
+            .leftJoin(
+              'programming_sub_plans_raw',
+              'programming_sub_plans_raw.programming_plan_id',
+              'programming_plans.id'
+            )
+            .select([
+              'plans_echantillons.plans_echantillons_id',
+              'programming_sub_plans_raw.id'
+            ])
+            .where('programming_plans.id', '=', programmingPlanId)
+            .where(
+              'programming_sub_plans_raw.echantillons_managed',
+              'is',
+              false
+            )
+        )
+        .onConflict((oc) =>
+          oc
+            .constraint(
+              'sub_plans_echantillons_raw_plan_id_and_subplan_id_unique'
+            )
+            .doNothing()
+        )
+        .execute();
+    } else {
+      //si on ne manage plus au niveau du plan, alors on doit mettre à jours les échantillons des sous-plans NON managed
+
+      await trx
+        .updateTable('sub_plans_echantillons_raw')
+        .innerJoin(
+          'plans_echantillons',
+          'plans_echantillons_id',
+          'fk_sub_plans_echantillons__plans_echantillons_id'
+        )
+        .where('fk_plans_echantillons__plans_id', '=', programmingPlanId)
+        .set((eb) => ({
+          fk_sub_plans_echantillons__plans_echantillons_id: null,
+          sub_plans_echantillons_substance_kinds: eb.ref(
+            'plans_echantillons_substance_kinds'
+          ),
+          sub_plans_echantillons_copy2_recipient_kinds: eb.ref(
+            'plans_echantillons_copy2_recipient_kinds'
+          ),
+          sub_plans_echantillons_copy3_recipient_kinds: eb.ref(
+            'plans_echantillons_copy3_recipient_kinds'
+          ),
+          sub_plans_echantillons_copy2_required: eb.ref(
+            'plans_echantillons_copy2_required'
+          ),
+          sub_plans_echantillons_copy3_required: eb.ref(
+            'plans_echantillons_copy3_required'
+          )
+        }))
         .execute();
     }
   }
@@ -62,50 +162,5 @@ export const insertSubPlanEchantillon = async (
       };
       await trx.insertInto('sub_plans_echantillons').values(sampleDb).execute();
     }
-  }
-};
-
-export const upsertSubPlanEchantillons = async (
-  oldPlanManaged: boolean,
-  newPlanManaged: boolean,
-  planId: ProgrammingPlanId,
-  trx: Transaction<DB>
-): Promise<void> => {
-  // si on manage au niveau du plan, on doit écraser les échantillons des sous-plans NON managed
-  if (newPlanManaged) {
-    //FIXME pas certain que ça soit utile, car si on delete les échantillons disparus du plan avant, alors la cascade fera son taff
-    await trx
-      .deleteFrom('sub_plans_echantillons_raw')
-      .innerJoin(
-        'programming_sub_plans_raw',
-        'programming_sub_plans_raw.id',
-        'fk_sub_plans_echantillons__sub_plans_id'
-      )
-      .where('programming_sub_plans_raw.programming_plan_id', '=', planId)
-      .where(
-        'sub_plans_echantillons_raw.fk_sub_plans_echantillons__plans_echantillons_id',
-        'is not',
-        null
-      )
-      .where((eb) =>
-        eb(
-          'sub_plans_echantillons_raw.fk_sub_plans_echantillons__plans_echantillons_id',
-          'not in',
-          eb
-            .selectFrom('plans_echantillons')
-            .select('plans_echantillons_id')
-            .where(
-              'plans_echantillons.fk_plans_echantillons__plans_id',
-              '=',
-              planId
-            )
-        )
-      )
-      .execute();
-    // FIXME ajouter les echantillons nouveau du plan dans les sous plan not managed
-  }
-
-  //si on ne manage plus au niveau du plan, alors on doit mettre à jours les échantillons des sous-plans NON managed
-  if (oldPlanManaged && !newPlanManaged) {
   }
 };

@@ -17,7 +17,6 @@ export async function up(db: Kysely<any>): Promise<void> {
   await sql`ALTER TABLE sub_plans_echantillons RENAME TO sub_plans_echantillons_raw`.execute(
     db
   );
-  // FIXME RAJOUTER LA CONTRAINTE PLAN_ECHANTILLON_ID/SOUS PLAN ID UNIQUE dans sub_plans_echantillons_raw
   await sql`ALTER TABLE sub_plans_echantillons_raw
   ADD COLUMN fk_sub_plans_echantillons__plans_echantillons_id uuid REFERENCES plans_echantillons(plans_echantillons_id) ON DELETE CASCADE,
   ADD COLUMN fk_sub_plans_echantillons__users_checked_by uuid REFERENCES users(id),

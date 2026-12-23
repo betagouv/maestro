@@ -818,7 +818,7 @@ export interface SubPlansEchantillonsLaboratory {
 }
 
 export interface SubPlansEchantillonsRaw {
-  fk_sub_plans_echantillons__plans_echantillons_id: PlanEchantillonId;
+  fk_sub_plans_echantillons__plans_echantillons_id: PlanEchantillonId | null;
   fk_sub_plans_echantillons__sub_plans_id: ProgrammingSubPlanId;
   fk_sub_plans_echantillons__users_checked_by: string | null;
   sub_plans_echantillons_checked_at: Timestamp | null;
