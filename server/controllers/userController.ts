@@ -30,7 +30,7 @@ import { userService } from '../services/userService';
 
 export const usersRouter = {
   '/users/export': {
-    get: async ({ query }, _params, response) => {
+    get: async ({ query }, _params, _trx, response) => {
       const { label, ...findOptions } = query;
 
       console.info('Export users', findOptions);

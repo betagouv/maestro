@@ -228,7 +228,7 @@ export const sampleRouter = {
     }
   },
   '/samples/export': {
-    get: async ({ user, userRole, query }, _params, { setHeader }) => {
+    get: async ({ user, userRole, query }, _params, _trx, { setHeader }) => {
       const findOptions = buildFindSampleOptions(user, userRole, query);
 
       console.info('Export samples for user', user.id, findOptions);
@@ -258,7 +258,7 @@ export const sampleRouter = {
     }
   },
   '/samples/:sampleId/document': {
-    get: async ({ user, userRole }, { sampleId }, { setHeader }) => {
+    get: async ({ user, userRole }, { sampleId }, _trx, { setHeader }) => {
       const sample = await getAndCheckSample(sampleId, user, userRole);
       const programmingPlan = await getAndCheckProgrammingPlan(
         sample.programmingPlanId
@@ -315,6 +315,7 @@ export const sampleRouter = {
     get: async (
       { user, userRole },
       { sampleId, itemNumber, copyNumber },
+      _trx,
       { setHeader }
     ) => {
       const sample = await getAndCheckSample(sampleId, user, userRole);
@@ -472,7 +473,7 @@ export const sampleRouter = {
     }
   },
   '/samples/:sampleId/emptyForm': {
-    get: async ({ user, userRole }, { sampleId }, { setHeader }) => {
+    get: async ({ user, userRole }, { sampleId }, _trx, { setHeader }) => {
       const sample = await getAndCheckSample(sampleId, user, userRole);
 
       console.info('Get sample empty form', sample.id);

@@ -34,6 +34,7 @@ import type {
   ResponseStatus
 } from '../constants/httpStatus';
 import { validateRequest } from '../middlewares/validator';
+import { executeWithLazyTransaction, type GetTrx } from './lazyTransaction';
 
 type MaestroResponse<
   key extends MaestroRoutes,
@@ -72,6 +73,7 @@ type MaestroRouteMethod<
       }
     : Record<never, never>),
   params: RouteParams<key>,
+  getTrx: GetTrx,
   responseMethods: ResponseMethods
 ) => Promise<MaestroHandlerResult<key, method>>;
 
@@ -200,26 +202,30 @@ export const generateRoutes = <
               response.cookie(name, val, options)
           };
 
-          // @ts-expect-error TS2345 Impossible de faire mieux
-          const result = await subRouter[route][method](
-            {
-              ...validatedRequest,
-              user: request.user,
-              auth: request.auth,
-              userRole: request.userRole,
-              account: request.account,
-              cookies: request.cookies
-            },
-            validatedRequest.params,
-            responseMethods
-          );
-
-          if ('status' in result && !('response' in result)) {
-            response.status(result.status).send(undefined);
-          } else {
-            const strippedResult = conf.response?.parse(result.response);
-            response.status(result.status).send(strippedResult);
-          }
+          const result = await executeWithLazyTransaction(async (getTrx) => {
+            // @ts-expect-error TS2345 Impossible de faire mieux
+            const handlerResult = await subRouter[route][method](
+              {
+                ...validatedRequest,
+                user: request.user,
+                auth: request.auth,
+                userRole: request.userRole,
+                account: request.account,
+                cookies: request.cookies
+              },
+              validatedRequest.params,
+              getTrx,
+              responseMethods
+            );
+            if ('status' in handlerResult && !('response' in handlerResult)) {
+              return { status: handlerResult.status, response: undefined };
+            }
+            return {
+              status: handlerResult.status,
+              response: conf.response?.parse(handlerResult.response)
+            };
+          });
+          response.status(result.status).send(result.response);
         });
       }
     );

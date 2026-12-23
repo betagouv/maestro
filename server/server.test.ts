@@ -17,10 +17,11 @@ describe('application', () => {
   const { app } = createServer();
 
   test('les CSP sont présentes', async () => {
-    const res = await request(app)
-      .get('/api/auth/redirect-url')
-      .expect(constants.HTTP_STATUS_OK);
+    const res = await request(app).get('/api/auth/redirect-url');
 
+    expect(res.statusCode, JSON.stringify(res.body)).toEqual(
+      constants.HTTP_STATUS_OK
+    );
     expect(res.body).toMatchInlineSnapshot(`
       {
         "url": "https://fakeUrl.com",

@@ -125,7 +125,7 @@ export const laboratoriesRouter = {
     }
   },
   '/laboratories/agreements/export': {
-    get: async ({ query, userRole }, _params, response) => {
+    get: async ({ query, userRole }, _params, _trx, response) => {
       console.info('Export laboratory agreements');
 
       if (!hasPermission(userRole, 'readUndiffusedLaboratoryAgreements')) {
