@@ -13,6 +13,7 @@ export const insertPlanEchantillons = async (
   echantillons: ProgrammingPlanSampleSetting[],
   trx: Transaction<DB>
 ): Promise<void> => {
+  //FIXME upsert
   await trx
     .deleteFrom('plans_echantillons')
     .where('fk_plans_echantillons__plans_id', '=', programmingPlanId)
@@ -61,5 +62,50 @@ export const insertSubPlanEchantillon = async (
       };
       await trx.insertInto('sub_plans_echantillons').values(sampleDb).execute();
     }
+  }
+};
+
+export const upsertSubPlanEchantillons = async (
+  oldPlanManaged: boolean,
+  newPlanManaged: boolean,
+  planId: ProgrammingPlanId,
+  trx: Transaction<DB>
+): Promise<void> => {
+  // si on manage au niveau du plan, on doit écraser les échantillons des sous-plans NON managed
+  if (newPlanManaged) {
+    //FIXME pas certain que ça soit utile, car si on delete les échantillons disparus du plan avant, alors la cascade fera son taff
+    await trx
+      .deleteFrom('sub_plans_echantillons_raw')
+      .innerJoin(
+        'programming_sub_plans_raw',
+        'programming_sub_plans_raw.id',
+        'fk_sub_plans_echantillons__sub_plans_id'
+      )
+      .where('programming_sub_plans_raw.programming_plan_id', '=', planId)
+      .where(
+        'sub_plans_echantillons_raw.fk_sub_plans_echantillons__plans_echantillons_id',
+        'is not',
+        null
+      )
+      .where((eb) =>
+        eb(
+          'sub_plans_echantillons_raw.fk_sub_plans_echantillons__plans_echantillons_id',
+          'not in',
+          eb
+            .selectFrom('plans_echantillons')
+            .select('plans_echantillons_id')
+            .where(
+              'plans_echantillons.fk_plans_echantillons__plans_id',
+              '=',
+              planId
+            )
+        )
+      )
+      .execute();
+    // FIXME ajouter les echantillons nouveau du plan dans les sous plan not managed
+  }
+
+  //si on ne manage plus au niveau du plan, alors on doit mettre à jours les échantillons des sous-plans NON managed
+  if (oldPlanManaged && !newPlanManaged) {
   }
 };

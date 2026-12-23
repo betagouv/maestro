@@ -17,8 +17,9 @@ export async function up(db: Kysely<any>): Promise<void> {
   await sql`ALTER TABLE sub_plans_echantillons RENAME TO sub_plans_echantillons_raw`.execute(
     db
   );
+  // FIXME RAJOUTER LA CONTRAINTE PLAN_ECHANTILLON_ID/SOUS PLAN ID UNIQUE dans sub_plans_echantillons_raw
   await sql`ALTER TABLE sub_plans_echantillons_raw
-  ADD COLUMN fk_sub_plans_echantillons__plans_echantillons_id uuid REFERENCES plans_echantillons(plans_echantillons_id),
+  ADD COLUMN fk_sub_plans_echantillons__plans_echantillons_id uuid REFERENCES plans_echantillons(plans_echantillons_id) ON DELETE CASCADE,
   ADD COLUMN fk_sub_plans_echantillons__users_checked_by uuid REFERENCES users(id),
   ADD COLUMN sub_plans_echantillons_checked_at TIMESTAMP
   `.execute(db);
@@ -35,6 +36,15 @@ export async function up(db: Kysely<any>): Promise<void> {
   ALTER COLUMN sub_plans_echantillons_copy3_required DROP DEFAULT,
   ALTER COLUMN sub_plans_echantillons_copy3_recipient_kinds DROP NOT NULL
 `.execute(db);
+
+  await sql`ALTER TABLE plans_echantillons 
+  RENAME COLUMN fk_plans_echantillons_id_plans_id TO fk_plans_echantillons__plans_id
+  `.execute(db);
+
+  await sql`ALTER TABLE sub_plans_echantillons_raw
+  ADD CONSTRAINT sub_plans_echantillons_raw_plan_id_and_subplan_id_unique
+  UNIQUE (fk_sub_plans_echantillons__sub_plans_id, fk_sub_plans_echantillons__plans_echantillons_id);
+  `.execute(db);
 
   await sql`ALTER TABLE sub_plans_echantillons_raw
 ADD CONSTRAINT check_consistency_between_plans_and_subplan
@@ -57,10 +67,6 @@ OR
   (fk_sub_plans_echantillons__plans_echantillons_id IS NOT NULL)
 )
 );`.execute(db);
-
-  await sql`ALTER TABLE plans_echantillons 
-  RENAME COLUMN fk_plans_echantillons_id_plans_id TO fk_plans_echantillons__plans_id
-  `.execute(db);
 
   await sql`
 CREATE OR REPLACE VIEW public.sub_plans_echantillons AS
@@ -242,6 +248,123 @@ CREATE OR REPLACE VIEW public.sub_plans_echantillons AS
         .execute();
     }
   }
+
+  await sql`
+CREATE OR REPLACE VIEW public.programming_plans AS
+SELECT pp.*,
+(SELECT jsonb_agg(
+	json_build_object(
+    'echantillon_type', 'PLAN',
+    'plans_echantillons_id', plans_echantillons_id,
+		'substanceKinds', plans_echantillons_substance_kinds,
+		'copies', json_build_array(
+			json_build_object(
+				'required', true, 
+				'recipientKinds', json_build_array('Laboratory')
+			),
+			json_build_object(
+				'required', plans_echantillons_copy2_required, 
+				'recipientKinds', plans_echantillons_copy2_recipient_kinds
+			),
+			json_build_object(
+				'required', plans_echantillons_copy3_required, 
+				'recipientKinds', plans_echantillons_copy3_recipient_kinds
+			)
+		)
+	)
+)
+FROM plans_echantillons
+WHERE fk_plans_echantillons__plans_id = pp.id) AS echantillons
+  from programming_plans_raw pp
+`.execute(db);
+
+  await sql`
+CREATE OR REPLACE VIEW public.programming_sub_plans AS
+ SELECT sp.id,
+    sp.programming_plan_id,
+    sp.sub_plan_number,
+        CASE
+            WHEN sp.context_managed THEN sp.context
+            ELSE pp.context
+        END AS context,
+    sp.context_managed,
+    sp.contact_list_id,
+    sp.with_sacha,
+    sp.sacha_context_sigle,
+        CASE
+            WHEN sp.substance_kinds_managed THEN sp.substance_kinds
+            ELSE pp.substance_kinds
+        END AS substance_kinds,
+    sp.substance_kinds_managed,
+        CASE
+            WHEN sp.stages_managed THEN sp.stages
+            ELSE pp.stages
+        END AS stages,
+    sp.stages_managed,
+    sp.settings_completed,
+    (SELECT jsonb_agg(
+      json_build_object(
+        'echantillon_type', 'SUB_PLAN',
+        'sub_plans_echantillons_id', sub_plans_echantillons_id,
+        'substanceKinds', sub_plans_echantillons_substance_kinds,
+        'copies', json_build_array(
+          json_build_object(
+            'required', true, 
+            'recipientKinds', json_build_array('Laboratory')
+          ),
+          json_build_object(
+            'required', sub_plans_echantillons_copy2_required, 
+            'recipientKinds', sub_plans_echantillons_copy2_recipient_kinds
+          ),
+          json_build_object(
+            'required', sub_plans_echantillons_copy3_required, 
+            'recipientKinds', sub_plans_echantillons_copy3_recipient_kinds
+          )
+        )
+      )
+    )
+    FROM sub_plans_echantillons
+    WHERE fk_sub_plans_echantillons__sub_plans_id = sp.id) AS echantillons,
+    sp.echantillons_managed,
+        CASE
+            WHEN sp.matrices_managed THEN sp.matrices
+            ELSE pp.matrices
+        END AS matrices,
+    sp.matrices_managed,
+        CASE
+            WHEN sp.programming_instruction_managed THEN sp.programming_instruction
+            ELSE pp.programming_instruction
+        END AS programming_instruction,
+    sp.programming_instruction_managed,
+        CASE
+            WHEN sp.notes_managed THEN sp.notes
+            ELSE pp.notes
+        END AS notes,
+    sp.notes_managed,
+        CASE
+            WHEN sp.mono_substances_managed THEN sp.mono_substances
+            ELSE pp.mono_substances
+        END AS mono_substances,
+    sp.mono_substances_managed,
+        CASE
+            WHEN sp.multi_substances_managed THEN sp.multi_substances
+            ELSE pp.multi_substances
+        END AS multi_substances,
+    sp.multi_substances_managed,
+        CASE
+            WHEN sp.sample_procedure_managed THEN sp.sample_procedure
+            ELSE pp.sample_procedure
+        END AS sample_procedure,
+    sp.sample_procedure_managed,
+        CASE
+            WHEN sp.delegated_managed THEN sp.delegated
+            ELSE pp.delegated
+        END AS delegated,
+    sp.delegated_managed
+   FROM (public.programming_sub_plans_raw sp
+     JOIN public.programming_plans pp ON ((pp.id = sp.programming_plan_id)));
+`.execute(db);
+
   await sql`DROP TABLE laboratory_agreements`.execute(db);
   await sql`DROP TABLE laboratory_agreement_checks`.execute(db);
 }

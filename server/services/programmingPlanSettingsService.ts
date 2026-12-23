@@ -24,7 +24,8 @@ import type {
 import { documentRepository } from '../repositories/documentRepository';
 import {
   insertPlanEchantillons,
-  insertSubPlanEchantillon
+  insertSubPlanEchantillon,
+  upsertSubPlanEchantillons
 } from '../repositories/echantillonsRepository';
 import { insertIntoBulk, newKysely2 } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.types2';
@@ -297,7 +298,6 @@ const savePlanSettings = (
       }
 
       if (managed) {
-        // FIXME Gérer la copie des échantillons dans le sous plan
         await trx
           .updateTable('programming_sub_plans_raw')
           .set(managedKeyKysely2, false)
@@ -321,25 +321,23 @@ const savePlanSettings = (
             .where(managedKeyKysely2, '=', false)
             .execute();
         } else {
-          const updated = await trx
+          await trx
             .updateTable('programming_sub_plans_raw')
             .set('echantillons_managed', true)
             .where('programming_plan_id', '=', programmingPlanId)
             .where('echantillons_managed', '=', false)
             .returning('id')
             .execute();
-          const updatedSubPlanIds = updated.map(({ id }) => id);
-
-          for (const subPlanId of updatedSubPlanIds) {
-            await insertSubPlanEchantillon(
-              subPlanId,
-              settings.echantillons ?? [],
-              trx
-            );
-          }
         }
       }
     }
+
+    await upsertSubPlanEchantillons(
+      storedSettings.echantillons_managed,
+      settings.echantillonsManaged,
+      settings.echantillons,
+      trx
+    );
 
     if (settings.substanceKindsManaged) {
       for (const { settingKey, substanceKind } of SubstancesSettings) {
