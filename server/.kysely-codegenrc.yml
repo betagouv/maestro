@@ -129,6 +129,12 @@ overrides:
     sub_plans_echantillons.sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
     sub_plans_echantillons.sub_plans_echantillons_id: Generated<SubPlanEchantillonId>
     sub_plans_echantillons.sub_plans_echantillons_substance_kinds: SubstanceKind[]
+    sub_plans_echantillons_raw.fk_sub_plans_echantillons__sub_plans_id: ProgrammingSubPlanId
+    sub_plans_echantillons_raw.fk_sub_plans_echantillons__plans_echantillons_id: PlanEchantillonId
+    sub_plans_echantillons_raw.sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[]
+    sub_plans_echantillons_raw.sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[]
+    sub_plans_echantillons_raw.sub_plans_echantillons_id: Generated<SubPlanEchantillonId>
+    sub_plans_echantillons_raw.sub_plans_echantillons_substance_kinds: SubstanceKind[]
     sub_plans_echantillons_laboratory.fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: SubPlanEchantillonId
     residue_analytes.reference: SSD2Id | null
     residue_analytes.result_kind: ResultKind | null

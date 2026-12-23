@@ -802,9 +802,9 @@ export interface SubPlansEchantillons {
   fk_sub_plans_echantillons__users_checked_by: string | null;
   sub_plans_echantillons_checked_at: Timestamp | null;
   sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
-  sub_plans_echantillons_copy2_required: Generated<boolean>;
+  sub_plans_echantillons_copy2_required: boolean | null;
   sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
-  sub_plans_echantillons_copy3_required: Generated<boolean>;
+  sub_plans_echantillons_copy3_required: boolean | null;
   sub_plans_echantillons_id: Generated<SubPlanEchantillonId>;
   sub_plans_echantillons_substance_kinds: SubstanceKind[];
 }
@@ -812,9 +812,22 @@ export interface SubPlansEchantillons {
 export interface SubPlansEchantillonsLaboratory {
   fk_sub_plans_echantillons_laboratory__laboratory_id: string;
   fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id: SubPlanEchantillonId;
-  sub_plans_echantillons_laboratory_type: Generated<
+  sub_plans_echantillons_laboratory_types: Generated<
     ArrayType<SubPlansEchantillonsLaboratoryType>
   >;
+}
+
+export interface SubPlansEchantillonsRaw {
+  fk_sub_plans_echantillons__plans_echantillons_id: PlanEchantillonId;
+  fk_sub_plans_echantillons__sub_plans_id: ProgrammingSubPlanId;
+  fk_sub_plans_echantillons__users_checked_by: string | null;
+  sub_plans_echantillons_checked_at: Timestamp | null;
+  sub_plans_echantillons_copy2_recipient_kinds: SampleItemRecipientKind[];
+  sub_plans_echantillons_copy2_required: boolean | null;
+  sub_plans_echantillons_copy3_recipient_kinds: SampleItemRecipientKind[];
+  sub_plans_echantillons_copy3_required: boolean | null;
+  sub_plans_echantillons_id: Generated<SubPlanEchantillonId>;
+  sub_plans_echantillons_substance_kinds: SubstanceKind[];
 }
 
 export interface UserCompanies {
@@ -897,6 +910,7 @@ export interface DB {
   specific_data_fields: SpecificDataFields;
   sub_plans_echantillons: SubPlansEchantillons;
   sub_plans_echantillons_laboratory: SubPlansEchantillonsLaboratory;
+  sub_plans_echantillons_raw: SubPlansEchantillonsRaw;
   user_companies: UserCompanies;
   users: Users;
 }
