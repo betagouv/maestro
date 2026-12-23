@@ -175,29 +175,19 @@ const AgreementTableRow = memo(function AgreementTableRow({
 
   const handleCheck = () => {
     if (isPending) return;
-    if (!isChecked) {
-      onPendingStart(rowKey);
-      setTimeout(() => onAnimatingStart(rowKey), 700);
-      setTimeout(() => {
-        for (const substanceKind of row.substanceKinds) {
-          onUpdateCheck({
-            programmingSubPlanId: row.programmingSubPlan.id,
-            substanceKind,
-            checked: true
-          });
-        }
-        onPendingEnd(rowKey);
-        onAnimatingEnd(rowKey);
-      }, 1000);
-    } else {
+    onPendingStart(rowKey);
+    setTimeout(() => onAnimatingStart(rowKey), 700);
+    setTimeout(() => {
       for (const substanceKind of row.substanceKinds) {
         onUpdateCheck({
           programmingSubPlanId: row.programmingSubPlan.id,
           substanceKind,
-          checked: false
+          checked: true
         });
       }
-    }
+      onPendingEnd(rowKey);
+      onAnimatingEnd(rowKey);
+    }, 1000);
   };
 
   return (

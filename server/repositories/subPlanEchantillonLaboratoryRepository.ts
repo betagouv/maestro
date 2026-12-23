@@ -128,7 +128,7 @@ const upsert = async (
     .execute();
 };
 
-export const laboratoryAgreementRepository = {
+export const subPlanEchantillonLaboratoryRepository = {
   findMany,
   upsert
 };

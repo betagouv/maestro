@@ -6,7 +6,6 @@ import {
 import { stagesFromSubPlans } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingSubPlan';
 import { hasPermission } from 'maestro-shared/schema/User/User';
 import { HttpStatus } from '../constants/httpStatus';
-import { newKysely2 } from '../repositories/kysely';
 import { laboratoryAgreementCheckRepository } from '../repositories/laboratoryAgreementCheckRepository';
 import laboratoryAgreementDiffusionRepository from '../repositories/laboratoryAgreementDiffusionRepository';
 import { laboratoryAgreementRepository } from '../repositories/laboratoryAgreementRepository';
@@ -105,17 +104,14 @@ export const laboratoriesRouter = {
     }
   },
   '/laboratories/agreements/:sub_plan_echantillon_id/check': {
-    put: async ({ user }, { sub_plan_echantillon_id }) => {
+    put: async ({ user }, { sub_plan_echantillon_id }, trx) => {
       console.info('Update laboratory agreement check');
 
-      //FIXME utiliser la nouvelle transaction de la route
-      await newKysely2.transaction().execute(async (trx) => {
-        await laboratoryAgreementCheckRepository.setChecked(
-          sub_plan_echantillon_id,
-          user.id,
-          trx
-        );
-      });
+      await laboratoryAgreementCheckRepository.setChecked(
+        sub_plan_echantillon_id,
+        user.id,
+        await trx()
+      );
       return { status: HttpStatus.OK, response: undefined };
     }
   },
