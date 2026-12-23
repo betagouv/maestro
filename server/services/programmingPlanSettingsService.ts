@@ -297,6 +297,7 @@ const savePlanSettings = (
       }
 
       if (managed) {
+        // FIXME Gérer la copie des échantillons dans le sous plan
         await trx
           .updateTable('programming_sub_plans_raw')
           .set(managedKeyKysely2, false)
@@ -403,6 +404,8 @@ const saveSubPlanSettings = (
           : [managedKey(settingKey)]
       )
     ]);
+
+    //FIXME si échantillons PASSENT en non mananged alors il faut totalement reset les échantillons avec ceux du plan
 
     await programmingSubPlanRepository.updateSettings(
       programmingSubPlanId,

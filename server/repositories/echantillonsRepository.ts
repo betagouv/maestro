@@ -42,6 +42,7 @@ export const insertSubPlanEchantillon = async (
   echantillons: ProgrammingPlanSampleSetting[],
   trx: Transaction<DB>
 ): Promise<void> => {
+  //FIXME attention on ne peut pas delete comme ça, car on va reset les labos à chaque save, il faut upsert et delete les disparus
   await trx
     .deleteFrom('sub_plans_echantillons')
     .where('fk_sub_plans_echantillons__sub_plans_id', '=', subPlanId)
