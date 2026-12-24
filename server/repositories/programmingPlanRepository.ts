@@ -28,8 +28,8 @@ import z from 'zod';
 import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import {
-  insertPlanEchantillons,
-  insertSubPlanEchantillon
+  insertSubPlanEchantillon,
+  upsertPlanEchantillons
 } from './echantillonsRepository';
 import { newKysely2 } from './kysely';
 import type {
@@ -427,7 +427,7 @@ const insert = async (
         )
         .execute();
     }
-    await insertPlanEchantillons(
+    await upsertPlanEchantillons(
       programmingPlan.id,
       programmingPlan.echantillons ?? [],
       trx

@@ -37,7 +37,7 @@ export const MaestroRoutes = [
   '/documents/upload-signed-url',
   '/laboratories',
   '/laboratories/agreements',
-  '/laboratories/agreements/checks',
+  '/laboratories/agreements/:sub_plan_echantillon_id/check',
   '/laboratories/agreements/export',
   '/laboratories/agreements/diffusions',
   '/laboratories/agreements/sub-plans',

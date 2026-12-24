@@ -337,30 +337,10 @@ export interface LaboratoryResidueMapping {
 /**
  * @deprecated use types2.ts
  */
-export interface LaboratoryAgreements {
-  laboratoryId: string;
-  programmingSubPlanId: ProgrammingSubPlanId;
-  substanceKind: SubstanceKind;
-  referenceLaboratory: boolean;
-  detectionAnalysis: boolean;
-  confirmationAnalysis: boolean;
-}
-/**
- * @deprecated use types2.ts
- */
 export interface LaboratoryAgreementDiffusions {
   year: number;
   diffusedAt: Timestamp;
   diffusedBy: string | null;
-}
-/**
- * @deprecated use types2.ts
- */
-export interface LaboratoryAgreementChecks {
-  programmingSubPlanId: ProgrammingSubPlanId;
-  substanceKind: SubstanceKind;
-  checkedAt: Generated<Timestamp>;
-  checkedBy: string;
 }
 /**
  * @deprecated use types2.ts
@@ -769,8 +749,6 @@ export interface DB {
   knexMigrations: KnexMigrations;
   laboratories: Laboratories;
   laboratoryResidueMappings: LaboratoryResidueMapping;
-  laboratoryAgreements: LaboratoryAgreements;
-  laboratoryAgreementChecks: LaboratoryAgreementChecks;
   laboratoryAgreementDiffusions: LaboratoryAgreementDiffusions;
   localPrescriptionSubstanceKindsLaboratories: LocalPrescriptionSubstanceKindLaboratory;
   matrices: Matrices;

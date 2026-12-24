@@ -1,11 +1,9 @@
-import { sql } from 'kysely';
+import { type Insertable, sql, type Transaction } from 'kysely';
 import type { FindLaboratoryAgreementsOptions } from 'maestro-shared/schema/Laboratory/FindLaboratoryAgreementsOptions';
-import {
-  LaboratoryAgreement,
-  type LaboratoryAgreementUpdate
-} from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
-import { knexInstance as db } from './db';
+import { LaboratoryAgreement } from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
+import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
 import { kysely } from './kysely';
+import type { DB, SubPlansEchantillonsLaboratory } from './kysely.types2';
 
 const findMany = async (
   opts?: FindLaboratoryAgreementsOptions
@@ -85,37 +83,42 @@ const findMany = async (
   return rows.map((row) => LaboratoryAgreement.parse(row));
 };
 
-const upsertMany = async (
-  laboratoryId: string,
-  input: LaboratoryAgreementUpdate
-): Promise<LaboratoryAgreement[]> => {
-  const {
-    laboratoryAgreementRowKey,
-    referenceLaboratory,
-    detectionAnalysis,
-    confirmationAnalysis
-  } = input;
-
-  await db.transaction(async (trx) => {
-    await trx('laboratory_agreements')
-      .where({ laboratoryId, ...laboratoryAgreementRowKey })
-      .delete();
-
-    if (referenceLaboratory || detectionAnalysis || confirmationAnalysis) {
-      await trx('laboratory_agreements').insert({
-        laboratoryId,
-        ...laboratoryAgreementRowKey,
-        referenceLaboratory,
-        detectionAnalysis,
-        confirmationAnalysis
-      });
-    }
-  });
-
-  return findMany();
+const upsert = async (
+  subPlanEchantillonId: SubPlanEchantillonId,
+  values: Insertable<
+    Pick<
+      SubPlansEchantillonsLaboratory,
+      | 'fk_sub_plans_echantillons_laboratory__laboratory_id'
+      | 'sub_plans_echantillons_laboratory_type'
+    >
+  >[],
+  trx: Transaction<DB>
+): Promise<void> => {
+  await trx
+    .insertInto('sub_plans_echantillons_laboratory')
+    .values(
+      values.map((v) => ({
+        ...v,
+        fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id:
+          subPlanEchantillonId
+      }))
+    )
+    .onConflict((oc) =>
+      oc
+        .columns([
+          'fk_sub_plans_echantillons_laboratory__laboratory_id',
+          'fk_sub_plans_echantillons_laboratory__sub_plans_echantillons_id'
+        ])
+        .doUpdateSet((eb) => ({
+          sub_plans_echantillons_laboratory_type: eb.ref(
+            'excluded.sub_plans_echantillons_laboratory_type'
+          )
+        }))
+    )
+    .execute();
 };
 
 export const laboratoryAgreementRepository = {
   findMany,
-  upsertMany
+  upsert
 };

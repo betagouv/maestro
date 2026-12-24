@@ -8,8 +8,6 @@ import {
 } from '../schema/Laboratory/Laboratory';
 import {
   LaboratoryAgreement,
-  LaboratoryAgreementCheckUpdate,
-  LaboratoryAgreementRowKey,
   LaboratoryAgreementSubPlan,
   LaboratoryAgreementUpdate
 } from '../schema/Laboratory/LaboratoryAgreement';
@@ -18,27 +16,35 @@ import {
   LaboratoryResidueMapping,
   LaboratoryResidueMappingToUpdate
 } from '../schema/Laboratory/LaboratoryResidueMapping';
+import { subPlanEchantillonIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import { apiSubPlanEchantillonLaboratoriesValidator } from '../schema/SubPlanEchantillonLaboratories/SubPlanEchantillonLaboratories';
 import type { SubRoutes } from './routes';
-
+//FIXME vérifier si on utilise bien toutes les routes à la fin de cette PR
 export const laboratoriesRoutes = {
   '/laboratories/agreements': {
     params: undefined,
     get: {
       query: FindLaboratoryAgreementsOptions,
-      response: z.array(LaboratoryAgreement),
+      response: z.array(apiSubPlanEchantillonLaboratoriesValidator),
       permissions: ['readLaboratoryAgreements', 'manageLaboratoryAgreements']
-    }
-  },
-  '/laboratories/agreements/checks': {
-    params: undefined,
-    get: {
-      query: FindLaboratoryAgreementsOptions,
-      response: z.array(LaboratoryAgreementRowKey),
-      permissions: ['manageLaboratoryAgreements']
     },
     put: {
-      body: LaboratoryAgreementCheckUpdate,
-      response: z.array(LaboratoryAgreementRowKey),
+      body: apiSubPlanEchantillonLaboratoriesValidator.pick({
+        sub_plans_id: true,
+        sub_plans_echantillons_id: true,
+        laboratories: true
+      }),
+      response: z.void(),
+      permissions: ['manageLaboratoryAgreements']
+    }
+  },
+  '/laboratories/agreements/:sub_plan_echantillon_id/check': {
+    params: {
+      sub_plan_echantillon_id: subPlanEchantillonIdValidator
+    },
+    put: {
+      body: z.void(),
+      response: z.void(),
       permissions: ['manageLaboratoryAgreements']
     }
   },

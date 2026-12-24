@@ -22,10 +22,7 @@ import type {
   SpecificDataFieldId
 } from 'maestro-shared/schema/SpecificData/ProgrammingSubPlanFieldConfig';
 import { documentRepository } from '../repositories/documentRepository';
-import {
-  insertPlanEchantillons,
-  insertSubPlanEchantillon
-} from '../repositories/echantillonsRepository';
+import { upsertPlanEchantillons } from '../repositories/echantillonsRepository';
 import { insertIntoBulk, newKysely2 } from '../repositories/kysely';
 import type { DB } from '../repositories/kysely.types2';
 import { toProgrammingPlanSettingsRow } from '../repositories/programmingPlanSettingsRow';
@@ -267,7 +264,7 @@ const savePlanSettings = (
     );
 
     const storedSettings = await trx
-      .selectFrom('programming_plans')
+      .selectFrom('programming_plans_raw')
       .select(
         ProgrammingPlanSettingKey.options
           .map(managedKey)
@@ -277,16 +274,10 @@ const savePlanSettings = (
       .executeTakeFirstOrThrow();
 
     await trx
-      .updateTable('programming_plans')
+      .updateTable('programming_plans_raw')
       .set(toKysely2(toProgrammingPlanSettingsRow(settings)))
       .where('id', '=', programmingPlanId)
       .execute();
-
-    await insertPlanEchantillons(
-      programmingPlanId,
-      settings.echantillons ?? [],
-      trx
-    );
 
     for (const settingKey of ProgrammingPlanSettingKey.options) {
       const managed: boolean = settings[managedKey(settingKey)];
@@ -320,25 +311,24 @@ const savePlanSettings = (
             .where(managedKeyKysely2, '=', false)
             .execute();
         } else {
-          const updated = await trx
+          await trx
             .updateTable('programming_sub_plans_raw')
             .set('echantillons_managed', true)
             .where('programming_plan_id', '=', programmingPlanId)
             .where('echantillons_managed', '=', false)
             .returning('id')
             .execute();
-          const updatedSubPlanIds = updated.map(({ id }) => id);
-
-          for (const subPlanId of updatedSubPlanIds) {
-            await insertSubPlanEchantillon(
-              subPlanId,
-              settings.echantillons ?? [],
-              trx
-            );
-          }
         }
       }
     }
+
+    await upsertPlanEchantillons(
+      programmingPlanId,
+      settings.echantillons ?? [],
+      storedSettings.echantillons_managed,
+      settings.echantillonsManaged,
+      trx
+    );
 
     if (settings.substanceKindsManaged) {
       for (const { settingKey, substanceKind } of SubstancesSettings) {
@@ -403,6 +393,8 @@ const saveSubPlanSettings = (
           : [managedKey(settingKey)]
       )
     ]);
+
+    //FIXME si échantillons PASSENT en non mananged alors il faut totalement reset les échantillons avec ceux du plan
 
     await programmingSubPlanRepository.updateSettings(
       programmingSubPlanId,
