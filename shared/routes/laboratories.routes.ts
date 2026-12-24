@@ -17,15 +17,25 @@ import {
   LaboratoryResidueMappingToUpdate
 } from '../schema/Laboratory/LaboratoryResidueMapping';
 import { subPlanEchantillonIdValidator } from '../schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import { apiSubPlanEchantillonLaboratoriesValidator } from '../schema/SubPlanEchantillonLaboratories/SubPlanEchantillonLaboratories';
 import type { SubRoutes } from './routes';
-
+//FIXME vérifier si on utilise bien toutes les routes à la fin de cette PR
 export const laboratoriesRoutes = {
   '/laboratories/agreements': {
     params: undefined,
     get: {
       query: FindLaboratoryAgreementsOptions,
-      response: z.array(LaboratoryAgreement),
+      response: z.array(apiSubPlanEchantillonLaboratoriesValidator),
       permissions: ['readLaboratoryAgreements', 'manageLaboratoryAgreements']
+    },
+    put: {
+      body: apiSubPlanEchantillonLaboratoriesValidator.pick({
+        sub_plans_id: true,
+        sub_plans_echantillons_id: true,
+        laboratories: true
+      }),
+      response: z.void(),
+      permissions: ['manageLaboratoryAgreements']
     }
   },
   '/laboratories/agreements/:sub_plan_echantillon_id/check': {
