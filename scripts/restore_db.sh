@@ -20,7 +20,7 @@ export AWS_SECRET_ACCESS_KEY="${S3_SECRET_ACCESS_KEY}"
 restore_dir="$(mktemp -d)"
 trap 'rm -rf "${restore_dir}"' EXIT
 
-restic -o s3.region="${S3_REGION}" -r "s3:${S3_ENDPOINT}/${S3_BACKUP_BUCKET}" --no-cache restore latest:/backups --target "${restore_dir}"
+restic --no-lock -o s3.region="${S3_REGION}" -r "s3:${S3_ENDPOINT}/${S3_BACKUP_BUCKET}" --no-cache restore latest:/backups --target "${restore_dir}"
 
 "$HOME/.apt/usr/lib/postgresql/18/bin/pg_restore" --dbname="${SCALINGO_POSTGRESQL_URL}" --clean --if-exists --no-owner --no-privileges "${restore_dir}"
 
