@@ -1,4 +1,5 @@
 {
+  "name": "Maestro",
   "env": {
     "APPLICATION_HOST": {
       "generator": "url",

@@ -159,7 +159,7 @@ export const DAOAInProgressBovinSubPlanId = ProgrammingSubPlanId.parse(
 export const ALANRuminantsSubPlanId = ProgrammingSubPlanId.parse(
   'd4d4d4d4-d4d4-d4d4-d4d4-d4d4d4d4d4d4'
 );
-export const ALANVolaillesSubPlanId = ProgrammingSubPlanId.parse(
+const ALANVolaillesSubPlanId = ProgrammingSubPlanId.parse(
   'd4d4d4d4-d4d4-d4d4-d4d4-d4d4d4d4d4d5'
 );
 
@@ -316,7 +316,7 @@ export const DAOABovinInProgressSubPlanFixture = genProgrammingSubPlan({
   notes: 'Prescription pour le foie de bovin'
 });
 
-export const ALANRuminantsSubPlanFixture = genProgrammingSubPlan({
+const ALANRuminantsSubPlanFixture = genProgrammingSubPlan({
   id: ALANRuminantsSubPlanId,
   programmingPlanId: ALANProgrammingPlanId,
   subPlanNumber: 'ALAN1',
@@ -326,7 +326,7 @@ export const ALANRuminantsSubPlanFixture = genProgrammingSubPlan({
   context: 'Surveillance'
 });
 
-export const ALANVolaillesSubPlanFixture = genProgrammingSubPlan({
+const ALANVolaillesSubPlanFixture = genProgrammingSubPlan({
   id: ALANVolaillesSubPlanId,
   programmingPlanId: ALANProgrammingPlanId,
   subPlanNumber: 'ALAN2',
