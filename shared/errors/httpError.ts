@@ -29,3 +29,10 @@ export function isHttpError(error: Error): error is HttpError {
 export function isClientError(error: HttpError): boolean {
   return 400 <= error.status && error.status < 500;
 }
+
+export type MaestroApiError<T extends string> = {
+  type: 'maestro-api-error';
+  message: T;
+  extra?: any;
+  detail?: string;
+};

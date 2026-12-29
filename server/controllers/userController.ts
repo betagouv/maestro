@@ -201,6 +201,25 @@ export const usersRouter = {
         return { status: HttpStatus.BAD_REQUEST };
       }
 
+      const user = await userRepository.findOne(body.email);
+      if (user) {
+        if (user.disabled) {
+          return {
+            status: HttpStatus.BAD_REQUEST,
+            response: {
+              type: 'maestro-api-error',
+              message: "L'utilisateur a été précédemment désactivé"
+            }
+          };
+        }
+        return {
+          status: HttpStatus.BAD_REQUEST,
+          response: {
+            type: 'maestro-api-error',
+            message: 'Utilisateur déjà existant'
+          }
+        };
+      }
       await userService.insert(userToCreate);
       return { status: HttpStatus.CREATED };
     }

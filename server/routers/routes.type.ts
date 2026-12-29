@@ -1,6 +1,7 @@
 import { constants } from 'node:http2';
 import express, { type CookieOptions, type Response } from 'express';
 import AuthenticationMissingError from 'maestro-shared/errors/authenticationMissingError';
+import type { MaestroApiError } from 'maestro-shared/errors/httpError';
 import UserPermissionMissingError from 'maestro-shared/errors/userPermissionMissingError';
 import {
   type MaestroRouteProtectedMethod,
@@ -43,14 +44,15 @@ type MaestroResponse<
   ? undefined
   : RouteResponse<key, method>;
 
+// TODO 2026-12-29 on devrait forcer toujours à avoir response de set en cas d'erreur
 type MaestroHandlerResult<
   key extends MaestroRoutes,
   method extends keyof (typeof routes)[key]
 > = [MaestroResponse<key, method>] extends [undefined]
-  ? { status: HttpStatus; response?: never }
+  ? { status: HttpStatus; response?: MaestroApiError<string> }
   :
       | { status: ResponseStatus; response: MaestroResponse<key, method> }
-      | { status: EmptyStatus; response?: never };
+      | { status: EmptyStatus; response?: MaestroApiError<string> };
 
 type ResponseMethods = Pick<Response, 'setHeader' | 'clearCookie'> & {
   cookie: (name: string, val: string, options: CookieOptions) => Response;
@@ -222,7 +224,11 @@ export const generateRoutes = <
             }
             return {
               status: handlerResult.status,
-              response: conf.response?.parse(handlerResult.response)
+              response:
+                'type' in handlerResult.response &&
+                handlerResult.response.type === 'maestro-api-error'
+                  ? handlerResult.response
+                  : conf.response?.parse(handlerResult.response)
             };
           });
           response.status(result.status).send(result.response);

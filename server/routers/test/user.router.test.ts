@@ -9,6 +9,7 @@ import {
   PPVValidatedSubPlanFixture
 } from 'maestro-shared/test/programmingPlanFixtures';
 import {
+  AdminBGIRFixture,
   AdminFixture,
   genUser,
   NationalCoordinator,
@@ -25,6 +26,7 @@ import {
 import { expectArrayToContainElements } from 'maestro-shared/test/utils';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { newKysely2 } from '../../repositories/kysely';
 import {
   UserCompanies,
   Users,
@@ -291,11 +293,36 @@ describe('User router', () => {
     });
 
     test('should fail if the email is known', async () => {
-      await request(app)
+      const tested = await request(app)
         .post(testRoute())
         .send(genUser({ email: AdminFixture.email }))
-        .use(tokenProvider(AdminFixture))
-        .expect(constants.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        .use(tokenProvider(AdminFixture));
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(tested.body).toStrictEqual({
+        type: 'maestro-api-error',
+        message: 'Utilisateur déjà existant'
+      });
+    });
+
+    test('should fail if the user is deactivated', async () => {
+      await newKysely2
+        .updateTable('users')
+        .set({ disabled: true })
+        .where('email', '=', AdminBGIRFixture.email)
+        .execute();
+      const tested = await request(app)
+        .post(testRoute())
+        .send(genUser({ email: AdminBGIRFixture.email }))
+        .use(tokenProvider(AdminFixture));
+      expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+        constants.HTTP_STATUS_BAD_REQUEST
+      );
+      expect(tested.body).toStrictEqual({
+        type: 'maestro-api-error',
+        message: "L'utilisateur a été précédemment désactivé"
+      });
     });
 
     test('should create an user', async () => {
