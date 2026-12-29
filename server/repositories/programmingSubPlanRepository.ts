@@ -12,7 +12,8 @@ import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { insertSubPlanEchantillon } from './echantillonsRepository';
 import { kysely, newKysely2 } from './kysely';
-import type { DB, NewKyselyMaestro } from './kysely.types2';
+import type { NewKyselyMaestro } from './kysely.helpers';
+import type { DB } from './kysely.types2';
 import {
   type ProgrammingPlanSettingsRow,
   toProgrammingPlanSettingsRow

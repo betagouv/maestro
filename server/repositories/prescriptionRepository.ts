@@ -21,8 +21,8 @@ import {
 import type { PendingChangeVisibility } from 'maestro-shared/schema/User/UserRole';
 import { knexInstance as db } from './db';
 import { kysely, newKysely2 } from './kysely';
+import type { NewKyselyMaestro } from './kysely.helpers';
 import { toSqlArray } from './kysely.type';
-import type { NewKyselyMaestro } from './kysely.types2';
 import { localPrescriptionSubstanceKindsLaboratoriesTable } from './localPrescriptionSubstanceKindLaboratoryRepository';
 import { programmingPlansTableView } from './programmingPlanRepository';
 import { programmingSubPlansTable } from './programmingSubPlanRepository';
