@@ -8,7 +8,8 @@ export default defineConfig({
   camelCase: false,
   overrides: {
     columns: {
-      /** /!\ DANGER /!\
+      /**
+       * /!\ DANGER /!\
        * Pour tous les types overrided, faire hyper-gaffe aux nullables et à ce genre de cas particuliers
        * /!\ ------ /!\
        **/
@@ -72,7 +73,8 @@ export default defineConfig({
       'programming_plans_raw.sample_procedure': 'SampleProcedure | null',
       'programming_plans.id': 'ProgrammingPlanId',
       'programming_plans.domain_id': 'ProgrammingPlanDomainId',
-      /** /!\ DANGER /!\
+      /** 
+       * /!\ DANGER /!\
        * TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier
        * /!\ DANGER /!\
        **/
@@ -84,8 +86,8 @@ export default defineConfig({
       'programming_plans.mono_substances': 'SSD2Id[] | null',
       'programming_plans.multi_substances': 'SSD2Id[] | null',
       'programming_plans.sample_procedure': 'SampleProcedure | null',
-
-      /** /!\ DANGER /!\
+      /**
+       * /!\ DANGER /!\
        * TODO 2026-11-23 ce sont les mêmes types que programming_sub_plans, ne pas oublier
        * /!\ DANGER /!\
        **/
@@ -102,7 +104,8 @@ export default defineConfig({
       'programming_sub_plan_fields_raw.inheritance': 'Generated<FieldInheritance>',
       'programming_sub_plans.id': 'ProgrammingSubPlanId',
       'programming_sub_plans.sacha_context_sigle': 'SachaContextSigle | null',
-      /** /!\ DANGER /!\
+      /**
+       * /!\ DANGER /!\
        * TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
        * /!\ DANGER /!\
        **/
@@ -114,9 +117,7 @@ export default defineConfig({
       'programming_sub_plans.mono_substances': 'SSD2Id[] | null',
       'programming_sub_plans.multi_substances': 'SSD2Id[] | null',
       'programming_sub_plans.sample_procedure': 'SampleProcedure | null',
-      /** /!\ DANGER /!\
-       * TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
-       * /!\ DANGER /!\
+      /**
        * /!\ DANGER /!\
        * TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
        * /!\ DANGER /!\
@@ -129,7 +130,8 @@ export default defineConfig({
       'programming_sub_plans_raw.mono_substances': 'SSD2Id[] | null',
       'programming_sub_plans_raw.multi_substances': 'SSD2Id[] | null',
       'programming_sub_plans_raw.sample_procedure': 'SampleProcedure | null',
-      /** /!\ DANGER /!\
+      /**
+       * /!\ DANGER /!\
        * TODO 2026-11-23 ce sont les mêmes types que programming_plans, ne pas oublier
        * /!\ DANGER /!\
        **/
