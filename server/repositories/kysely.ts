@@ -11,8 +11,9 @@ import { FileMigrationProvider, Migrator } from 'kysely/migration';
 import { chunk } from 'lodash-es';
 import pg from 'pg';
 import config from '../utils/config';
+import type { NewKyselyMaestro } from './kysely.helpers';
 import type { DB, KyselyMaestro } from './kysely.type';
-import type { DB as NewDB, NewKyselyMaestro } from './kysely.types2';
+import type { DB as NewDB } from './kysely.types2';
 /**
  * @deprecated use newKysely2
  */

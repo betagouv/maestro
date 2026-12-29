@@ -3,7 +3,7 @@ import type { SachaContextSigle } from 'maestro-shared/schema/ProgrammingPlan/Pr
 import type { SachaContext } from 'maestro-shared/schema/SachaContext/SachaContext';
 import { toKysely2 } from '../utils/kysely.utils';
 import { newKysely2 } from './kysely';
-import type { NewKyselyMaestro } from './kysely.types2';
+import type { NewKyselyMaestro } from './kysely.helpers';
 
 const findUsable = async (
   sigle?: SachaContextSigle

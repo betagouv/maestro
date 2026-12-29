@@ -4,8 +4,8 @@ import type { FindDocumentOptions } from 'maestro-shared/schema/Document/FindDoc
 import { toKysely2 } from '../utils/kysely.utils';
 import { knexInstance as db } from './db';
 import { kysely } from './kysely';
+import type { NewKyselyMaestro } from './kysely.helpers';
 import type { KyselyMaestro } from './kysely.type';
-import type { NewKyselyMaestro } from './kysely.types2';
 import { sampleDocumentsTable } from './sampleRepository';
 
 const documentsTable = 'documents';

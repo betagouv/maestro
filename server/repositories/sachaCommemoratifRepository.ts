@@ -5,7 +5,7 @@ import type {
 } from 'maestro-shared/schema/SachaCommemoratif/SachaCommemoratif';
 import { toKysely2 } from '../utils/kysely.utils';
 import { kysely, newKysely2 } from './kysely';
-import type { NewKyselyMaestro } from './kysely.types2';
+import type { NewKyselyMaestro } from './kysely.helpers';
 
 type ImportedCommemoratif = Omit<SachaCommemoratif, 'values'> & {
   values: SachaCommemoratif['values'][number][];
