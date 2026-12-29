@@ -225,6 +225,7 @@ export const generateRoutes = <
             return {
               status: handlerResult.status,
               response:
+                handlerResult.response !== undefined &&
                 'type' in handlerResult.response &&
                 handlerResult.response.type === 'maestro-api-error'
                   ? handlerResult.response

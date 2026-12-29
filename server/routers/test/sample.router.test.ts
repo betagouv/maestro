@@ -207,10 +207,12 @@ describe('Sample router', () => {
 
     test('should successfully get the document', async () => {
       const successRequestTest = async (user: UserRefined) => {
-        await request(app)
+        const tested = await request(app)
           .get(`${testRoute(Sample11Fixture.id, 1, 1)}`)
-          .use(tokenProvider(user))
-          .expect(constants.HTTP_STATUS_OK);
+          .use(tokenProvider(user));
+        expect(tested.statusCode, JSON.stringify(tested.body)).toBe(
+          constants.HTTP_STATUS_OK
+        );
       };
 
       await successRequestTest(Sampler1Fixture);
