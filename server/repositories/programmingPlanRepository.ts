@@ -95,16 +95,9 @@ export const ProgrammingPlansRawOld = (transaction = db) =>
   transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
     programmingPlansTableRaw
   );
-export const ProgrammingPlansViewOld = (transaction = db) =>
-  transaction<ProgrammingPlanSettingsRow<ProgrammingPlanDbo>>(
-    programmingPlansTableView
-  );
+
 export const ProgrammingPlanLocalStatusOld = (transaction = db) =>
   transaction<ProgrammingPlanLocalStatusDbo>(programmingPlanLocalStatusTable);
-export const ProgrammingPlanNationalCoordinators = (transaction = db) =>
-  transaction<{ programmingPlanId: string; userId: string }>(
-    programmingPlanNationalCoordinatorsTable
-  );
 
 const hasPendingChangeExpression = `(
   case

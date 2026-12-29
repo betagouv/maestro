@@ -1,6 +1,5 @@
 import { programmingPlanIdValidator } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanId';
 import {
-  ALANProgrammingPlanFixture,
   DAOAInProgressProgrammingPlanFixture,
   DAOAValidatedProgrammingPlanFixture,
   genProgrammingPlan,
@@ -98,7 +97,4 @@ export const DAOAInProgressProgrammingPlanFixtureDB = genProgrammingPlanDB(
 );
 export const DAOAValidatedProgrammingPlanFixtureDB = genProgrammingPlanDB(
   DAOAValidatedProgrammingPlanFixture
-);
-export const ALANProgrammingPlanFixtureDB = genProgrammingPlanDB(
-  ALANProgrammingPlanFixture
 );

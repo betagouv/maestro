@@ -4,10 +4,8 @@ import type { LocalPrescription } from '../schema/LocalPrescription/LocalPrescri
 import type { Prescription } from '../schema/Prescription/Prescription';
 import { LaboratoryFixture } from './laboratoryFixtures';
 import {
-  DAOABovinValidatedSubPlanId,
   DAOAInProgressBovinSubPlanId,
   DAOAInProgressVolailleSubPlanId,
-  DAOAVolailleValidatedSubPlanId,
   PPVValidatedSubPlanId
 } from './programmingPlanFixtures';
 import { oneOf } from './testFixtures';
@@ -64,16 +62,6 @@ export const VolaillePrescriptionFixture = genPrescription({
   programmingSubPlanId: DAOAInProgressVolailleSubPlanId,
   sampleCount: 77
 });
-export const FoieDeBovinValidatedPrescriptionFixture = {
-  ...FoieDeBovinPrescriptionFixture,
-  id: '5e7fe72f-cb52-4adf-a36a-93e553f73935',
-  programmingSubPlanId: DAOABovinValidatedSubPlanId
-};
-export const VolailleValidatedPrescriptionFixture = {
-  ...VolaillePrescriptionFixture,
-  id: '17aee1c4-c8d0-4aad-9ed1-fb1f6d22bebb',
-  programmingSubPlanId: DAOAVolailleValidatedSubPlanId
-};
 
 export const genLocalPrescriptions = (
   prescriptionId: string,
@@ -104,20 +92,8 @@ export const FoieDeBovinLocalPrescriptionFixture = genLocalPrescriptions(
   [3, 2, 5, 8, 10, 1, 2, 10, 3, 3, 2, 9, 4, 4, 2, 1, 5, 6],
   { withDepartment: true }
 );
-export const FoieDeBovinValidatedLocalPrescriptionFixture =
-  genLocalPrescriptions(
-    FoieDeBovinValidatedPrescriptionFixture.id,
-    [3, 2, 5, 8, 10, 1, 2, 10, 3, 3, 2, 9, 4, 4, 2, 1, 5, 6],
-    { withDepartment: true }
-  );
-
 export const VolailleLocalPrescriptionFixture = genLocalPrescriptions(
   VolaillePrescriptionFixture.id,
-  [2, 3, 8, 1, 9, 1, 11, 3, 2, 1, 1, 4, 6, 1, 5, 6, 3, 10],
-  { withDepartment: true }
-);
-export const VolailleValidatedLocalPrescriptionFixture = genLocalPrescriptions(
-  VolailleValidatedPrescriptionFixture.id,
   [2, 3, 8, 1, 9, 1, 11, 3, 2, 1, 1, 4, 6, 1, 5, 6, 3, 10],
   { withDepartment: true }
 );

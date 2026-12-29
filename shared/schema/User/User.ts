@@ -170,21 +170,21 @@ export const hasAccountPermission = (
   ...permissions: UserPermission[]
 ) => userRoles.some((userRole) => hasPermission(userRole, ...permissions));
 
-export const ANS94ALnrEtmId = crypto.randomUUID();
-export const ANS94ALnrPestId = crypto.randomUUID();
+const ANS94ALnrEtmId = crypto.randomUUID();
+const ANS94ALnrPestId = crypto.randomUUID();
 export const CAP29Id = crypto.randomUUID();
-export const CER30Id = crypto.randomUUID();
-export const GIR49Id = crypto.randomUUID();
-export const LDA17Id = crypto.randomUUID();
-export const LDA21Id = crypto.randomUUID();
-export const LDA22Id = crypto.randomUUID();
+const CER30Id = crypto.randomUUID();
+const GIR49Id = crypto.randomUUID();
+const LDA17Id = crypto.randomUUID();
+const LDA21Id = crypto.randomUUID();
+const LDA22Id = crypto.randomUUID();
 export const LDA31Id = crypto.randomUUID();
-export const LDA66Id = crypto.randomUUID();
-export const LDA72Id = crypto.randomUUID();
-export const LDA85Id = crypto.randomUUID();
-export const LDA87Id = crypto.randomUUID();
-export const SCL34Id = crypto.randomUUID();
-export const SCL91Id = crypto.randomUUID();
+const LDA66Id = crypto.randomUUID();
+const LDA72Id = crypto.randomUUID();
+const LDA85Id = crypto.randomUUID();
+const LDA87Id = crypto.randomUUID();
+const SCL34Id = crypto.randomUUID();
+const SCL91Id = crypto.randomUUID();
 
 export const DummyLaboratoryIds = [
   ANS94ALnrEtmId,
