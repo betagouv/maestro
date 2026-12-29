@@ -865,7 +865,7 @@ describe('Local prescriptions router', () => {
       await newKysely2
         .insertInto('sub_plans_echantillons')
         .values({
-          fk_sub_plans_echantillons_id_sub_plans_id: subPlanId,
+          fk_sub_plans_echantillons__sub_plans_id: subPlanId,
           sub_plans_echantillons_substance_kinds: ['Mono', 'Multi'],
           sub_plans_echantillons_copy2_recipient_kinds: ['Sampler', 'Operator'],
           sub_plans_echantillons_copy2_required: false,

@@ -50,7 +50,7 @@ const findOwnSettings = async (
   const echantillonsBdd = await newKysely2
     .selectFrom('sub_plans_echantillons')
     .selectAll()
-    .where('fk_sub_plans_echantillons_id_sub_plans_id', '=', id)
+    .where('fk_sub_plans_echantillons__sub_plans_id', '=', id)
     .execute();
 
   const echantillons: ProgrammingPlanSampleSetting[] = echantillonsBdd.reduce(

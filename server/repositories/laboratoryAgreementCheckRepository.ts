@@ -1,61 +1,20 @@
-import type {
-  LaboratoryAgreementCheckUpdate,
-  LaboratoryAgreementRowKey
-} from 'maestro-shared/schema/Laboratory/LaboratoryAgreement';
-import { knexInstance as db } from './db';
-import { kysely } from './kysely';
+import type { Transaction } from 'kysely';
+import type { SubPlanEchantillonId } from 'maestro-shared/schema/ProgrammingPlan/ProgrammingPlanSampleSetting';
+import type { DB } from './kysely.types2';
 
-const findMany = async (
-  year?: number | null
-): Promise<LaboratoryAgreementRowKey[]> => {
-  let query = kysely
-    .selectFrom('laboratoryAgreementChecks')
-    .select([
-      'laboratoryAgreementChecks.programmingSubPlanId',
-      'laboratoryAgreementChecks.substanceKind'
-    ]);
-
-  if (year != null) {
-    query = query
-      .innerJoin(
-        'programmingSubPlans',
-        'programmingSubPlans.id',
-        'laboratoryAgreementChecks.programmingSubPlanId'
-      )
-      .innerJoin(
-        'programmingPlans',
-        'programmingPlans.id',
-        'programmingSubPlans.programmingPlanId'
-      )
-      .where('programmingPlans.year', '=', year);
-  }
-
-  return query.execute();
+const setChecked = async (
+  subPlanEchantillonId: SubPlanEchantillonId,
+  userId: string,
+  trx: Transaction<DB>
+): Promise<void> => {
+  await trx
+    .updateTable('sub_plans_echantillons')
+    .set({
+      fk_sub_plans_echantillons__users_checked_by: userId,
+      sub_plans_echantillons_checked_at: new Date()
+    })
+    .where('sub_plans_echantillons_id', '=', subPlanEchantillonId)
+    .execute();
 };
 
-const upsert = async (
-  update: LaboratoryAgreementCheckUpdate,
-  userId: string
-): Promise<LaboratoryAgreementRowKey[]> => {
-  const { programmingSubPlanId, substanceKind, checked } = update;
-
-  if (checked) {
-    await db('laboratory_agreement_checks')
-      .insert({
-        programmingSubPlanId,
-        substanceKind,
-        checkedBy: userId,
-        checkedAt: new Date()
-      })
-      .onConflict(['programming_sub_plan_id', 'substance_kind'])
-      .ignore();
-  } else {
-    await db('laboratory_agreement_checks')
-      .where({ programmingSubPlanId, substanceKind })
-      .delete();
-  }
-
-  return findMany();
-};
-
-export const laboratoryAgreementCheckRepository = { findMany, upsert };
+export const laboratoryAgreementCheckRepository = { setChecked };

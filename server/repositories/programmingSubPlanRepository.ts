@@ -132,6 +132,7 @@ const updateSettings = async (
     .where('id', '=', id)
     .execute();
 
+  //FIXME à faire que si managed
   await insertSubPlanEchantillon(id, settings.echantillons ?? [], trx);
 };
 

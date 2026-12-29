@@ -8,7 +8,9 @@ import {
 const planEchantillonIdValidator = z.uuidv4().brand('planEchantillonId');
 export type PlanEchantillonId = z.infer<typeof planEchantillonIdValidator>;
 
-const subPlanEchantillonIdValidator = z.uuidv4().brand('subPlanEchantillonId');
+export const subPlanEchantillonIdValidator = z
+  .uuidv4()
+  .brand('subPlanEchantillonId');
 export type SubPlanEchantillonId = z.infer<
   typeof subPlanEchantillonIdValidator
 >;
@@ -23,7 +25,7 @@ export type ProgrammingPlanSampleCopySetting = z.infer<
   typeof ProgrammingPlanSampleCopySetting
 >;
 
-export const programmingPlanEchantillonSettingValidator = z.object({
+const commonProgrammingPlanEchantillonSettingValidator = z.object({
   substanceKinds: z.array(substanceKindValidator),
   copies: z.tuple([
     z.object({
@@ -34,6 +36,21 @@ export const programmingPlanEchantillonSettingValidator = z.object({
     ProgrammingPlanSampleCopySetting
   ])
 });
+export const programmingPlanEchantillonSettingValidator = z.discriminatedUnion(
+  'echantillon_type',
+  [
+    z.object({
+      ...commonProgrammingPlanEchantillonSettingValidator.shape,
+      echantillon_type: z.literal('PLAN'),
+      plans_echantillons_id: planEchantillonIdValidator.nullable()
+    }),
+    z.object({
+      ...commonProgrammingPlanEchantillonSettingValidator.shape,
+      echantillon_type: z.literal('SUB_PLAN'),
+      sub_plans_echantillons_id: subPlanEchantillonIdValidator.nullable()
+    })
+  ]
+);
 export type ProgrammingPlanSampleSetting = z.infer<
   typeof programmingPlanEchantillonSettingValidator
 >;
@@ -67,6 +84,8 @@ export const groupSubstanceKindsBySample = (
 export const ProgrammingPlanSampleMaxCount = 10;
 
 export const defaultProgrammingPlanSample: ProgrammingPlanSampleSetting = {
+  plans_echantillons_id: null,
+  echantillon_type: 'PLAN',
   substanceKinds: [],
   copies: [
     { required: true, recipientKinds: ['Laboratory'] },

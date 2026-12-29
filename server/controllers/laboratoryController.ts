@@ -13,6 +13,7 @@ import { laboratoryRepository } from '../repositories/laboratoryRepository';
 import localPrescriptionSubstanceKindLaboratoryRepository from '../repositories/localPrescriptionSubstanceKindLaboratoryRepository';
 import programmingPlanRepository from '../repositories/programmingPlanRepository';
 import { programmingSubPlanRepository } from '../repositories/programmingSubPlanRepository';
+import { subPlanEchantillonLaboratoryRepository } from '../repositories/subPlanEchantillonLaboratoryRepository';
 import { userRepository } from '../repositories/userRepository';
 import type { ProtectedSubRouter } from '../routers/routes.type';
 import { excelService } from '../services/excelService/excelService';
@@ -88,9 +89,10 @@ Pour les sous-plans concernés vous devez attribuer un nouveau laboratoire pour 
 
 export const laboratoriesRouter = {
   '/laboratories/agreements': {
-    get: async ({ query, userRole }) => {
+    get: async ({ query, userRole }, _, trx) => {
       console.info('Find all laboratory agreements');
 
+      //FIXME on devrait pas mettre l'année dans la query ? Je ne vois pas trop où on voudrait récup tous les aggréments de toutes les années
       if (!hasPermission(userRole, 'readUndiffusedLaboratoryAgreements')) {
         const years = await diffusedYears();
         if (!query.year || !years.includes(query.year)) {
@@ -98,30 +100,44 @@ export const laboratoriesRouter = {
         }
       }
 
-      const agreements = await laboratoryAgreementRepository.findMany(query);
+      const agreements = await subPlanEchantillonLaboratoryRepository.findMany(
+        query,
+        await trx()
+      );
 
       return { status: HttpStatus.OK, response: agreements };
+    },
+    put: async ({ body }, _query, trx) => {
+      const laboratoriesAgreementLost =
+        await subPlanEchantillonLaboratoryRepository.upsert(
+          body.sub_plans_echantillons_id,
+          body.laboratories,
+          await trx()
+        );
+
+      if (laboratoriesAgreementLost.length > 0) {
+        for (const laboratoryId of laboratoriesAgreementLost) {
+          //FIXME à migrer............
+          // await notifyLaboratoryAgreementLost(
+          //   laboratoryId,
+          //   body.sub_plans_echantillons_id
+          // );
+        }
+      }
+
+      return { status: HttpStatus.OK, response: undefined };
     }
   },
-  '/laboratories/agreements/checks': {
-    get: async ({ query }) => {
-      console.info('Find all laboratory agreement checks');
-
-      const checks = await laboratoryAgreementCheckRepository.findMany(
-        query.year
-      );
-
-      return { status: HttpStatus.OK, response: checks };
-    },
-    put: async ({ body, user }) => {
+  '/laboratories/agreements/:sub_plan_echantillon_id/check': {
+    put: async ({ user }, { sub_plan_echantillon_id }, trx) => {
       console.info('Update laboratory agreement check');
 
-      const checks = await laboratoryAgreementCheckRepository.upsert(
-        body,
-        user.id
+      await laboratoryAgreementCheckRepository.setChecked(
+        sub_plan_echantillon_id,
+        user.id,
+        await trx()
       );
-
-      return { status: HttpStatus.OK, response: checks };
+      return { status: HttpStatus.OK, response: undefined };
     }
   },
   '/laboratories/agreements/export': {
@@ -215,40 +231,6 @@ export const laboratoriesRouter = {
       );
 
       return { status: HttpStatus.OK, response: diffusion };
-    }
-  },
-  '/laboratories/:laboratoryId/agreements': {
-    put: async ({ body }, { laboratoryId }) => {
-      console.info('Upsert laboratory agreements', laboratoryId);
-
-      const isAgreementLost =
-        !body.referenceLaboratory &&
-        !body.detectionAnalysis &&
-        !body.confirmationAnalysis;
-
-      const previousAgreements = isAgreementLost
-        ? await laboratoryAgreementRepository.findMany({
-            laboratoryIds: [laboratoryId],
-            programmingSubPlanIds: [
-              body.laboratoryAgreementRowKey.programmingSubPlanId
-            ],
-            substanceKinds: [body.laboratoryAgreementRowKey.substanceKind]
-          })
-        : [];
-
-      const agreements = await laboratoryAgreementRepository.upsertMany(
-        laboratoryId,
-        body
-      );
-
-      if (isAgreementLost && previousAgreements.length > 0) {
-        await notifyLaboratoryAgreementLost(
-          laboratoryId,
-          body.laboratoryAgreementRowKey
-        );
-      }
-
-      return { status: HttpStatus.OK, response: agreements };
     }
   },
   '/laboratories/:laboratoryId': {
